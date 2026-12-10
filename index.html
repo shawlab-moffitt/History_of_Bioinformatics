@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bioinformatics algorithms, step by step</title>
+<meta name="claude:search" content="An interactive tutorial on twelve landmark bioinformatics algorithms, from Needleman–Wunsch alignment to BLAST, hidden Markov models, MCMC, the Burrows–Wheeler index, de Bruijn assembly, EM quantification and minimizers. Each algorithm has highlighted pseudocode and a step-through bench that fills matrices, graphs and tables one step at a time on editable inputs. Styled like a lab poster with dark blue bands and white panels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient lab instructor; precise, unhurried, every number shown.
+   IDEA: a bench of instruments, one per algorithm, with the protocol (pseudocode) pinned beside it.
+   PICTURE: each live bench: the matrix, graph or index filling one step at a time, current line lit.
+   COLOUR and TYPE: oxford blue bands, white panels, magenta for the current step; Red Hat Display, Text and Mono; bases keep fixed colours.
+   LAYOUT: band header with a year rail; per algorithm a heading, a two-column bench (protocol | instrument), then what was new and the paper. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#070f26);--pan:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1f4b,#e6ebf7);--mut:light-dark(#566189,#9ba7c8);--line:light-dark(#d5dbe8,#24325c);--band:#0b1f4b;--acc:light-dark(#d10f57,#ff5c97);--accb:light-dark(#fde3ee,#4a1430);--hl:light-dark(#fff3c4,#3d3510);--bA:light-dark(#178a47,#4fd18a);--bC:light-dark(#1f5fa8,#6fa8ff);--bG:light-dark(#b37400,#f2b84b);--bT:light-dark(#c0392b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+code,pre,.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:16px}
+i.bA{color:var(--bA)}i.bC{color:var(--bC)}i.bG{color:var(--bG)}i.bT,i.bU{color:var(--bT)}i.gp{color:var(--mut)}i[class^=b],i.gp{font-style:normal;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--band);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+header p{max-width:66ch;color:#c9d3ee;margin:14px 0 0}
+.rail{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.rail a{flex:none;text-decoration:none;border:1px solid #33497e;border-radius:10px;padding:8px 12px;color:#fff;background:#11295e;min-height:44px}
+.rail a b{display:block;font:600 13px "Red Hat Mono",monospace;color:#ff8db5}
+.rail a span{font-size:14px}
+.rail a:focus-visible{outline:3px solid #ff8db5}
+.how{font-size:14px;color:#9fb0dc}
+</style>
+<header class="band">
+  <h1>Twelve algorithms that built bioinformatics, one step at a time</h1>
+  <p>Each bench below runs a real implementation on a small input. Read the pseudocode on the left; the lines that run at the current step light up while the matrix, graph or index on the right fills in. Edit any input to rerun.</p>
+  <p class="how">Step with the buttons or the ← → keys (click a bench first), scrub with the slider, or press Play.</p>
+  <nav class="rail" aria-label="Algorithms">
+    <a href="#nw"><b>1970</b><span>Global alignment</span></a>
+    <a href="#sw"><b>1981</b><span>Local alignment</span></a>
+    <a href="#rna"><b>1978–81</b><span>RNA folding</span></a>
+    <a href="#msa"><b>1988–2004</b><span>Multiple alignment</span></a>
+    <a href="#blast"><b>1990</b><span>BLAST</span></a>
+    <a href="#hmm"><b>1997–98</b><span>Hidden Markov models</span></a>
+    <a href="#mcmc"><b>2001</b><span>Bayesian MCMC</span></a>
+    <a href="#bwt"><b>2009</b><span>BWT index</span></a>
+    <a href="#velvet"><b>2008</b><span>De Bruijn assembly</span></a>
+    <a href="#em"><b>2011</b><span>EM quantification</span></a>
+    <a href="#sketch"><b>2016–18</b><span>Minimizers, k-mers</span></a>
+    <a href="#learned"><b>2022–24</b><span>Learned models</span></a>
+  </nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px) 40px}
+.algo{background:var(--pan);border:1px solid var(--line);border-radius:14px;margin:28px 0;padding:clamp(18px,3vw,32px)}
+.era{font:600 13px "Red Hat Mono",monospace;color:var(--acc)}
+.algo h2{font-size:clamp(24px,3vw,34px);margin:6px 0 10px}
+.txt{max-width:75ch}.txt p{margin:0 0 10px}
+.bench{border:1px solid var(--line);border-radius:12px;margin:16px 0;background:light-dark(#f8f9fc,#0a1531)}
+.bench:focus-within{border-color:var(--acc)}
+.inputs{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:end}
+.inputs label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.inputs input,.inputs textarea,.inputs select{font:16px "Red Hat Mono",monospace;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.inputs input[type=number]{width:80px}.inputs input.w{width:min(260px,80vw)}
+.inputs input[type=checkbox]{min-height:auto;width:20px;height:20px}
+.inputs .ck{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ctl button,.ctl select{font:500 15px "Red Hat Text",sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.ctl button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl button:focus-visible,.ctl select:focus-visible,.inputs :focus-visible,.rng:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.rng{flex:1 1 160px;accent-color:var(--acc);min-height:44px}
+.cnt{font:13px "Red Hat Mono",monospace;color:var(--mut);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.code{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;border-right:1px solid var(--line);background:var(--pan);border-bottom-left-radius:12px}
+@media(max-width:900px){.code{border-right:0;border-bottom:1px solid var(--line);border-radius:0}}
+.ln{display:block;padding:0 12px 0 2.6em;text-indent:-2.6em;white-space:pre-wrap;border-left:4px solid transparent}
+.ln b{display:inline-block;width:2.6em;text-align:right;padding-right:10px;color:var(--mut);font-weight:400}
+.ln.on{background:var(--accb);border-left-color:var(--acc)}.ln.on b{color:var(--acc);font-weight:600}
+.right{padding:14px}
+.say{margin:0 0 12px;min-height:3.2em;font-size:15px;background:var(--hl);border-radius:8px;padding:8px 12px}
+.say b{color:var(--acc)}
+.view{font-size:14px}
+.new{margin:8px 0 6px;max-width:80ch}
+.cite{font-size:14px;color:var(--mut);margin:6px 0 0;max-width:90ch}
+/* shared state views */
+table.mx{border-collapse:collapse;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.mx th,.mx td{border:1px solid var(--line);min-width:34px;height:30px;text-align:center;padding:0 3px}
+.mx th{background:light-dark(#eef1f8,#13214a);font-weight:600}
+.mx td.cur{background:var(--acc);color:#fff;font-weight:700}
+.mx td.nb{outline:2px solid var(--acc);outline-offset:-2px}
+.mx td.pth{background:var(--accb);font-weight:700}
+.mx td.bst{box-shadow:inset 0 0 0 3px var(--bG)}
+.mx td.dim{color:var(--mut);background:light-dark(#f2f3f7,#0c1736)}
+.mx td.in{background:var(--accb)}
+pre.aln{margin:10px 0 0;font-size:15px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.lab{font:600 12px "Red Hat Text",sans-serif;color:var(--mut);margin:10px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:13px "Red Hat Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--pan)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+svg text{font-family:"Red Hat Mono",monospace}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{height:16px;background:var(--acc);border-radius:3px}
+.brow{display:grid;grid-template-columns:3.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.brow span:last-child{text-align:right}
+</style>
+<main>
+
+<!-- 1 NW -->
+<section class="algo" id="nw">
+  <span class="era">1970 · Global alignment</span>
+  <h2>Dynamic programming makes optimal alignment exact</h2>
+  <div class="txt"><p>Two sequences can be aligned in astronomically many ways once gaps are allowed. Needleman and Wunsch noticed that the best alignment of two prefixes can be built from the best alignments of three slightly shorter prefixes, so a table of size (m+1)×(n+1) holds every answer. Each cell takes the best of a diagonal step (pair two letters), a step down (gap in the second sequence) or a step right (gap in the first).</p></div>
+  <div class="bench" id="b-nw" tabindex="-1">
+    <div class="inputs">
+      <label>Sequence a (rows)<input class="in w" id="nw-a" value="GCATGCT" maxlength="12" autocomplete="off"></label>
+      <label>Sequence b (columns)<input class="in w" id="nw-b" value="GATTACA" maxlength="12" autocomplete="off"></label>
+      <label>Match<input class="in" id="nw-m" type="number" value="1"></label>
+      <label>Mismatch<input class="in" id="nw-x" type="number" value="-1"></label>
+      <label>Gap<input class="in" id="nw-g" type="number" value="-1"></label>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> An exact optimum in O(mn) time instead of an exponential search. The recurrence, fill-then-traceback, is the template for every dynamic-programming method below.</p>
+  <p class="cite">Needleman &amp; Wunsch (1970) A general method applicable to the search for similarities in the amino acid sequence of two proteins. <i>J. Mol. Biol.</i> 48:443–453. <a href="https://doi.org/10.1016/0022-2836%2870%2990057-4">doi:10.1016/0022-2836(70)90057-4</a> †</p>
+</section>
+
+<!-- 2 SW -->
+<section class="algo" id="sw">
+  <span class="era">1981 · Local alignment</span>
+  <h2>A floor of zero turns global alignment into local alignment</h2>
+  <div class="txt"><p>Related genes often share one domain and nothing else, and a global alignment drags the unrelated ends into the score. Smith and Waterman changed two things: a cell can never drop below 0 (an alignment may start afresh anywhere) and the traceback starts from the highest cell and stops at the first 0. Gotoh (1982) kept the O(mn) cost while adding affine gaps, a gap-open plus a smaller gap-extend penalty.</p></div>
+  <div class="bench" id="b-sw" tabindex="-1">
+    <div class="inputs">
+      <label>Sequence a (rows)<input class="in w" id="sw-a" value="TGTTACGG" maxlength="12" autocomplete="off"></label>
+      <label>Sequence b (columns)<input class="in w" id="sw-b" value="GGTTGACTA" maxlength="12" autocomplete="off"></label>
+      <label>Match<input class="in" id="sw-m" type="number" value="3"></label>
+      <label>Mismatch<input class="in" id="sw-x" type="number" value="-3"></label>
+      <label>Gap<input class="in" id="sw-g" type="number" value="-2"></label>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> The same table, two edits: max(0, …) and start-from-the-maximum. Local alignment is what BLAST, profile searches and read aligners approximate.</p>
+  <p class="cite">Smith &amp; Waterman (1981) Identification of common molecular subsequences. <i>J. Mol. Biol.</i> 147:195–197. <a href="https://doi.org/10.1016/0022-2836%2881%2990087-5">doi:10.1016/0022-2836(81)90087-5</a> † · Gotoh (1982) <i>J. Mol. Biol.</i> 162:705–708. <a href="https://doi.org/10.1016/0022-2836%2882%2990398-9">doi:10.1016/0022-2836(82)90398-9</a> †</p>
+</section>
+
+<!-- 3 RNA -->
+<section class="algo" id="rna">
+  <span class="era">1978–1981 · RNA secondary structure</span>
+  <h2>RNA folds are built from the best folds of shorter stretches</h2>
+  <div class="txt"><p>An RNA's nested base pairs can be scored stretch by stretch: the best structure of bases i…j either leaves an end unpaired, pairs i with j around an inner structure, or splits into two independent halves. Nussinov's algorithm (shown here) maximises the number of pairs; Zuker and Stiegler ran the same recursion on thermodynamic free energies, with stacked pairs lowering the energy and loops raising it. Both take O(n³) time, and crossing pairs (pseudoknots) fall outside the model.</p></div>
+  <div class="bench" id="b-rna" tabindex="-1">
+    <div class="inputs">
+      <label>RNA (A, C, G, U)<input class="in w" id="rna-x" value="GGGAAAUCC" maxlength="16" autocomplete="off"></label>
+      <label>Minimum hairpin loop<input class="in" id="rna-l" type="number" value="3" min="0" max="5"></label>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Dynamic programming over intervals (stretches i…j) rather than prefixes, and, with Zuker, a physical energy model in place of a match score. Pairs allowed: A·U, G·C and G·U.</p>
+  <p class="cite">Nussinov et al. (1978) Algorithms for loop matchings. <i>SIAM J. Appl. Math.</i> 35:68–82. <a href="https://doi.org/10.1137/0135006">doi:10.1137/0135006</a> † · Zuker &amp; Stiegler (1981) Optimal computer folding of large RNA sequences using thermodynamics and auxiliary information. <i>Nucleic Acids Res.</i> 9:133–148. <a href="https://doi.org/10.1093/nar/9.1.133">doi:10.1093/nar/9.1.133</a> †</p>
+</section>
+
+<!-- 4 MSA -->
+<section class="algo" id="msa">
+  <span class="era">1988–2004 · Multiple alignment</span>
+  <h2>A guide tree orders the alignment; refinement repairs it</h2>
+  <div class="txt"><p>Exact alignment of many sequences costs time exponential in their number. Progressive methods (MultAlin, ClustalW) score all pairs, cluster them into a guide tree and align from the leaves up, treating each finished group as a profile of columns. Early mistakes are frozen in ("once a gap, always a gap"), so MUSCLE added fast k-mer distances and iterative refinement: cut the tree at an edge, realign the two halves, keep the result if the sum-of-pairs score rises. This bench runs all four stages: k-mer distances, UPGMA, progressive merging and refinement.</p></div>
+  <div class="bench" id="b-msa" tabindex="-1">
+    <div class="inputs">
+      <label>Sequences, one per line (3–6, A C G T)<textarea class="in" id="msa-s" rows="5" cols="16" spellcheck="false">GATTACAGTC
+GATTCAGTC
+GCATTACAGC
+GCATACAGC
+GATTACGGTC</textarea></label>
+      <span class="cite">Scores: match +2, mismatch −1, letter vs gap −2, gap vs gap 0. k-mers of length 2.</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Turning an intractable problem into n−1 pairwise profile alignments in tree order (1980s), then cheap alignment-free distances and a refine-and-test loop (2000s). MAFFT reached a similar speed by finding matching regions with the fast Fourier transform.</p>
+  <p class="cite">Corpet (1988) Multiple sequence alignment with hierarchical clustering. <i>Nucleic Acids Res.</i> 16:10881–10890. <a href="https://doi.org/10.1093/nar/16.22.10881">doi:10.1093/nar/16.22.10881</a> † · Thompson, Higgins &amp; Gibson (1994) CLUSTAL W. <i>Nucleic Acids Res.</i> 22:4673–4680. <a href="https://doi.org/10.1093/nar/22.22.4673">doi:10.1093/nar/22.22.4673</a> † · Katoh et al. (2002) MAFFT. <i>Nucleic Acids Res.</i> 30:3059–3066. <a href="https://doi.org/10.1093/nar/gkf436">doi:10.1093/nar/gkf436</a> † · Edgar (2004) MUSCLE. <i>Nucleic Acids Res.</i> 32:1792–1797. <a href="https://doi.org/10.1093/nar/gkh340">doi:10.1093/nar/gkh340</a> †</p>
+</section>
+
+<!-- 5 BLAST -->
+<section class="algo" id="blast">
+  <span class="era">1990 · Database search</span>
+  <h2>Seed, extend, stop early: BLAST looks only where a word already matches</h2>
+  <div class="txt"><p>Smith–Waterman against a whole database was too slow. BLAST indexes every short word of the query, scans the database for exact word hits, and extends each hit without gaps in both directions, stopping once the running score falls more than X below the best seen (the X-drop rule). Extensions scoring at least S are high-scoring segment pairs (HSPs), ranked by an E-value, E = K·m·n·e<sup>−λS</sup>, the number of equally good hits expected by chance. Protein BLAST also seeds from "neighbourhood" words that score above a threshold T; this DNA version uses exact words.</p></div>
+  <div class="bench" id="b-blast" tabindex="-1">
+    <div class="inputs">
+      <label>Query<input class="in w" id="bl-q" value="TACGGATCCAGTAC" maxlength="20" autocomplete="off"></label>
+      <label>Database<input class="in w" id="bl-d" value="GGATTACGGATCAAGTACTTGCGATACGGTTCCAGTTA" maxlength="60" autocomplete="off"></label>
+      <label>Word w<input class="in" id="bl-w" type="number" value="4" min="2" max="8"></label>
+      <label>X-drop<input class="in" id="bl-x" type="number" value="3" min="1" max="10"></label>
+      <label>Report S ≥<input class="in" id="bl-s" type="number" value="6" min="1" max="30"></label>
+      <span class="cite">Match +1, mismatch −2.</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Trading exactness for speed with a bounded risk: BLAST can miss weak alignments, but every hit carries a statistically grounded E-value.</p>
+  <p class="cite">Altschul et al. (1990) Basic local alignment search tool. <i>J. Mol. Biol.</i> 215:403–410. <a href="https://doi.org/10.1016/S0022-2836%2805%2980360-2">doi:10.1016/S0022-2836(05)80360-2</a> †</p>
+</section>
+
+<!-- 6 HMM -->
+<section class="algo" id="hmm">
+  <span class="era">1997–1998 · Probabilistic sequence models</span>
+  <h2>Hidden Markov models label every position with its most probable state</h2>
+  <div class="txt"><p>A hidden Markov model emits letters from hidden states and moves between states with fixed probabilities. The Viterbi algorithm finds the single most probable state path by dynamic programming over positions × states. The toy here has two states, CpG island (+) and background (−); GENSCAN used the same machinery for exons, introns and splice sites, and profile HMMs (HMMER) use match, insert and delete states for each column of a protein family. PSI-BLAST captured the same idea of a family profile with an iterated position-specific scoring matrix.</p></div>
+  <div class="bench" id="b-hmm" tabindex="-1">
+    <div class="inputs">
+      <label>DNA sequence<input class="in w" id="hmm-x" value="ATATCGCGCGCGATAT" maxlength="22" autocomplete="off"></label>
+      <span class="cite">Emissions: + A .15 C .35 G .35 T .15; − A .30 C .20 G .20 T .30. Stay in a state .9, switch .1, start .5/.5. Scores are log₂ probabilities.</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Scores became probabilities with a model behind them: a family or a gene structure is described once, position by position, and any sequence can be scored and labelled against it.</p>
+  <p class="cite">Altschul et al. (1997) Gapped BLAST and PSI-BLAST. <i>Nucleic Acids Res.</i> 25:3389–3402. <a href="https://doi.org/10.1093/nar/25.17.3389">doi:10.1093/nar/25.17.3389</a> † · Burge &amp; Karlin (1997) GENSCAN. <i>J. Mol. Biol.</i> 268:78–94. <a href="https://doi.org/10.1006/jmbi.1997.0951">doi:10.1006/jmbi.1997.0951</a> † · Eddy (1998) Profile hidden Markov models. <i>Bioinformatics</i> 14:755–763. <a href="https://doi.org/10.1093/bioinformatics/14.9.755">doi:10.1093/bioinformatics/14.9.755</a> †</p>
+</section>
+
+<!-- 7 MCMC -->
+<section class="algo" id="mcmc">
+  <span class="era">2001 · Bayesian phylogenetics</span>
+  <h2>A random walk that visits answers in proportion to their probability</h2>
+  <div class="txt"><p>MrBayes replaced the search for one best tree with a sample of plausible trees. Its engine is Metropolis–Hastings: propose a small change, accept it with probability min(1, posterior ratio), otherwise stay put, and record the current state each step. After a burn-in, the time spent in each state approximates its posterior probability. On a tree the proposals rearrange branches; here the same engine estimates one quantity, the evolutionary distance d between two aligned sequences under the Jukes–Cantor model, so every step can be checked by hand.</p></div>
+  <div class="bench" id="b-mcmc" tabindex="-1">
+    <div class="inputs">
+      <label>Aligned sites<input class="in" id="mc-n" type="number" value="100" min="10" max="2000"></label>
+      <label>Differences<input class="in" id="mc-x" type="number" value="20" min="0" max="1000"></label>
+      <label>Step size<input class="in" id="mc-w" type="number" value="0.05" step="0.01" min="0.005" max="1"></label>
+      <label>Iterations<input class="in" id="mc-t" type="number" value="500" min="150" max="1000"></label>
+      <label>Seed<input class="in" id="mc-r" type="number" value="7"></label>
+      <span class="cite">Prior on d: exponential, rate 10. Start at d = 1. Burn-in: first 100 iterations.</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Uncertainty as an output: clade support is the fraction of sampled trees that contain the clade. The cost is checking convergence, since a chain that has not mixed gives confident wrong answers.</p>
+  <p class="cite">Huelsenbeck &amp; Ronquist (2001) MRBAYES: Bayesian inference of phylogenetic trees. <i>Bioinformatics</i> 17:754–755. <a href="https://doi.org/10.1093/bioinformatics/17.8.754">doi:10.1093/bioinformatics/17.8.754</a> †</p>
+</section>
+
+<!-- 8 BWT -->
+<section class="algo" id="bwt">
+  <span class="era">2009 · Short-read alignment</span>
+  <h2>A sorted, compressed index finds a read in steps proportional to its length</h2>
+  <div class="txt"><p>Sequencers began producing hundreds of millions of reads per run. BWA and Bowtie index the genome once with the Burrows–Wheeler transform (BWT): sort every rotation of the text and keep the last column L. Two small tables, C[c] (letters smaller than c) and Occ(c, i) (copies of c in the first i letters of L), let backward search narrow the block of sorted rows that start with the read, one letter at a time from the read's end. The cost depends on the read's length, not the genome's.</p></div>
+  <div class="bench" id="b-bwt" tabindex="-1">
+    <div class="inputs">
+      <label>Text T (A C G T)<input class="in w" id="bw-t" value="ACAACGACAG" maxlength="16" autocomplete="off"></label>
+      <label>Pattern P<input class="in" id="bw-p" value="ACA" maxlength="8" autocomplete="off" style="width:130px"></label>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Exact matching against a 3-billion-letter genome in a few gigabytes of memory, using the FM-index of Ferragina and Manzini. Mismatches and gaps are handled by backtracking, so near-exact reads stay fast.</p>
+  <p class="cite">Ferragina &amp; Manzini (2000) Opportunistic data structures with applications. <i>Proc. FOCS</i>. <a href="https://doi.org/10.1109/SFCS.2000.892127">doi:10.1109/SFCS.2000.892127</a> † · Li &amp; Durbin (2009) Fast and accurate short read alignment with Burrows–Wheeler transform. <i>Bioinformatics</i> 25:1754–1760. <a href="https://doi.org/10.1093/bioinformatics/btp324">doi:10.1093/bioinformatics/btp324</a> † · Langmead et al. (2009) Bowtie. <i>Genome Biol.</i> 10:R25. <a href="https://doi.org/10.1186/gb-2009-10-3-r25">doi:10.1186/gb-2009-10-3-r25</a> †</p>
+</section>
+
+<!-- 9 Velvet -->
+<section class="algo" id="velvet">
+  <span class="era">2008 · De novo assembly</span>
+  <h2>Cutting reads into k-mers turns assembly into walking a graph</h2>
+  <div class="txt"><p>Comparing every pair of reads for overlaps does not scale to millions of short reads. A de Bruijn graph needs no pairwise comparison: every k-mer in every read becomes an edge from its first k−1 letters to its last k−1 letters, so overlapping reads automatically share nodes. Contigs are the maximal paths without branches. Velvet cleans the graph first: sequencing errors near read ends leave short, weakly covered dead ends ("tips"), which are clipped; errors inside reads leave bubbles, which are merged (not shown here).</p></div>
+  <div class="bench" id="b-velvet" tabindex="-1">
+    <div class="inputs">
+      <label>Reads, one per line<textarea class="in" id="dv-r" rows="4" cols="14" spellcheck="false">ATGGCGTG
+GCGTGCAA
+TGCAATCC
+GCAATCCG</textarea></label>
+      <label>k<input class="in" id="dv-k" type="number" value="4" min="3" max="7"></label>
+      <label class="ck"><input class="in" id="dv-e" type="checkbox" checked> Add a read with an error: GCAATC<b>G</b>G</label>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Assembly in time linear in the data, with errors handled as graph shapes. Repeats longer than k still tangle the graph, which is why k is a trade-off.</p>
+  <p class="cite">Zerbino &amp; Birney (2008) Velvet: algorithms for de novo short read assembly using de Bruijn graphs. <i>Genome Res.</i> 18:821–829. <a href="https://doi.org/10.1101/gr.074492.107">doi:10.1101/gr.074492.107</a> †</p>
+</section>
+
+<!-- 10 EM -->
+<section class="algo" id="em">
+  <span class="era">2011 · RNA-seq quantification</span>
+  <h2>Expectation–maximization shares ambiguous reads by current abundance</h2>
+  <div class="txt"><p>Many RNA-seq reads fit several isoforms of a gene. RSEM does not discard them: it starts from a guess of each transcript's abundance θ, splits every ambiguous read among its compatible transcripts in proportion to θ (E-step), re-estimates θ from those shares (M-step) and repeats. The likelihood never decreases, and θ converges. Reads here are grouped into classes by the set of transcripts they fit; the transcripts are taken to be the same length, whereas RSEM also divides by each one's effective length. DESeq2 (2014) then models the counts with a negative binomial and shrinks noisy fold changes toward zero.</p></div>
+  <div class="bench" id="b-em" tabindex="-1">
+    <div class="inputs">
+      <label>Reads fitting T1 only<input class="in" id="em-n0" type="number" value="10" min="0"></label>
+      <label>T1 or T2<input class="in" id="em-n1" type="number" value="20" min="0"></label>
+      <label>T2 or T3<input class="in" id="em-n2" type="number" value="15" min="0"></label>
+      <label>T3 only<input class="in" id="em-n3" type="number" value="5" min="0"></label>
+      <label>T1, T2 or T3<input class="in" id="em-n4" type="number" value="30" min="0"></label>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Treating read assignment as missing data and estimating it jointly with abundance, instead of counting only unique reads.</p>
+  <p class="cite">Li &amp; Dewey (2011) RSEM. <i>BMC Bioinformatics</i> 12:323. <a href="https://doi.org/10.1186/1471-2105-12-323">doi:10.1186/1471-2105-12-323</a> † · Love, Huber &amp; Anders (2014) DESeq2. <i>Genome Biol.</i> 15:550. <a href="https://doi.org/10.1186/s13059-014-0550-8">doi:10.1186/s13059-014-0550-8</a> †</p>
+</section>
+
+<!-- 11 Sketch -->
+<section class="algo" id="sketch">
+  <span class="era">2016–2018 · Sketching and pseudoalignment</span>
+  <h2>Compare a few chosen k-mers instead of every base</h2>
+  <div class="txt"><p>Long noisy reads and whole-transcriptome quantification made base-by-base alignment the bottleneck. minimap2 keeps only minimizers, the k-mer with the smallest hash in each window of w consecutive k-mers; two similar sequences pick the same minimizers, which become anchors to chain before any base-level alignment. kallisto skips alignment entirely: it asks which transcripts contain every k-mer of a read, and hands those compatibility sets to EM (the section above).</p></div>
+  <h3 style="font-size:20px;margin-top:14px">Minimizers (minimap2)</h3>
+  <div class="bench" id="b-mini" tabindex="-1">
+    <div class="inputs">
+      <label>Read<input class="in w" id="mn-s" value="ATGGCGTACGTTAGC" maxlength="24" autocomplete="off"></label>
+      <label>k<input class="in" id="mn-k" type="number" value="3" min="2" max="6"></label>
+      <label>Window w<input class="in" id="mn-w" type="number" value="4" min="2" max="8"></label>
+      <span class="cite">Hash shown as 0–99 from a fixed integer hash of the k-mer.</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <h3 style="font-size:20px;margin-top:18px">Pseudoalignment (kallisto)</h3>
+  <div class="bench" id="b-kal" tabindex="-1">
+    <div class="inputs">
+      <label>Read<input class="in w" id="ka-r" value="CGTACGTTAG" maxlength="20" autocomplete="off"></label>
+      <span class="cite mono">T1 ATGGCGTACGTTAG · T2 ATGGCGTTCGTTAG · T3 CCGTACGTTAGGAT · k = 5</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Approximation by design: anchors and compatibility sets give up a little sensitivity for orders of magnitude in speed, and full alignment is added only where it is needed. Real kallisto stores transcripts in a coloured de Bruijn graph and skips redundant k-mers.</p>
+  <p class="cite">Bray et al. (2016) Near-optimal probabilistic RNA-seq quantification. <i>Nat. Biotechnol.</i> 34:525–527 (an erratum was published). <a href="https://doi.org/10.1038/nbt.3519">doi:10.1038/nbt.3519</a> † · Li (2018) Minimap2: pairwise alignment for nucleotide sequences. <i>Bioinformatics</i> 34:3094–3100. <a href="https://doi.org/10.1093/bioinformatics/bty191">doi:10.1093/bioinformatics/bty191</a> †</p>
+</section>
+
+<!-- 12 Learned -->
+<style>
+.static{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:12px}
+.reuse{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.reuse div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.reuse b{display:block;font-family:"Red Hat Display",sans-serif}
+</style>
+<section class="algo" id="learned">
+  <span class="era">2022–2024 · Learned models</span>
+  <h2>Deep learning predicts structure, then structure is searched like sequence</h2>
+  <div class="txt"><p>Most proteins have no solved structure. ColabFold runs AlphaFold2-style prediction with fast MMseqs2 alignments; Foldseek turns each residue's 3D neighbourhood into one of 20 letters (the 3Di alphabet), so millions of predicted structures can be searched with the k-mer prefilter and Smith–Waterman alignment from earlier sections. A trained network has millions of weights and cannot be stepped through by hand, so this section shows the pipelines as pseudocode instead of a bench.</p></div>
+  <div class="two">
+    <pre class="static" id="lc1"></pre>
+    <pre class="static" id="lc2"></pre>
+  </div>
+  <div class="reuse">
+    <div><b>Seed and filter</b>Foldseek's prefilter matches short 3Di k-mers, as BLAST seeds words and minimap2 picks minimizers.</div>
+    <div><b>Local alignment</b>Hits are scored by Smith–Waterman on combined 3Di and amino-acid substitution scores.</div>
+    <div><b>Alignments as input</b>ColabFold's network reads a multiple sequence alignment: the 1980s problem is now the model's input.</div>
+    <div><b>Benchmarks still decide</b>A 2025 study found deep-learning perturbation predictors did not yet beat simple linear baselines.</div>
+  </div>
+  <p class="cite">Mirdita et al. (2022) ColabFold. <i>Nat. Methods</i> 19:679–682. <a href="https://doi.org/10.1038/s41592-022-01488-1">doi:10.1038/s41592-022-01488-1</a> † · van Kempen et al. (2024) Foldseek. <i>Nat. Biotechnol.</i> 42:243–246. <a href="https://doi.org/10.1038/s41587-023-01773-0">doi:10.1038/s41587-023-01773-0</a> † · Ahlmann-Eltze, Huber &amp; Anders (2025) <i>Nat. Methods</i> 22:1657–1661. <a href="https://doi.org/10.1038/s41592-025-02772-6">doi:10.1038/s41592-025-02772-6</a> †</p>
+</section>
+</main>
+
+<style>footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-width:90ch;margin:0 0 8px}</style>
+<footer class="band">
+  <p>† The method is summarized from standard accounts; the paper was not re-read in full for this tutorial. DOIs were checked against Crossref.</p>
+  <p>All inputs and parameters are small teaching examples. Every number on the benches is computed live in your browser by the code that runs the steps.</p>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,al,mx)=>String(s).toUpperCase().replace(new RegExp('[^'+al+']','g'),'').slice(0,mx);
+const B=s=>[...s].map(c=>c==='-'?'<i class="gp">-</i>':`<i class="b${c}">${c}</i>`).join('');
+const n0=v=>(v<0?'−':'')+Math.abs(v);
+const f2=v=>v===-Infinity?'−∞':(v<0?'−':'')+Math.abs(v).toFixed(2);
+const fv=v=>v===null||v===undefined?'':(Number.isInteger(v)?n0(v):f2(v));
+const sg=v=>v<0?'−'+Math.abs(v):'+'+v;
+const num=(el,id,d,lo,hi)=>{let v=parseFloat($(id,el).value);if(!isFinite(v))v=d;return Math.min(hi,Math.max(lo,v));};
+
+document.querySelectorAll('.ctl').forEach(c=>c.innerHTML='<button data-a="first" aria-label="First step">⏮</button><button data-a="prev">◀ Back</button><button data-a="play" class="pri">Play</button><button data-a="next">Step ▶</button><button data-a="last" aria-label="Last step">⏭</button><input class="rng" type="range" min="0" value="0" aria-label="Scrub through steps"><span class="cnt"></span><select class="spd" aria-label="Playback speed"><option value="900">Slow</option><option value="400" selected>Normal</option><option value="120">Fast</option></select>');
+
+function stepper(id,code,build,render){
+  const el=document.getElementById(id),pre=$('.code',el),view=$('.view',el),say=$('.say',el),rng=$('.rng',el),cnt=$('.cnt',el),play=$('[data-a=play]',el);
+  pre.innerHTML=code.map((l,i)=>`<span class="ln" data-i="${i+1}"><b>${i+1}</b>${esc(l)}</span>`).join('');
+  let F=[],k=0,t=null;
+  const show=()=>{const f=F[k]||{msg:'',lines:[]};
+    pre.querySelectorAll('.ln').forEach(s=>s.classList.toggle('on',(f.lines||[]).includes(+s.dataset.i)));
+    try{view.innerHTML=f.err?'':render(f,k,F);}catch(e){view.textContent='Could not draw this step.';console.error(e);}
+    say.innerHTML=f.msg;rng.max=Math.max(0,F.length-1);rng.value=k;cnt.textContent=`Step ${k+1} / ${F.length}`;};
+  const stop=()=>{clearInterval(t);t=null;play.textContent='Play';};
+  const go=d=>{k=Math.max(0,Math.min(F.length-1,k+d));show();};
+  const rebuild=()=>{stop();try{F=build(el);if(!F.length)throw Error('Nothing to show for this input.');}catch(e){F=[{msg:esc(e.message),lines:[],err:1}];console.error(e);}k=0;show();};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;el.focus({preventScroll:true});
+    if(a==='next'){stop();go(1)}else if(a==='prev'){stop();go(-1)}else if(a==='first'){stop();k=0;show()}else if(a==='last'){stop();k=F.length-1;show()}
+    else if(a==='play'){if(t){stop();return}if(k>=F.length-1)k=0;play.textContent='Pause';t=setInterval(()=>{if(k>=F.length-1){stop();return}go(1)},+$('.spd',el).value||400)}});
+  rng.addEventListener('input',()=>{stop();k=+rng.value;show()});
+  el.querySelectorAll('.in').forEach(i=>i.addEventListener('change',rebuild));
+  el.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'){stop();go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){stop();go(-1);e.preventDefault()}});
+  rebuild();
+}
+
+/* ---------- pairwise DP (NW and SW) ---------- */
+function dp(a,b,ma,mi,g,local){
+  const n=a.length,m=b.length,F=[],P=[],fr=[];
+  for(let i=0;i<=n;i++){F.push(Array(m+1).fill(null));P.push(Array(m+1).fill(''));}
+  for(let i=0;i<=n;i++){F[i][0]=local?0:i*g;P[i][0]=(!local&&i)?'u':'';}
+  for(let j=0;j<=m;j++){F[0][j]=local?0:j*g;P[0][j]=(!local&&j)?'l':'';}
+  const S=()=>F.map(r=>r.slice());
+  let best=0,bi=0,bj=0;const bs=()=>local?[bi,bj]:null;
+  fr.push({F:S(),lines:[2],msg:local?'First row and column are 0: a local alignment may start anywhere, at no cost.':`First row and column hold running gap penalties: aligning a prefix against nothing costs ${n0(g)} per letter.`});
+  const nm={d:'diagonal',u:'above',l:'left'};
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+    const s=a[i-1]===b[j-1]?ma:mi,d=F[i-1][j-1]+s,u=F[i-1][j]+g,l=F[i][j-1]+g;
+    let v=Math.max(d,u,l),p=v===d?'d':v===u?'u':'l';
+    if(local&&v<=0){v=0;p='';}
+    F[i][j]=v;P[i][j]=p;let nb=false;
+    if(local&&v>best){best=v;bi=i;bj=j;nb=true;}
+    fr.push({F:S(),cur:[i,j],best:bs(),lines:local?(nb?[6,7,8,9]:[6,7,8]):[5,6,7,8],
+      msg:`Cell (${i},${j}): ${a[i-1]} vs ${b[j-1]} is a ${a[i-1]===b[j-1]?'match':'mismatch'} (${sg(s)}). Diagonal ${fv(F[i-1][j-1])} ${sg(s)} = ${fv(d)}; from above ${fv(F[i-1][j])} ${sg(g)} = ${fv(u)}; from the left ${fv(F[i][j-1])} ${sg(g)} = ${fv(l)}${local?'; floor 0':''}. Keep <b>${fv(v)}</b>${p?` (from ${nm[p]})`:''}.${nb?' New best cell.':''}`});
+  }
+  let i=local?bi:n,j=local?bj:m,A='',Bs='';const path=[[i,j]];
+  fr.push({F:S(),path:path.slice(),best:bs(),lines:local?[10]:[9],msg:local?(best>0?`Start the traceback at the best cell (${i},${j}), score <b>${best}</b>.`:'No cell scored above 0: there is no local alignment.'):`Start the traceback at the bottom-right cell, score <b>${fv(F[n][m])}</b>.`});
+  while(local?(i>0&&j>0&&F[i][j]>0):(i>0||j>0)){
+    const p=P[i][j];let tx;
+    if(p==='d'){A=a[i-1]+A;Bs=b[j-1]+Bs;i--;j--;tx=`diagonal: pair ${a[i]} with ${b[j]}`;}
+    else if(p==='u'){A=a[i-1]+A;Bs='-'+Bs;i--;tx=`up: ${a[i]} against a gap`;}
+    else{A='-'+A;Bs=b[j-1]+Bs;j--;tx=`left: a gap against ${b[j]}`;}
+    path.push([i,j]);
+    fr.push({F:S(),path:path.slice(),A,B:Bs,best:bs(),lines:local?[10]:[10,11],msg:`Step ${tx}. Now at (${i},${j}).${local&&F[i][j]===0?' This cell holds 0, so the local alignment starts here.':''}`});
+  }
+  fr.push({F:S(),path,A,B:Bs,best:bs(),lines:local?[11]:[12],msg:`Done. ${local?'Best local':'Optimal global'} score <b>${fv(local?best:F[n][m])}</b>; the alignment is under the matrix.`});
+  return fr;
+}
+function alnPair(A,Bs){let mid='';for(let x=0;x<A.length;x++)mid+=A[x]===Bs[x]&&A[x]!=='-'?'|':' ';return `<pre class="aln">${B(A)}\n${mid}\n${B(Bs)}</pre>`;}
+function rDP(f,a,b){
+  const c0=f.cur||[],ps=new Set((f.path||[]).map(p=>p.join(',')));
+  let h='<div class="scroll"><table class="mx"><tr><th></th><th>−</th>'+[...b].map(c=>`<th>${B(c)}</th>`).join('')+'</tr>';
+  for(let i=0;i<=a.length;i++){h+=`<tr><th>${i?B(a[i-1]):'−'}</th>`;
+    for(let j=0;j<=b.length;j++){const c=[];
+      if(c0[0]===i&&c0[1]===j)c.push('cur');
+      else if(c0.length&&((i===c0[0]-1&&j===c0[1]-1)||(i===c0[0]-1&&j===c0[1])||(i===c0[0]&&j===c0[1]-1)))c.push('nb');
+      if(ps.has(i+','+j))c.push('pth');
+      if(f.best&&f.best[0]===i&&f.best[1]===j&&(i||j))c.push('bst');
+      h+=`<td class="${c.join(' ')}">${fv(f.F[i][j])}</td>`;}
+    h+='</tr>';}
+  return h+'</table></div>'+(f.A!==undefined&&f.A.length?alnPair(f.A,f.B):'');
+}
+const dpIn=(el,p)=>{const a=clean($('#'+p+'-a',el).value,'A-Z',12),b=clean($('#'+p+'-b',el).value,'A-Z',12);if(!a||!b)throw Error('Enter two sequences of letters.');return [a,b,num(el,'#'+p+'-m',1,-20,20),num(el,'#'+p+'-x',-1,-20,20),num(el,'#'+p+'-g',-1,-20,0)];};
+stepper('b-nw',[
+'function NeedlemanWunsch(a, b, s, gap)',
+'  F[0][j] ← j·gap for all j;  F[i][0] ← i·gap for all i',
+'  for i ← 1 to |a|',
+'    for j ← 1 to |b|',
+'      diag ← F[i−1][j−1] + s(a_i, b_j)',
+'      up   ← F[i−1][j]   + gap',
+'      left ← F[i][j−1]   + gap',
+'      F[i][j] ← max(diag, up, left)',
+'  (i, j) ← (|a|, |b|)',
+'  while i > 0 or j > 0',
+'    step to the neighbour that produced F[i][j]',
+'  return F[|a|][|b|] and the aligned columns'],
+el=>{const v=dpIn(el,'nw');el._ab=v;return dp(v[0],v[1],v[2],v[3],v[4],false);},
+(f,k,F)=>rDP(f,$('#b-nw')._ab[0],$('#b-nw')._ab[1]));
+stepper('b-sw',[
+'function SmithWaterman(a, b, s, gap)',
+'  H[0][j] ← 0 for all j;  H[i][0] ← 0 for all i',
+'  best ← 0',
+'  for i ← 1 to |a|',
+'    for j ← 1 to |b|',
+'      H[i][j] ← max(0,',
+'                    H[i−1][j−1] + s(a_i, b_j),',
+'                    H[i−1][j] + gap,  H[i][j−1] + gap)',
+'      if H[i][j] > best: best ← H[i][j]; (bi, bj) ← (i, j)',
+'  from (bi, bj), step back until a cell holds 0',
+'  return best and the local alignment'],
+el=>{const v=dpIn(el,'sw');el._ab=v;return dp(v[0],v[1],v[2],v[3],v[4],true);},
+(f)=>rDP(f,$('#b-sw')._ab[0],$('#b-sw')._ab[1]));
+
+/* ---------- Nussinov ---------- */
+const canPair=(x,y)=>['AU','UA','GC','CG','GU','UG'].includes(x+y);
+function arcs(x,pairs){
+  const n=x.length,dx=26,W=n*dx+20,R=Math.max(1,...pairs.map(p=>(p[1]-p[0])*dx/2)),H=Math.min(R,150)+44,y=H-22;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Arc diagram of base pairs">`;
+  for(const[i,j]of pairs){const x1=10+i*dx+dx/2,x2=10+j*dx+dx/2,r=(x2-x1)/2;s+=`<path d="M${x1} ${y-10}A${r} ${Math.min(r,150)} 0 0 1 ${x2} ${y-10}" fill="none" stroke="var(--acc)" stroke-width="2"/>`;}
+  [...x].forEach((c,i)=>s+=`<text x="${10+i*dx+dx/2}" y="${y+6}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--b${c==='U'?'T':c})">${c}</text>`);
+  return s+'</svg>';
+}
+const dotb=(n,pairs)=>{const a=Array(n).fill('.');for(const[i,j]of pairs){a[i]='(';a[j]=')';}return a.join('');};
+stepper('b-rna',[
+'function Nussinov(x, minLoop)',
+'  N[i][j] ← 0 whenever j − i ≤ minLoop',
+'  for span ← minLoop + 1 to n − 1',
+'    for i ← 1 to n − span;  j ← i + span',
+'      unpaired ← max(N[i+1][j], N[i][j−1])',
+'      paired   ← N[i+1][j−1] + 1   if x_i·x_j can pair',
+'      split    ← max over k of N[i][k] + N[k+1][j]',
+'      N[i][j]  ← max(unpaired, paired, split)',
+'  trace back from N[1][n] to recover the pairs',
+'  return pairs   // Zuker: same recursion, free energies instead of +1'],
+el=>{
+  const x=clean($('#rna-x',el).value,'ACGUT',16).replace(/T/g,'U'),L=Math.round(num(el,'#rna-l',3,0,5)),n=x.length;el._x=x;
+  if(n<2)throw Error('Enter an RNA sequence of at least 2 bases.');
+  const N=[...Array(n)].map(()=>Array(n).fill(null)),fr=[];
+  const g=(i,j)=>i>=j?0:N[i][j];
+  for(let i=0;i<n;i++)for(let j=i;j<n&&j-i<=L;j++)N[i][j]=0;
+  const S=()=>N.map(r=>r.slice());
+  fr.push({N:S(),lines:[2],msg:`Stretches with span ≤ ${L} cannot close a hairpin loop of at least ${L} unpaired bases, so they hold 0 pairs.`});
+  for(let sp=L+1;sp<n;sp++)for(let i=0;i+sp<n;i++){const j=i+sp;
+    const un=Math.max(g(i+1,j),g(i,j-1)),pr=canPair(x[i],x[j])?g(i+1,j-1)+1:-1;
+    let sb=-1,sk=-1;for(let q=i+1;q<j-1;q++){const v=g(i,q)+g(q+1,j);if(v>sb){sb=v;sk=q;}}
+    const v=Math.max(un,pr,sb);N[i][j]=v;
+    fr.push({N:S(),cur:[i,j],lines:[5,6,7,8],msg:`Stretch ${i+1}–${j+1} (${x[i]}…${x[j]}). Leave an end unpaired: ${un}. ${pr>=0?`${x[i]}·${x[j]} can pair: inner ${g(i+1,j-1)} + 1 = ${pr}.`:`${x[i]}·${x[j]} cannot pair.`} Best split${sk>=0?` at ${sk+1}|${sk+2}`:''}: ${sb<0?'none':sb}. Keep <b>${v}</b>.`});}
+  const pairs=[],st=[[0,n-1]];
+  fr.push({N:S(),pairs:[],lines:[9],msg:`The whole sequence holds at most <b>${g(0,n-1)}</b> nested pairs. Trace back from stretch 1–${n}.`});
+  while(st.length){const[i,j]=st.pop();if(j-i<=L)continue;const v=N[i][j];let m;
+    if(canPair(x[i],x[j])&&v===g(i+1,j-1)+1){pairs.push([i,j]);st.push([i+1,j-1]);m=`bases ${i+1} and ${j+1} (${x[i]}·${x[j]}) pair`;}
+    else if(v===g(i+1,j)){st.push([i+1,j]);m=`base ${i+1} stays unpaired`;}
+    else if(v===g(i,j-1)){st.push([i,j-1]);m=`base ${j+1} stays unpaired`;}
+    else{for(let q=i+1;q<j-1;q++)if(g(i,q)+g(q+1,j)===v){st.push([q+1,j]);st.push([i,q]);m=`split into ${i+1}–${q+1} and ${q+2}–${j+1}`;break;}}
+    fr.push({N:S(),cur:[i,j],pairs:pairs.slice(),lines:[9],msg:`Stretch ${i+1}–${j+1}: ${m}.`});}
+  fr.push({N:S(),pairs,lines:[10],msg:`Structure <code>${dotb(n,pairs)}</code> with ${pairs.length} pair${pairs.length===1?'':'s'}. Zuker's algorithm would prefer stacked G·C pairs and penalise loops using measured free energies.`});
+  return fr;},
+f=>{const x=$('#b-rna')._x,n=x.length,c=f.cur||[];
+  let h='<div class="scroll"><table class="mx"><tr><th></th>'+[...x].map((b,j)=>`<th title="${j+1}">${B(b==='U'?'U':b)}</th>`).join('')+'</tr>';
+  for(let i=0;i<n;i++){h+=`<tr><th>${B(x[i])}</th>`;for(let j=0;j<n;j++){
+    if(j<i){h+='<td class="dim"></td>';continue;}
+    const cl=c[0]===i&&c[1]===j?'cur':'';h+=`<td class="${cl}">${f.N[i][j]===null?'':f.N[i][j]}</td>`;}h+='</tr>';}
+  h+='</table></div>';
+  if(f.pairs){h+=`<div class="lab">Pairs found so far (5′ → 3′)</div><div class="scroll">${arcs(x,f.pairs)}</div><pre class="aln">${B(x)}\n${dotb(n,f.pairs)}</pre>`;}
+  return h;});
+
+/* ---------- MSA ---------- */
+const pairS=(p,q)=>p==='-'&&q==='-'?0:(p==='-'||q==='-')?-2:(p===q?2:-1);
+function SP(rows){let s=0;const L=rows[0].length;for(let c=0;c<L;c++)for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++)s+=pairS(rows[i][c],rows[j][c]);return s;}
+function strip(P){const L=P.rows[0].length,keep=[];for(let c=0;c<L;c++)if(P.rows.some(r=>r[c]!=='-'))keep.push(c);return{ids:P.ids,rows:P.rows.map(r=>keep.map(c=>r[c]).join(''))};}
+function profAlign(P,Q){
+  const a=P.rows,b=Q.rows,n=a[0].length,m=b[0].length;
+  const cs=(i,j)=>{let s=0;for(const r of a)for(const t of b)s+=pairS(i<0?'-':r[i],j<0?'-':t[j]);return s;};
+  const F=[...Array(n+1)].map(()=>Array(m+1).fill(0)),T=[...Array(n+1)].map(()=>Array(m+1).fill(''));
+  for(let i=1;i<=n;i++){F[i][0]=F[i-1][0]+cs(i-1,-1);T[i][0]='u';}
+  for(let j=1;j<=m;j++){F[0][j]=F[0][j-1]+cs(-1,j-1);T[0][j]='l';}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const d=F[i-1][j-1]+cs(i-1,j-1),u=F[i-1][j]+cs(i-1,-1),l=F[i][j-1]+cs(-1,j-1),v=Math.max(d,u,l);F[i][j]=v;T[i][j]=v===d?'d':v===u?'u':'l';}
+  const ra=a.map(()=>[]),rb=b.map(()=>[]);let i=n,j=m;
+  while(i>0||j>0){const t=T[i][j];
+    if(t==='d'){a.forEach((r,x)=>ra[x].push(r[i-1]));b.forEach((r,x)=>rb[x].push(r[j-1]));i--;j--;}
+    else if(t==='u'){a.forEach((r,x)=>ra[x].push(r[i-1]));b.forEach((r,x)=>rb[x].push('-'));i--;}
+    else{a.forEach((r,x)=>ra[x].push('-'));b.forEach((r,x)=>rb[x].push(r[j-1]));j--;}}
+  return{ids:[...P.ids,...Q.ids],rows:[...ra,...rb].map(r=>r.reverse().join(''))};
+}
+function kd(x,y,k){const c=s=>{const m={};for(let i=0;i+k<=s.length;i++){const w=s.slice(i,i+k);m[w]=(m[w]||0)+1}return m};const a=c(x),b=c(y);let sh=0;for(const w in a)if(b[w])sh+=Math.min(a[w],b[w]);const tot=Math.max(1,Math.min(x.length,y.length)-k+1);return{sh,tot,d:1-sh/tot};}
+const alnBlock=(P,nm,title)=>{const o=P.ids.map((id,x)=>[id,P.rows[x]]).sort((p,q)=>p[0]-q[0]);return `${title?`<div class="lab">${title}</div>`:''}<pre class="aln">${o.map(([id,r])=>nm[id].padEnd(4)+B(r)).join('\n')}</pre>`;};
+const dmat=(names,D,cur)=>{let h='<div class="scroll"><table class="mx"><tr><th></th>'+names.map(x=>`<th>${esc(x)}</th>`).join('')+'</tr>';
+  names.forEach((x,i)=>{h+=`<tr><th>${esc(x)}</th>`;names.forEach((y,j)=>{const on=cur&&((cur[0]===i&&cur[1]===j)||(cur[0]===j&&cur[1]===i));h+=`<td class="${on?'cur':i===j?'dim':''}">${i===j?'':D[i][j]===null?'':D[i][j].toFixed(2)}</td>`;});h+='</tr>';});return h+'</table></div>';};
+stepper('b-msa',[
+'function ProgressiveAlign(seqs)',
+'  D[x][y] ← 1 − shared k-mers / possible, for each pair',
+'  tree ← UPGMA(D): repeatedly join the two closest clusters',
+'  for each internal node of tree, leaves first',
+'    node.aln ← ProfileAlign(left.aln, right.aln)  // NW on columns',
+'  aln ← root.aln',
+'  repeat                                   // MUSCLE refinement',
+'    for each edge e of tree',
+'      (P, Q) ← rows on each side of e, all-gap columns removed',
+'      cand ← ProfileAlign(P, Q)',
+'      if SP(cand) > SP(aln): aln ← cand',
+'  until no edge improves aln',
+'  return aln'],
+el=>{
+  const seqs=$('#msa-s',el).value.split(/\n+/).map(s=>clean(s,'ACGT',20)).filter(Boolean).slice(0,6);
+  if(seqs.length<3)throw Error('Enter 3 to 6 sequences, one per line, using A, C, G and T.');
+  const n=seqs.length,nm=seqs.map((_,i)=>'S'+(i+1)),fr=[],D=[...Array(n)].map(()=>Array(n).fill(null));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=kd(seqs[i],seqs[j],2);D[i][j]=D[j][i]=r.d;
+    fr.push({st:'d',nm,names:nm,D:D.map(r=>r.slice()),cur:[i,j],lines:[2],msg:`${nm[i]} and ${nm[j]} share ${r.sh} of ${r.tot} possible 2-mers: distance 1 − ${r.sh}/${r.tot} = <b>${r.d.toFixed(2)}</b>. No alignment needed.`});}
+  let cl=seqs.map((_,i)=>({name:nm[i],ids:[i],node:{leaf:i,ids:[i]}})),dm=D.map((r,i)=>r.map((v,j)=>i===j?0:v));
+  while(cl.length>1){let a=0,b=1;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++)if(dm[i][j]<dm[a][b]){a=i;b=j;}
+    const A=cl[a],Bc=cl[b],na=A.ids.length,nb=Bc.ids.length;
+    fr.push({st:'u',nm,names:cl.map(c=>c.name),D:dm.map(r=>r.slice()),cur:[a,b],lines:[3],msg:`Closest clusters: ${esc(A.name)} and ${esc(Bc.name)} at ${dm[a][b].toFixed(2)}. Join them; the new cluster's distance to each other cluster is the size-weighted average.`});
+    const nc={name:`(${A.name},${Bc.name})`,ids:[...A.ids,...Bc.ids],node:{l:A.node,r:Bc.node,ids:[...A.ids,...Bc.ids]}};
+    const keep=cl.map((_,i)=>i).filter(i=>i!==a&&i!==b);
+    const nd=keep.map(x=>(dm[a][x]*na+dm[b][x]*nb)/(na+nb));
+    dm=[...keep.map((x,ii)=>[...keep.map(y=>dm[x][y]),nd[ii]]),[...nd,0]];cl=[...keep.map(i=>cl[i]),nc];}
+  const root=cl[0].node;
+  fr.push({st:'t',nm,tree:cl[0].name,lines:[3],msg:`Guide tree: <code>${esc(cl[0].name)}</code>. Sequences are added in this order, closest first.`});
+  const post=[];(function w(t){if(t.leaf!==undefined){t.aln={ids:[t.leaf],rows:[seqs[t.leaf]]};return;}w(t.l);w(t.r);post.push(t);})(root);
+  for(const t of post){t.aln=profAlign(t.l.aln,t.r.aln);
+    fr.push({st:'p',nm,L:t.l.aln,R:t.r.aln,O:t.aln,lines:[4,5],msg:`Align the group {${t.l.ids.map(i=>nm[i]).join(', ')}} with {${t.r.ids.map(i=>nm[i]).join(', ')}} as two profiles. Gaps already in a group stay put; new gaps are inserted as whole columns.`});}
+  let cur=root.aln,sp=SP(cur.rows);
+  fr.push({st:'f',nm,O:cur,sp,lines:[6],msg:`Progressive alignment done. Sum-of-pairs score SP = <b>${sp}</b>. Now try to improve it.`});
+  const splits=[],seen=new Set();(function w(t){if(t!==root){const s=t.ids.slice().sort((p,q)=>p-q);const o=[...Array(n).keys()].filter(i=>!s.includes(i));const key=(s.length<=o.length?s:o).join(',')+(s.length===o.length?'|'+o.join(','):'');if(!seen.has(key)){seen.add(key);splits.push(s);}}if(t.leaf===undefined){w(t.l);w(t.r);}})(root);
+  for(let pass=1;pass<=2;pass++){let imp=false;
+    for(const s of splits){const set=new Set(s);
+      const P=strip({ids:cur.ids.filter(i=>set.has(i)),rows:cur.rows.filter((_,x)=>set.has(cur.ids[x]))}),Q=strip({ids:cur.ids.filter(i=>!set.has(i)),rows:cur.rows.filter((_,x)=>!set.has(cur.ids[x]))});
+      const cand=profAlign(P,Q),cs=SP(cand.rows),ok=cs>sp;
+      fr.push({st:'r',nm,O:cur,C:cand,sp,cs,ok,lines:ok?[8,9,10,11]:[8,9,10],msg:`Pass ${pass}: cut off {${s.map(i=>nm[i]).join(', ')}}, strip all-gap columns, realign the two halves. SP ${cs} vs current ${sp}: ${ok?'<b>better, keep it</b>':'not better, keep the current alignment'}.`});
+      if(ok){cur=cand;sp=cs;imp=true;}}
+    if(!imp){fr.push({st:'f',nm,O:cur,sp,lines:[12],msg:`No cut improved the score in pass ${pass}, so refinement stops.`});break;}}
+  fr.push({st:'f',nm,O:cur,sp,lines:[13],msg:`Final alignment, SP = <b>${sp}</b>.`});
+  return fr;},
+f=>{const nm=f.nm;
+  if(f.st==='d'||f.st==='u')return dmat(f.names,f.D,f.cur);
+  if(f.st==='t')return `<pre class="aln">${esc(f.tree)}</pre>`;
+  if(f.st==='p')return alnBlock(f.L,nm,'Group 1')+alnBlock(f.R,nm,'Group 2')+alnBlock(f.O,nm,'Merged profile');
+  if(f.st==='r')return alnBlock(f.O,nm,`Current (SP ${f.sp})`)+alnBlock(f.C,nm,`Realigned candidate (SP ${f.cs})`);
+  return alnBlock(f.O,nm,`Alignment (SP ${f.sp})`);});
+
+/* ---------- BLAST ---------- */
+stepper('b-blast',[
+'function BLAST(query, db, w, X, S)',
+'  index every length-w word of the query',
+'  for each database position p where a query word occurs (at q)',
+'    if diagonal p − q is already covered here: skip',
+'    score ← w·match; best ← score                // the seed',
+'    extend right one letter: score += s(query, db)',
+'      if score > best: best ← score, remember end',
+'      if score < best − X: stop                  // X-drop',
+'    extend left the same way, from best',
+'    if best ≥ S: report HSP (query span, db span, best)',
+'  return HSPs by score   // E = K·m·n·e^(−λS)'],
+el=>{
+  const q=clean($('#bl-q',el).value,'ACGT',20),db=clean($('#bl-d',el).value,'ACGT',60),w=Math.round(num(el,'#bl-w',4,2,8)),X=num(el,'#bl-x',3,1,10),S=num(el,'#bl-s',6,1,30),ma=1,mi=-2;
+  if(q.length<w||db.length<w)throw Error('Query and database must be at least w letters long.');
+  el._qd=[q,db];const idx={},fr=[],cov={},hs=[];
+  for(let i=0;i+w<=q.length;i++)(idx[q.slice(i,i+w)]??=[]).push(i);
+  fr.push({hs:[],lines:[2],words:Object.keys(idx),msg:`The query has ${q.length-w+1} words of length ${w}. BLAST puts them in a lookup table, then scans the database once.`});
+  for(let p=0;p+w<=db.length;p++){const wd=db.slice(p,p+w);
+    for(const qi of(idx[wd]||[])){const dg=p-qi;
+      if(cov[dg]!==undefined&&p<cov[dg]){fr.push({hs:hs.slice(),dg,seed:[qi,qi+w-1],span:[qi,qi+w-1],lines:[3,4],msg:`Hit ${wd} at query ${qi+1}, database ${p+1} lies inside an HSP already found on this diagonal: skip.`});continue;}
+      let sc=w*ma,best=sc,qR=qi+w-1,qL=qi;
+      fr.push({hs:hs.slice(),dg,seed:[qi,qi+w-1],span:[qi,qi+w-1],lines:[3,5],msg:`Hit: word ${wd} at query ${qi+1}, database ${p+1}. Seed score ${sc}.`});
+      for(let a=qi+w;a<q.length&&a+dg<db.length;a++){const b=a+dg,m=q[a]===db[b];sc+=m?ma:mi;let nb=false;if(sc>best){best=sc;qR=a;nb=true;}const stop=sc<best-X;
+        fr.push({hs:hs.slice(),dg,seed:[qi,qi+w-1],span:[qi,a],lines:stop?[8]:nb?[6,7]:[6],msg:`Extend right: ${q[a]} vs ${db[b]} ${m?'+1':'−2'} → score ${sc} (best ${best}).${stop?` More than X = ${X} below the best: stop, and keep the extension only up to the best point.`:''}`});
+        if(stop)break;}
+      sc=best;
+      for(let a=qi-1;a>=0&&a+dg>=0;a--){const b=a+dg,m=q[a]===db[b];sc+=m?ma:mi;let nb=false;if(sc>best){best=sc;qL=a;nb=true;}const stop=sc<best-X;
+        fr.push({hs:hs.slice(),dg,seed:[qi,qi+w-1],span:[a,qR],lines:stop?[9]:[9],msg:`Extend left: ${q[a]} vs ${db[b]} ${m?'+1':'−2'} → score ${sc} (best ${best}).${stop?' X-drop reached: stop.':''}`});
+        if(stop)break;}
+      cov[dg]=qR+dg+1;const h={qL,qR,d:dg,s:best};if(best>=S)hs.push(h);
+      fr.push({hs:hs.slice(),dg,span:[qL,qR],fin:1,lines:[10],msg:best>=S?`HSP: query ${qL+1}–${qR+1} vs database ${qL+dg+1}–${qR+dg+1}, score <b>${best}</b> ≥ S = ${S}: report it.`:`Best score ${best} is below S = ${S}: discard.`});}}
+  hs.sort((p,q)=>q.s-p.s);
+  fr.push({hs:hs.slice(),lines:[11],msg:hs.length?`${hs.length} HSP${hs.length>1?'s':''} reported. With a real database, each score would be turned into an E-value.`:'No HSP reached S.'});
+  return fr;},
+f=>{const[q,db]=$('#b-blast')._qd;let h='';
+  if(f.words)h+=`<div class="lab">Query words in the lookup table</div><div class="chips">${f.words.map(w=>`<span class="chip">${B(w)}</span>`).join('')}</div>`;
+  if(f.dg!==undefined){const dg=f.dg,lq=Math.max(0,dg),ld=Math.max(0,-dg);
+    const row=(s,off,isQ)=>' '.repeat(off)+[...s].map((c,i)=>{const qi=isQ?i:i-dg;let st='';if(qi>=f.span[0]&&qi<=f.span[1])st='background:var(--accb);';if(f.seed&&qi>=f.seed[0]&&qi<=f.seed[1])st='background:var(--acc);color:#fff;';return st?`<span style="${st}">${c}</span>`:B(c);}).join('');
+    let mid=' '.repeat(Math.max(ld,lq));for(let x=0;x<Math.max(db.length+ld,q.length+lq)-Math.max(ld,lq);x++){const qi=x+Math.max(ld,lq)-lq,di=qi+dg;mid+=(qi>=f.span[0]&&qi<=f.span[1]&&q[qi]===db[di])?'|':' ';}
+    h+=`<div class="lab">Database (top) and query (bottom) on diagonal ${dg}</div><pre class="aln">${row(db,ld,false)}\n${mid}\n${row(q,lq,true)}</pre>`;}
+  h+=`<div class="lab">HSPs reported so far</div>`+(f.hs.length?`<table class="mx"><tr><th>query</th><th>database</th><th>score</th></tr>${f.hs.map(x=>`<tr><td>${x.qL+1}–${x.qR+1}</td><td>${x.qL+x.d+1}–${x.qR+x.d+1}</td><td>${x.s}</td></tr>`).join('')}</table>`:'<p class="cite">None yet.</p>');
+  return h;});
+
+/* ---------- Viterbi ---------- */
+const HM={st:['+','−'],start:[.5,.5],tr:[[.9,.1],[.1,.9]],em:[{A:.15,C:.35,G:.35,T:.15},{A:.3,C:.2,G:.2,T:.3}]};
+stepper('b-hmm',[
+'function Viterbi(x, states, start, trans, emit)',
+'  V[k][1] ← log start[k] + log emit[k](x_1), for each state k',
+'  for t ← 2 to n',
+'    for each state k',
+'      (best, ptr[k][t]) ← max over j of V[j][t−1] + log trans[j→k]',
+'      V[k][t] ← best + log emit[k](x_t)',
+'  last ← the state k with the largest V[k][n]',
+'  follow ptr back from last to position 1',
+'  return the most probable state path'],
+el=>{
+  const x=clean($('#hmm-x',el).value,'ACGT',22),n=x.length,L=Math.log2,fr=[];if(!n)throw Error('Enter a DNA sequence.');
+  el._x=x;const V=[Array(n).fill(null),Array(n).fill(null)],P=[Array(n).fill(null),Array(n).fill(null)],S=()=>V.map(r=>r.slice()),Pp=()=>P.map(r=>r.slice());
+  for(let k=0;k<2;k++)V[k][0]=L(HM.start[k])+L(HM.em[k][x[0]]);
+  fr.push({V:S(),P:Pp(),cur:[null,0],lines:[2],msg:`Position 1 (${x[0]}): + = log₂ .5 + log₂ ${HM.em[0][x[0]]} = ${f2(V[0][0])}; − = log₂ .5 + log₂ ${HM.em[1][x[0]]} = ${f2(V[1][0])}.`});
+  for(let t=1;t<n;t++)for(let k=0;k<2;k++){
+    const c=[0,1].map(j=>V[j][t-1]+L(HM.tr[j][k])),j=c[0]>=c[1]?0:1,e=L(HM.em[k][x[t]]);
+    V[k][t]=c[j]+e;P[k][t]=j;
+    fr.push({V:S(),P:Pp(),cur:[k,t],lines:[4,5,6],msg:`Position ${t+1} (${x[t]}), state ${HM.st[k]}: from + ${f2(V[0][t-1])} ${f2(L(HM.tr[0][k]))} = ${f2(c[0])}; from − ${f2(V[1][t-1])} ${f2(L(HM.tr[1][k]))} = ${f2(c[1])}. Best is ${HM.st[j]}; add emission log₂ ${HM.em[k][x[t]]} = ${f2(e)} → <b>${f2(V[k][t])}</b>.`});}
+  let s=V[0][n-1]>=V[1][n-1]?0:1;const path=Array(n);path[n-1]=s;
+  fr.push({V:S(),P:Pp(),path:path.slice(),lines:[7],msg:`Last column: + ${f2(V[0][n-1])}, − ${f2(V[1][n-1])}. The path ends in state <b>${HM.st[s]}</b>.`});
+  for(let t=n-1;t>0;t--){s=P[s][t];path[t-1]=s;fr.push({V:S(),P:Pp(),path:path.slice(),lines:[8],msg:`Position ${t+1} came from state ${HM.st[s]} at position ${t}.`});}
+  const ps=path.map(k=>HM.st[k]).join('');
+  fr.push({V:S(),P:Pp(),path,lines:[9],msg:`Most probable path: <code>${ps}</code>. The C·G-rich middle is labelled as an island (+).`});
+  return fr;},
+f=>{const x=$('#b-hmm')._x,n=x.length,c=f.cur||[];
+  let h='<div class="scroll"><table class="mx"><tr><th></th>'+[...x].map(b=>`<th>${B(b)}</th>`).join('')+'</tr>';
+  for(let k=0;k<2;k++){h+=`<tr><th>${HM.st[k]}</th>`;for(let t=0;t<n;t++){let cl='';if((c[0]===k||c[0]===null)&&c[1]===t)cl='cur';else if(f.path&&f.path[t]===k)cl='pth';
+    const v=f.V[k][t],ar=f.P[k][t]===null?'':`<br><small style="color:var(--mut)">from ${HM.st[f.P[k][t]]}</small>`;h+=`<td class="${cl}" style="min-width:52px;line-height:1.2">${v===null?'':f2(v)}${v===null?'':ar}</td>`;}h+='</tr>';}
+  h+='</table></div>';
+  if(f.path)h+=`<pre class="aln">${B(x)}\n${f.path.map(k=>k===undefined?' ':HM.st[k]).join('')}</pre>`;
+  return h;});
+
+/* ---------- MCMC ---------- */
+const mul=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+stepper('b-mcmc',[
+'function MetropolisHastings(data, prior, iterations)',
+'  θ ← a starting value',
+'  for t ← 1 to iterations',
+'    θ′ ← θ + small random change               // propose',
+'    r ← L(data | θ′)·prior(θ′) / L(data | θ)·prior(θ)',
+'    u ← uniform(0, 1)',
+'    if u < r: θ ← θ′                           // accept',
+'    record θ            // a rejection records the old θ again',
+'  drop the burn-in; the recorded θ are the posterior sample'],
+el=>{
+  const n=Math.round(num(el,'#mc-n',100,10,2000)),x=Math.round(num(el,'#mc-x',20,0,n)),w=num(el,'#mc-w',.05,.005,1),T=Math.round(num(el,'#mc-t',500,150,1000)),R=mul(Math.round(num(el,'#mc-r',7,-1e9,1e9)));
+  if(x/n>=.75)throw Error('Under Jukes–Cantor, differences must be fewer than 75% of sites.');
+  const lp=d=>{if(d<=0)return -Infinity;const p=.75*(1-Math.exp(-4*d/3));return (x?x*Math.log(p):0)+(n-x)*Math.log(1-p)-10*d;};
+  const pr=x/n,mle=-.75*Math.log(1-4*pr/3);
+  let d=1;const tr=[d],fr=[{tr,t:0,mle,lines:[2],msg:`Data: ${x} differences in ${n} sites (p = ${pr.toFixed(2)}). The chain starts far off, at d = 1. The maximum-likelihood distance is ${mle.toFixed(3)}.`}];
+  let acc=0;
+  for(let t=1;t<=T;t++){let dp=d+(R()*2-1)*w;if(dp<0)dp=-dp;const lr=lp(dp)-lp(d),r=Math.min(1,Math.exp(lr)),u=R(),ok=u<r;if(ok){d=dp;acc++;}tr.push(d);
+    fr.push({tr,t,mle,lines:ok?[4,5,6,7,8]:[4,5,6,8],msg:`Iteration ${t}: propose d′ = ${dp.toFixed(3)}. log posterior ratio ${f2(lr)}, so r = ${r.toFixed(3)}; u = ${u.toFixed(3)} → ${ok?'<b>accept</b>':'reject, stay'} at d = ${d.toFixed(3)}. Acceptance so far ${(100*acc/t).toFixed(0)}%.`});}
+  const post=tr.slice(101),mean=post.reduce((a,b)=>a+b,0)/post.length,so=post.slice().sort((a,b)=>a-b),q=p=>so[Math.floor(p*(so.length-1))];
+  fr.push({tr,t:T,mle,lines:[9],msg:`After dropping 100 burn-in iterations: posterior mean d = <b>${mean.toFixed(3)}</b>, 95% interval ${q(.025).toFixed(3)}–${q(.975).toFixed(3)} from ${post.length} samples. For comparison, the maximum-likelihood value is ${mle.toFixed(3)}. Longer runs give smoother estimates.`});
+  return fr;},
+f=>{const tr=f.tr,T=tr.length-1,t=f.t,W=600,H=210,pl=44,pb=28,ym=Math.max(1.05,...tr)*1.02;
+  const X=i=>pl+(W-pl-8)*i/T,Y=v=>8+(H-pb-8)*(1-v/ym);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Trace of d over iterations"><rect x="${X(0)}" y="8" width="${X(100)-X(0)}" height="${H-pb-8}" fill="var(--accb)" opacity=".6"/><text x="${X(50)}" y="22" text-anchor="middle" font-size="11" fill="var(--mut)">burn-in</text>`;
+  [0,.25,.5,.75,1].filter(v=>v<=ym).forEach(v=>s+=`<line x1="${pl}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`);
+  s+=`<line x1="${pl}" x2="${W-8}" y1="${Y(f.mle)}" y2="${Y(f.mle)}" stroke="var(--bG)" stroke-dasharray="4 3"/><text x="${W-10}" y="${Y(f.mle)-4}" text-anchor="end" font-size="11" fill="var(--bG)">ML ${f.mle.toFixed(3)}</text>`;
+  s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="1.2" points="${tr.slice(0,t+1).map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/><circle cx="${X(t)}" cy="${Y(tr[t])}" r="4" fill="var(--acc)"/>`;
+  s+=`<text x="${(W+pl)/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">iteration (0–${T})</text><text x="12" y="${(H-pb)/2}" font-size="11" fill="var(--mut)" transform="rotate(-90 12 ${(H-pb)/2})" text-anchor="middle">d</text></svg>`;
+  const sm=tr.slice(101,t+1),bins=Array(30).fill(0),bw=Math.max(.6,f.mle*2.5)/30;sm.forEach(v=>{const b=Math.min(29,Math.floor(v/bw));bins[b]++;});const bm=Math.max(1,...bins);
+  let hst=`<div class="lab">Posterior sample after burn-in (${sm.length} values)</div><svg viewBox="0 0 600 110" style="width:100%;height:auto" role="img" aria-label="Histogram of sampled d">`;
+  bins.forEach((c,i)=>{const hh=90*c/bm;hst+=`<rect x="${40+i*18}" y="${92-hh}" width="16" height="${hh}" fill="var(--acc)"/>`;});
+  hst+=`<line x1="40" x2="580" y1="92" y2="92" stroke="var(--line)"/><text x="40" y="106" font-size="11" fill="var(--mut)">0</text><text x="580" y="106" font-size="11" text-anchor="end" fill="var(--mut)">${(bw*30).toFixed(2)}</text></svg>`;
+  return s+hst;});
+
+/* ---------- BWT ---------- */
+stepper('b-bwt',[
+'function BuildIndex(T)                   // T ends with $',
+'  rotations ← every cyclic shift of T, sorted',
+'  L ← last column (the BWT); SA[r] ← start of row r',
+'  C[c] ← number of letters in T smaller than c',
+'  Occ(c, i) ← copies of c in L[0 .. i)',
+'function BackwardSearch(P)',
+'  lo ← 0; hi ← |T|                       // all rows',
+'  for c in P, from last letter to first',
+'    lo ← C[c] + Occ(c, lo)',
+'    hi ← C[c] + Occ(c, hi)',
+'    if lo ≥ hi: return no match',
+'  return SA[lo .. hi)                    // match positions'],
+el=>{
+  const T0=clean($('#bw-t',el).value,'ACGT',16),P=clean($('#bw-p',el).value,'ACGT',8);if(!T0||!P)throw Error('Enter a text and a pattern using A, C, G and T.');
+  const T=T0+'$',n=T.length,rot=[...Array(n)].map((_,i)=>({i,s:T.slice(i)+T.slice(0,i)})),srt=rot.slice().sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);
+  const L=srt.map(r=>r.s[n-1]).join(''),SA=srt.map(r=>r.i),al=[...new Set(T)].sort(),C={};
+  al.forEach(c=>C[c]=[...T].filter(y=>y<c).length);const occ=(c,i)=>[...L.slice(0,i)].filter(y=>y===c).length;
+  el._b={T,rot,srt,L,SA,C,occ,al,P};const fr=[];
+  fr.push({ph:0,lines:[2],msg:`Write down every rotation of ${T}. The $ marks the end and sorts before every letter.`});
+  fr.push({ph:1,lines:[2,3],msg:`Sort the rotations. The last column L = <code>${L}</code> is the BWT; SA records where each rotation starts in T. Equal letters cluster together in L, which is why it compresses well.`});
+  fr.push({ph:2,lines:[4,5],msg:`C[c] counts the letters smaller than c, so the rows starting with c begin at row C[c]. Occ(c, i) counts c in the first i letters of L. Together they map a row block one letter to the left (the LF-mapping).`});
+  let lo=0,hi=n;fr.push({ph:3,lo,hi,m:0,lines:[7],msg:`Start with all ${n} rows: lo = 0, hi = ${n}.`});
+  for(let x=P.length-1;x>=0;x--){const c=P[x];if(C[c]===undefined){fr.push({ph:3,lo:0,hi:0,m:P.length-x,lines:[11],msg:`${c} does not occur in T: no match.`});return fr;}
+    const nl=C[c]+occ(c,lo),nh=C[c]+occ(c,hi);
+    fr.push({ph:3,lo:nl,hi:nh,m:P.length-x,lines:nl>=nh?[9,10,11]:[8,9,10],msg:`Letter ${c}: lo = C[${c}] + Occ(${c}, ${lo}) = ${C[c]} + ${occ(c,lo)} = ${nl}; hi = C[${c}] + Occ(${c}, ${hi}) = ${C[c]} + ${occ(c,hi)} = ${nh}. ${nl<nh?`Rows ${nl}–${nh-1} start with <code>${P.slice(x)}</code>.`:'Empty range: no match.'}`});
+    lo=nl;hi=nh;if(lo>=hi)return fr;}
+  fr.push({ph:3,lo,hi,m:P.length,fin:1,lines:[12],msg:`<b>${hi-lo}</b> match${hi-lo===1?'':'es'}: ${P} starts at position${hi-lo===1?'':'s'} ${SA.slice(lo,hi).map(v=>v+1).sort((a,b)=>a-b).join(', ')} of T. Each step was two table look-ups, whatever the length of T.`});
+  return fr;},
+f=>{const b=$('#b-bwt')._b,n=b.T.length,rows=f.ph===0?b.rot:b.srt;
+  let h=`<div class="scroll"><table class="mx"><tr><th>row</th><th>${f.ph===0?'rotation':'F … L'}</th>${f.ph?'<th>SA</th>':''}</tr>`;
+  rows.forEach((r,i)=>{const on=f.ph===3&&i>=f.lo&&i<f.hi;const s=r.s;
+    let cell;if(f.ph===0)cell=B(s.replace('$','-')).replace('<i class="gp">-</i>','$');
+    else{const pre=f.ph===3&&on?f.m:0;cell=[...s].map((c,x)=>{let t=c==='$'?'$':B(c);if(x<pre)t=`<span style="background:var(--acc);color:#fff">${c}</span>`;else if(x===0||x===n-1)t=`<span style="font-weight:700;text-decoration:underline">${c==='$'?'$':c}</span>`;return t;}).join('');}
+    h+=`<tr><td class="${on?'in':''}">${i}</td><td class="${on?'in':''}" style="text-align:left;padding:0 8px;letter-spacing:.08em">${cell}</td>${f.ph?`<td class="${on?'in':''}">${r.i+1}</td>`:''}</tr>`;});
+  h+='</table></div>';
+  if(f.ph>=2){h+=`<div class="lab">C table and Occ(c, i) for i = 0 … ${n}</div><div class="scroll"><table class="mx"><tr><th>c</th><th>C[c]</th>${[...Array(n+1).keys()].map(i=>`<th>${i}</th>`).join('')}</tr>${b.al.filter(c=>c!=='$').map(c=>`<tr><th>${B(c)}</th><td>${b.C[c]}</td>${[...Array(n+1).keys()].map(i=>`<td class="${f.ph===3&&(i===f.lo||i===f.hi)?'in':''}">${b.occ(c,i)}</td>`).join('')}</tr>`).join('')}</table></div>`;}
+  if(f.ph===3)h+=`<p class="cite">Pattern <span class="mono">${B(b.P.slice(0,b.P.length-f.m))}<span style="background:var(--acc);color:#fff">${b.P.slice(b.P.length-f.m)}</span></span> · rows lo = ${f.lo}, hi = ${f.hi}</p>`;
+  return h;});
+
+/* ---------- de Bruijn ---------- */
+stepper('b-velvet',[
+'function DeBruijnAssemble(reads, k)',
+'  for each read, for each k-mer w in it',
+'    add edge prefix(w) → suffix(w)        // nodes are (k−1)-mers',
+'    coverage[w] += 1',
+'  clip tips: short dead-end branches with less coverage than their rival',
+'  for each node v that is not 1-in/1-out',
+'    for each edge v → u',
+'      walk on while the next node is 1-in/1-out',
+'      spell the path as a contig',
+'  return contigs'],
+el=>{
+  const k=Math.round(num(el,'#dv-k',4,3,7));let reads=$('#dv-r',el).value.split(/\n+/).map(s=>clean(s,'ACGT',30)).filter(s=>s.length>=k).slice(0,8);
+  if($('#dv-e',el).checked)reads.push('GCAATCGG');if(!reads.length)throw Error(`Enter reads at least k = ${k} letters long.`);
+  const E=new Map(),order=[],fr=[];const add=v=>{if(!order.includes(v))order.push(v)};
+  const snap=(o={})=>({E:[...E.values()].map(e=>({...e})),order:order.slice(),...o});
+  reads.forEach((r,ri)=>{const nw=[];for(let i=0;i+k<=r.length;i++){const w=r.slice(i,i+k);add(w.slice(0,-1));add(w.slice(1));if(E.has(w))E.get(w).c++;else{E.set(w,{w,u:w.slice(0,-1),v:w.slice(1),c:1,on:true});}nw.push(w);}
+    fr.push(snap({hl:nw,lines:[2,3,4],msg:`Read ${ri+1} <code>${r}</code>${r==='GCAATCGG'&&$('#dv-e',el).checked&&ri===reads.length-1?' (contains the error)':''} adds ${nw.length} k-mers: ${nw.join(', ')}. Shared k-mers raise coverage instead of adding edges.`}));});
+  const act=()=>[...E.values()].filter(e=>e.on),out=v=>act().filter(e=>e.u===v),inn=v=>act().filter(e=>e.v===v),one=v=>inn(v).length===1&&out(v).length===1;
+  const tips=[];
+  for(const v of order){
+    if(inn(v).length===0&&out(v).length===1){let p=[],c=v,g=0;while(g++<500){const o=out(c);if(o.length!==1)break;p.push(o[0]);c=o[0].v;if(!one(c))break;}
+      if(inn(c).length>1&&p.length<2*k){const riv=inn(c).filter(e=>e!==p[p.length-1]);if(riv.length&&Math.max(...p.map(e=>e.c))<Math.max(...riv.map(e=>e.c)))tips.push(p);}}
+    if(out(v).length===0&&inn(v).length===1){let p=[],c=v,g=0;while(g++<500){const i=inn(c);if(i.length!==1)break;p.push(i[0]);c=i[0].u;if(!one(c))break;}
+      if(out(c).length>1&&p.length<2*k){const riv=out(c).filter(e=>e!==p[p.length-1]);if(riv.length&&Math.max(...p.map(e=>e.c))<Math.max(...riv.map(e=>e.c)))tips.push(p);}}}
+  const tw=tips.flat().map(e=>e.w);
+  fr.push(snap({hl:tw,lines:[5],msg:tw.length?`Tip found: dead-end branch ${tw.join(', ')} has coverage 1, below its rival branch. Clip it.`:'No tips to clip: every dead end is either long or as well covered as its rival.'}));
+  tips.flat().forEach(e=>e.on=false);
+  if(tw.length)fr.push(snap({lines:[5],msg:'Clipped edges are dashed. The branch point is now an ordinary 1-in/1-out node.'}));
+  const contigs=[],used=new Set();
+  for(const v of order){if(one(v))continue;for(const e of out(v)){const p=[e];used.add(e.w);let c=e.v,g=0;while(one(c)&&g++<500){const o=out(c)[0];p.push(o);used.add(o.w);c=o.v;}
+    const s=v+p.map(x=>x.v.slice(-1)).join('');contigs.push(s);
+    fr.push(snap({hl:p.map(x=>x.w),contigs:contigs.slice(),lines:[6,7,8,9],msg:`Start at branching or end node ${v}; walk ${p.length} edge${p.length>1?'s':''} to ${c}. Contig <code>${s}</code> (${s.length} bases).`}));}}
+  const left=act().filter(e=>!used.has(e.w));
+  fr.push(snap({contigs,lines:[10],msg:`${contigs.length} contig${contigs.length===1?'':'s'}: ${contigs.map(c=>'<code>'+c+'</code>').join(', ')}.${left.length?` ${left.length} edges form a closed loop with no branch point and are not spelled here.`:''}`}));
+  return fr;},
+f=>{const nodes=f.order.filter(v=>f.E.some(e=>e.u===v||e.v===v)),N=nodes.length,dx=78,W=40+dx*Math.max(1,N-1)+40,Y=150,H=300;
+  const X=v=>40+dx*nodes.indexOf(v),hl=new Set(f.hl||[]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="De Bruijn graph"><defs>${['ink','acc','mut'].map(c=>`<marker id="m-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join('')}</defs>`;
+  for(const e of f.E){const x1=X(e.u),x2=X(e.v),c=!e.on?'mut':hl.has(e.w)?'acc':'ink',dash=e.on?'':'stroke-dasharray="5 4"',sw=hl.has(e.w)?3:1.6;
+    const d=nodes.indexOf(e.v)-nodes.indexOf(e.u);let path,lx,ly;
+    if(d===1){path=`M${x1+22} ${Y}L${x2-22} ${Y}`;lx=(x1+x2)/2;ly=Y-6;}
+    else{const up=d>0,r=Math.abs(x2-x1)/2,hh=Math.min(110,24+r*.45),yy=up?Y-14:Y+14,cy=up?yy-hh:yy+hh;path=`M${x1} ${yy}Q${(x1+x2)/2} ${cy} ${x2} ${yy}`;lx=(x1+x2)/2;ly=up?yy-hh/2-4:yy+hh/2+12;}
+    s+=`<path d="${path}" fill="none" stroke="var(--${c})" stroke-width="${sw}" ${dash} marker-end="url(#m-${c})"/><text x="${lx}" y="${ly}" text-anchor="middle" font-size="10" fill="var(--mut)">×${e.c}</text>`;}
+  for(const v of nodes)s+=`<rect x="${X(v)-22}" y="${Y-12}" width="44" height="24" rx="6" fill="var(--pan)" stroke="var(--line)"/><text x="${X(v)}" y="${Y+5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${esc(v)}</text>`;
+  s+='</svg>';
+  let h=`<div class="lab">Graph: boxes are ${nodes[0]?nodes[0].length:''}-mers, arrows are k-mers (×coverage). Highlighted: this step.</div><div class="scroll">${s}</div>`;
+  if(f.contigs)h+=`<div class="lab">Contigs</div><pre class="aln">${f.contigs.map(B).join('\n')}</pre>`;
+  return h;});
+
+/* ---------- EM ---------- */
+const EMC=[[0],[0,1],[1,2],[2],[0,1,2]],TN=['T1','T2','T3'];
+stepper('b-em',[
+'function EM(readClasses, transcripts)',
+'  θ_t ← 1/T for every transcript           // start equal',
+'  repeat',
+'    for each read class c with n_c reads     // E-step',
+'      give transcript t ∈ c the share n_c · θ_t / Σ_{s∈c} θ_s',
+'    θ_t ← (reads given to t) / N             // M-step',
+'    logL ← Σ_c n_c · log Σ_{t∈c} θ_t',
+'  until θ stops changing',
+'  return θ    // RSEM also divides by effective length'],
+el=>{
+  const cls=EMC.map((s,i)=>({set:s,n:Math.max(0,Math.round(num(el,'#em-n'+i,0,0,1e6)))})),N=cls.reduce((a,c)=>a+c.n,0);if(!N)throw Error('Give at least one read.');
+  const LL=t=>cls.reduce((s,c)=>s+(c.n?c.n*Math.log(c.set.reduce((a,x)=>a+t[x],0)):0),0);
+  let th=[1/3,1/3,1/3];const ll=[],fr=[{cls,th:th.slice(),ll:[],lines:[2],msg:`Start with equal abundance θ = (0.333, 0.333, 0.333). ${N} reads in total, ${cls[1].n+cls[2].n+cls[4].n} of them ambiguous.`}];
+  for(let it=1;it<=25;it++){
+    const as=cls.map(c=>{const z=c.set.reduce((a,x)=>a+th[x],0);return [0,1,2].map(t=>c.set.includes(t)?c.n*th[t]/z:null);});
+    fr.push({cls,th:th.slice(),as,ll:ll.slice(),lines:[4,5],msg:`Iteration ${it}, E-step: split each class among its transcripts in proportion to θ = (${th.map(v=>v.toFixed(3)).join(', ')}).`});
+    const tot=[0,1,2].map(t=>as.reduce((s,r)=>s+(r[t]||0),0)),old=th;th=tot.map(v=>v/N);ll.push(LL(th));const ch=Math.max(...th.map((v,i)=>Math.abs(v-old[i])));
+    fr.push({cls,th:th.slice(),as,ll:ll.slice(),lines:[6,7],msg:`Iteration ${it}, M-step: θ = reads given / ${N} = (<b>${th.map(v=>v.toFixed(3)).join(', ')}</b>). log-likelihood ${f2(ll[ll.length-1])}; largest change in θ ${ch.toFixed(4)}.`});
+    if(ch<5e-4){fr.push({cls,th:th.slice(),as,ll:ll.slice(),lines:[8,9],msg:`θ changed by less than 0.0005: converged after ${it} iterations. T1 ${(th[0]*N).toFixed(1)}, T2 ${(th[1]*N).toFixed(1)}, T3 ${(th[2]*N).toFixed(1)} reads.`});break;}}
+  return fr;},
+f=>{let h=`<div class="scroll"><table class="mx"><tr><th>read class</th><th>reads</th>${TN.map(t=>`<th>to ${t}</th>`).join('')}</tr>`;
+  f.cls.forEach((c,i)=>{h+=`<tr><th>${c.set.map(x=>TN[x]).join(' or ')}</th><td>${c.n}</td>${[0,1,2].map(t=>`<td class="${f.as&&f.as[i][t]!==null?'in':c.set.includes(t)?'':'dim'}">${f.as?(f.as[i][t]===null?'':f.as[i][t].toFixed(1)):''}</td>`).join('')}</tr>`;});
+  h+='</table></div><div class="lab">Current abundance θ</div>'+f.th.map((v,i)=>`<div class="brow"><span>${TN[i]}</span><div><div class="bar" style="width:${(100*v).toFixed(1)}%"></div></div><span>${v.toFixed(3)}</span></div>`).join('');
+  if(f.ll.length>1){const W=600,H=90,mn=Math.min(...f.ll),mx=Math.max(...f.ll),sp=mx-mn||1;h+=`<div class="lab">log-likelihood by iteration (never decreases)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Log-likelihood by iteration"><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${f.ll.map((v,i)=>(20+(W-40)*i/(f.ll.length-1)).toFixed(1)+','+(10+(H-20)*(1-(v-mn)/sp)).toFixed(1)).join(' ')}"/><text x="20" y="${H-2}" font-size="11" fill="var(--mut)">${f2(f.ll[0])}</text><text x="${W-20}" y="12" font-size="11" text-anchor="end" fill="var(--mut)">${f2(mx)}</text></svg>`;}
+  return h;});
+
+/* ---------- Minimizers ---------- */
+const enc=s=>[...s].reduce((v,c)=>v*4+'ACGT'.indexOf(c),0),hsh=s=>(Math.imul(enc(s)+1,2654435761)>>>0)%100;
+stepper('b-mini',[
+'function Minimizers(s, k, w)',
+'  h[i] ← hash of the k-mer starting at i, for every i',
+'  for each window of w consecutive k-mers',
+'    m ← position of the smallest h in the window',
+'    if m is not the last one kept: keep (h[m], m)',
+'  return kept minimizers    // minimap2 looks these up and chains them'],
+el=>{
+  const s=clean($('#mn-s',el).value,'ACGT',24),k=Math.round(num(el,'#mn-k',3,2,6)),w=Math.round(num(el,'#mn-w',4,2,8));
+  const km=[];for(let i=0;i+k<=s.length;i++)km.push({p:i,w:s.slice(i,i+k),h:hsh(s.slice(i,i+k))});
+  if(km.length<w)throw Error(`The read needs at least ${k+w-1} letters for k = ${k} and w = ${w}.`);
+  el._km=km;const kept=[],fr=[{kept:[],lines:[2],msg:`${km.length} k-mers, each hashed to a number. Hashing (instead of comparing letters) keeps the choice unbiased toward any base.`}];let last=-1;
+  for(let a=0;a+w<=km.length;a++){let m=a;for(let i=a;i<a+w;i++)if(km[i].h<km[m].h)m=i;const nw=m!==last;if(nw){kept.push(m);last=m;}
+    fr.push({kept:kept.slice(),win:[a,a+w-1],m,lines:nw?[3,4,5]:[3,4],msg:`Window k-mers ${a+1}–${a+w}: smallest hash ${km[m].h} at k-mer ${m+1} (${km[m].w}). ${nw?'<b>Keep it.</b>':'Already kept: nothing new.'}`});}
+  fr.push({kept,lines:[6],msg:`${kept.length} minimizers out of ${km.length} k-mers (density ${(kept.length/km.length).toFixed(2)}; about 2/(w+1) = ${(2/(w+1)).toFixed(2)} on random sequence). Any window of ${w} k-mers contains at least one of them.`});
+  return fr;},
+f=>{const km=$('#b-mini')._km,ks=new Set(f.kept);
+  return `<div class="scroll"><table class="mx"><tr><th>#</th>${km.map(x=>`<th>${x.p+1}</th>`).join('')}</tr><tr><th>k-mer</th>${km.map((x,i)=>`<td class="${f.win&&i>=f.win[0]&&i<=f.win[1]?'in':''}" style="writing-mode:vertical-rl;padding:4px 0">${B(x.w)}</td>`).join('')}</tr><tr><th>hash</th>${km.map((x,i)=>`<td class="${i===f.m?'cur':ks.has(i)?'pth':f.win&&i>=f.win[0]&&i<=f.win[1]?'in':''}">${x.h}</td>`).join('')}</tr></table></div><div class="lab">Kept minimizers</div><div class="chips">${f.kept.map(i=>`<span class="chip on">${km[i].w} @${i+1}</span>`).join('')||'<span class="cite">none yet</span>'}</div>`;});
+
+/* ---------- Pseudoalignment ---------- */
+const TX={T1:'ATGGCGTACGTTAG',T2:'ATGGCGTTCGTTAG',T3:'CCGTACGTTAGGAT'},KK=5;
+stepper('b-kal',[
+'function Pseudoalign(read, index, k)',
+'  S ← all transcripts',
+'  for each k-mer w of read',
+'    S ← S ∩ index[w]          // transcripts that contain w',
+'    if S is empty: return unassigned',
+'  return S        // the compatibility class; EM then splits the counts'],
+el=>{
+  const r=clean($('#ka-r',el).value,'ACGT',20);if(r.length<KK)throw Error(`The read needs at least ${KK} letters.`);
+  const has=(w)=>Object.keys(TX).filter(t=>TX[t].includes(w));let S=Object.keys(TX);const rows=[],fr=[{rows:[],S:S.slice(),lines:[2],msg:'Before reading anything, the read could come from any transcript.'}];
+  for(let i=0;i+KK<=r.length;i++){const w=r.slice(i,i+KK),h=has(w);S=S.filter(t=>h.includes(t));rows.push({w,h});
+    fr.push({rows:rows.slice(),S:S.slice(),lines:S.length?[3,4]:[3,4,5],msg:`k-mer ${i+1} ${w} is in {${h.join(', ')||'none'}}. Intersection: {<b>${S.join(', ')||'empty'}</b>}.${S.length?'':' Unassigned.'}`});if(!S.length)return fr;}
+  fr.push({rows,S,lines:[6],msg:`The read is compatible with {<b>${S.join(', ')}</b>}. ${S.length>1?'It joins that read class, and EM shares it out by abundance.':'It is assigned outright.'} No base-level alignment was computed.`});
+  return fr;},
+f=>`<table class="mx"><tr><th>k-mer</th><th>found in</th></tr>${f.rows.map(x=>`<tr><td>${B(x.w)}</td><td style="text-align:left;padding:0 8px">${x.h.join(', ')||'none'}</td></tr>`).join('')}</table><div class="lab">Still compatible</div><div class="chips">${Object.keys(TX).map(t=>`<span class="chip ${f.S.includes(t)?'on':''}">${t}</span>`).join('')}</div>`);
+
+/* ---------- learned (static pseudocode) ---------- */
+const st=(id,lines)=>{$(id).innerHTML=lines.map((l,i)=>`<span class="ln"><b>${i+1}</b>${esc(l)}</span>`).join('');};
+st('#lc1',['function ColabFold(sequence)','  msa ← MMseqs2 search of sequence databases','  pair ← initial pair features from sequence','  repeat 3 times                     // recycling','    (msa, pair) ← Evoformer blocks(msa, pair)','    structure ← structure module(pair)','    feed structure back into pair','  return structure, pLDDT confidence per residue']);
+st('#lc2',['function Foldseek(query structure, database)','  q3Di ← one 3Di letter per residue from its','         nearest neighbour\'s geometry (learned encoder)','  candidates ← database entries sharing','               high-scoring 3Di k-mers   // prefilter','  for each candidate','    score ← SmithWaterman(3Di + amino-acid scores)','  return hits ranked by E-value']);
+}
+</script>
+</body>
+</html>
