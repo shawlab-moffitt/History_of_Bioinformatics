@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind the algorithms: stories and puns</title>
+<meta name="claude:search" content="A long-form web page of true behind-the-scenes stories about landmark bioinformatics algorithms, from Needleman–Wunsch and BLAST to BWA, Velvet, SOAPdenovo and kallisto. Each story has a three-panel comic strip, a pun and its sources. Cream pages with navy and burnt-orange accents, like a printed comic anthology.">
+<meta name="author" content="Alyssa Obermayer, Timothy Shaw">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, wry storyteller; every story sourced.
+   IDEA: a printed comic anthology: numbered chapters, each a strip with its back-story.
+   PICTURE: the three-panel strips, large, beside the story text.
+   COLOUR and TYPE: cream paper, navy ink, burnt-orange accent; Space Grotesk headings, Inter text.
+   LAYOUT: navy masthead with chapter chips; chapters stacked, text left and strip right, stacking on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F6F5F0,#0E1626);--pan:light-dark(#FBFBF8,#162037);--ink:light-dark(#14213D,#E9ECF4);--soft:light-dark(#3A4257,#BFC8D8);--mut:light-dark(#5A6175,#97A1BA);--acc:light-dark(#B4531A,#F0A46B);--line:light-dark(#E2DED3,#26324E);--band:#14213D}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Arial,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#F6F5F0;padding:clamp(32px,5vw,72px) max(5vw,16px) 36px}
+header .kick{font:600 15px "Space Grotesk",sans-serif;color:#F0A46B;margin:0 0 12px}
+header h1{font-size:clamp(36px,6vw,64px);max-width:16ch}
+header .lede{max-width:62ch;color:#BFC8D8;font-size:18px;margin:18px 0 0}
+header .by{color:#F6F5F0;font-weight:600;margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.chips a{text-decoration:none;border:1px solid #33497e;background:#1A2B52;border-radius:10px;padding:7px 12px;min-height:44px}
+.chips a b{display:block;font:600 12px "Space Grotesk",sans-serif;color:#F0A46B}
+.chips a span{font-size:14px}
+.chips a:focus-visible,summary:focus-visible{outline:3px solid #F0A46B;outline-offset:2px}
+</style>
+<header>
+<p class="kick">Companion to “Algorithmic innovation in bioinformatics”</p>
+<h1>Behind the algorithms</h1>
+<p class="lede">True stories from the people who built bioinformatics’ core methods, plus one from our own department: a rejected paper, a geology detour, floppy disks in the post, a chip that lost to code, a team that skipped lectures, a forgotten pickup. Each comes with a comic and a pun.</p>
+<p class="by">By Alyssa Obermayer and Timothy Shaw</p>
+<nav class="chips" aria-label="Stories"><a href="#nw"><b>1970</b><span>Needleman–Wunsch</span></a><a href="#sw"><b>1981</b><span>Smith–Waterman</span></a><a href="#clustal"><b>1988–1994</b><span>Clustal</span></a><a href="#blast"><b>1990</b><span>BLAST</span></a><a href="#blast2"><b>1989–1990</b><span>BLAST, the inside story</span></a><a href="#blast3"><b>1997</b><span>PSI-BLAST</span></a><a href="#blast4"><b>After BLAST</b><span>Gene Myers and Webb Miller</span></a><a href="#mrbayes"><b>2001</b><span>MrBayes</span></a><a href="#bwa"><b>2009</b><span>BWA</span></a><a href="#pickup"><b>Bonus</b><span>A St. Jude story</span></a><a href="#velvet"><b>2008</b><span>Velvet</span></a><a href="#bgi1"><b>1999–2007</b><span>BGI, part 1 of 3</span></a><a href="#bgi2"><b>2006–2012</b><span>BGI, part 2 of 3</span></a><a href="#bgi3"><b>2009–2011</b><span>BGI, part 3 of 3</span></a><a href="#kallisto"><b>2016</b><span>kallisto</span></a></nav>
+</header>
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px max(3vw,14px) 48px}
+.story{display:grid;grid-template-columns:72px minmax(0,1fr);gap:20px;padding:44px 0;border-bottom:1px solid var(--line)}
+.num{font:700 44px "Space Grotesk",sans-serif;color:var(--acc);line-height:1}
+.eyebrow{font:600 15px "Space Grotesk",sans-serif;color:var(--acc);margin:0}
+.story h2{font-size:clamp(26px,3.4vw,40px);margin:6px 0 20px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
+.text p{margin:0 0 14px;color:var(--soft)}
+.text .lead{font:600 20px/1.4 "Space Grotesk",sans-serif;color:var(--ink)}
+.comic{margin:0}
+.strip{background:#FBFBF8;border:3px solid #14213D;border-radius:14px;overflow:hidden}
+.strip svg{display:block;width:100%;height:auto}
+.pun{font:600 clamp(20px,2.2vw,26px)/1.25 "Space Grotesk",sans-serif;color:var(--acc);margin-top:12px}
+.source{font-size:14px;color:var(--mut);margin:18px 0 6px}
+details{font-size:15px;color:var(--soft)}
+summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.story{grid-template-columns:minmax(0,1fr)}.num{font-size:30px}}
+</style>
+<main>
+<article class="story" id="nw">
+<div class="num">01</div>
+<div class="body">
+<p class="eyebrow">1970 · Needleman–Wunsch</p>
+<h2>The famous name belongs partly to someone else</h2>
+<div class="cols"><div class="text"><p class="lead">The algorithm students learn as Needleman–Wunsch is closer to a version Peter Sellers published in 1974.</p><p>Sellers defined a distance between sequences, proved it was a true metric, and gave an algorithm to compute it.</p><p>A careful reading of the 1970 paper shows it describes a different method; what people run today is Sellers’ algorithm or a related one by David Sankoff.</p><p>A question for class: who deserves the credit, the first idea or the version everyone uses?</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a score-matrix character labelled 1970 says it is the famous Needleman–Wunsch algorithm. Panel 2: a second matrix labelled 1974, Sellers, whispers that the version everyone runs is mostly his. Panel 3: the two stand together with a name tag between them and the first says it is a Sellers’ market." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="136" rx="18"/><polygon points="138,168 162,168 150,205"/><rect x="318" y="34" width="244" height="136" rx="18"/><polygon points="428,168 452,168 440,205"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="642,136 666,136 656,190"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Hi! I’m the famous</text><text x="150" y="110">Needleman–Wunsch</text><text x="150" y="142">algorithm!</text>
+<text x="440" y="78">Psst… the version</text><text x="440" y="110">everyone runs</text><text x="440" y="142">is mostly mine.</text>
+<text x="730" y="78">Well… it’s a</text><text x="730" y="110">Sellers’ market.</text>
+</g>
+<g stroke="#14213D" stroke-width="3">
+<rect x="105" y="220" width="90" height="90" fill="#FBE3D0"/><rect x="395" y="220" width="90" height="90" fill="#D8E6F0"/><rect x="610" y="240" width="90" height="90" fill="#FBE3D0"/><rect x="760" y="240" width="90" height="90" fill="#D8E6F0"/>
+<line x1="130" y1="310" x2="124" y2="345"/><line x1="170" y1="310" x2="176" y2="345"/><line x1="420" y1="310" x2="414" y2="345"/><line x1="460" y1="310" x2="466" y2="345"/>
+<line x1="635" y1="330" x2="629" y2="362"/><line x1="675" y1="330" x2="681" y2="362"/><line x1="785" y1="330" x2="779" y2="362"/><line x1="825" y1="330" x2="831" y2="362"/>
+</g>
+<g stroke="#C9C3B5" stroke-width="2"><line x1="135" y1="220" x2="135" y2="310"/><line x1="165" y1="220" x2="165" y2="310"/><line x1="425" y1="220" x2="425" y2="310"/><line x1="455" y1="220" x2="455" y2="310"/><line x1="640" y1="240" x2="640" y2="330"/><line x1="670" y1="240" x2="670" y2="330"/><line x1="790" y1="240" x2="790" y2="330"/><line x1="820" y1="240" x2="820" y2="330"/></g>
+<g fill="#14213D"><circle cx="133" cy="255" r="5"/><circle cx="167" cy="255" r="5"/><circle cx="423" cy="255" r="5"/><circle cx="457" cy="255" r="5"/><circle cx="638" cy="275" r="5"/><circle cx="672" cy="275" r="5"/><circle cx="788" cy="275" r="5"/><circle cx="822" cy="275" r="5"/></g>
+<g fill="none" stroke="#14213D" stroke-width="3"><path d="M132 280 Q150 294 168 280"/><path d="M422 284 Q440 274 458 284"/><path d="M637 302 Q655 296 673 302"/><path d="M787 298 Q805 312 823 298"/></g>
+<rect x="703" y="345" width="54" height="34" rx="6" fill="#F0A46B" stroke="#14213D" stroke-width="2"/>
+<text x="730" y="368" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="#14213D">N–W</text>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257" text-anchor="middle"><text x="150" y="395">1970</text><text x="440" y="395">1974 · Sellers</text><text x="655" y="410">1970</text><text x="805" y="410">1974</text></g>
+</svg></div><figcaption class="pun">Credit where credit is DP.</figcaption></figure></div>
+<p class="source">Source: Rockefeller University, “Rockefeller mathematician Peter Sellers dies at 84.” Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: Rockefeller University’s obituary of Peter Sellers notes that his 1974 SIAM paper defined a distance between sequences, proved it to be a metric, and gave an algorithm to compute it, essentially what is now called Needleman–Wunsch. A careful reading of the 1970 paper shows it describes a different algorithm; what is used today is Sellers’ or a related one by David Sankoff. Use it to start a discussion on credit and naming in science. The comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="sw">
+<div class="num">02</div>
+<div class="body">
+<p class="eyebrow">1981 · Smith–Waterman</p>
+<h2>Before aligning sequences, they aligned rocks</h2>
+<div class="cols"><div class="text"><p class="lead">On a walk to lunch at Yale, Temple Smith and Michael Waterman passed two geological core samples joined by strings.</p><p>They saw the rock layers as sequences to align, and briefly feared a geologist had solved their problem first.</p><p>The geology chair said string and eyeballing were as far as anyone had gone. Their first joint paper, written in a couple of days, aligned rock strata; Smith–Waterman came the next year.</p><p>Waterman also recalls his first paper in the area being “roundly rejected” as neither biology nor mathematics.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a DNA double-helix character points at a striped rock core and says the rock layers look just like us. Panel 2: two rock cores whose layers sit at different depths are linked by dashed strings, and one says nobody has aligned them with more than string. Panel 3: the helix holds a paper titled Geology while the rock says told you it was sedimentary." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="70,136 94,136 88,180"/><rect x="318" y="34" width="244" height="136" rx="18"/><polygon points="350,168 374,168 366,200"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="770,136 794,136 800,200"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Those rock layers</text><text x="150" y="110">look just like us!</text>
+<text x="440" y="78">Align us? Nobody’s</text><text x="440" y="110">used more than</text><text x="440" y="142">string.</text>
+<text x="730" y="78">Told you it was</text><text x="730" y="110">sedimentary.</text>
+</g>
+<g fill="none" stroke-width="4"><path d="M70 200 C110 230 40 260 80 290 C120 320 50 350 90 380" stroke="#2C5F8A"/><path d="M90 200 C50 230 120 260 80 290 C40 320 110 350 70 380" stroke="#B4531A"/><path d="M660 220 C700 250 630 280 670 310 C710 340 640 370 680 400" stroke="#2C5F8A"/><path d="M680 220 C640 250 710 280 670 310 C630 340 700 370 660 400" stroke="#B4531A"/></g>
+<g fill="#14213D"><circle cx="72" cy="186" r="4.5"/><circle cx="90" cy="186" r="4.5"/><circle cx="662" cy="206" r="4.5"/><circle cx="680" cy="206" r="4.5"/></g>
+<g stroke="#14213D" stroke-width="2.5">
+<rect x="190" y="190" width="70" height="40" fill="#B4531A"/><rect x="190" y="230" width="70" height="30" fill="#F0A46B"/><rect x="190" y="260" width="70" height="50" fill="#FBE3D0"/><rect x="190" y="310" width="70" height="25" fill="#8A6E4B"/><rect x="190" y="335" width="70" height="45" fill="#C9C3B5"/>
+<rect x="335" y="200" width="60" height="40" fill="#B4531A"/><rect x="335" y="240" width="60" height="30" fill="#F0A46B"/><rect x="335" y="270" width="60" height="50" fill="#FBE3D0"/><rect x="335" y="320" width="60" height="25" fill="#8A6E4B"/><rect x="335" y="345" width="60" height="45" fill="#C9C3B5"/>
+<rect x="485" y="200" width="60" height="60" fill="#B4531A"/><rect x="485" y="260" width="60" height="30" fill="#F0A46B"/><rect x="485" y="290" width="60" height="40" fill="#FBE3D0"/><rect x="485" y="330" width="60" height="25" fill="#8A6E4B"/><rect x="485" y="355" width="60" height="35" fill="#C9C3B5"/>
+<rect x="760" y="230" width="70" height="40" fill="#B4531A"/><rect x="760" y="270" width="70" height="30" fill="#F0A46B"/><rect x="760" y="300" width="70" height="50" fill="#FBE3D0"/><rect x="760" y="350" width="70" height="25" fill="#8A6E4B"/><rect x="760" y="375" width="70" height="35" fill="#C9C3B5"/>
+</g>
+<g stroke="#14213D" stroke-width="2" stroke-dasharray="6 5"><line x1="395" y1="240" x2="485" y2="260"/><line x1="395" y1="270" x2="485" y2="290"/><line x1="395" y1="320" x2="485" y2="330"/><line x1="395" y1="345" x2="485" y2="355"/></g>
+<g fill="#14213D"><circle cx="352" cy="214" r="4.5"/><circle cx="376" cy="214" r="4.5"/><circle cx="783" cy="246" r="4.5"/><circle cx="807" cy="246" r="4.5"/></g>
+<g fill="none" stroke="#14213D" stroke-width="3"><path d="M354 228 Q364 222 374 228"/><path d="M784 258 Q795 268 806 258"/></g>
+<rect x="690" y="300" width="56" height="70" rx="4" fill="#FFFFFF" stroke="#14213D" stroke-width="2.5"/>
+<g stroke="#C9C3B5" stroke-width="2"><line x1="698" y1="330" x2="738" y2="330"/><line x1="698" y1="342" x2="738" y2="342"/><line x1="698" y1="354" x2="730" y2="354"/></g>
+<text x="718" y="320" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#14213D">GEOLOGY</text>
+</svg></div><figcaption class="pun">Elementary? No — sedimentary, my dear Waterman.</figcaption></figure></div>
+<p class="source">Sources: ISCB award profile of Temple F. Smith, PLoS Comput. Biol. (2007); USC Today interview with Michael Waterman. Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: Smith and Waterman first worked together during summers at Los Alamos, where Smith also helped organize GenBank. On a later visit to Yale they walked past a geology lobby display of two core samples linked by strings, saw the strata as sequences to align, and worried a geologist had solved their problem. The geology chair told them visual inspection and string were as far as anyone had gone, so their first joint paper was on aligning strata, written in a couple of days; Smith–Waterman followed the next year (ISCB profile). Waterman also recalls that his first paper in the area was rejected because reviewers felt it suited neither biologists nor mathematicians (USC Today). Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="clustal">
+<div class="num">03</div>
+<div class="body">
+<p class="eyebrow">1988–1994 · Clustal</p>
+<h2>Multiple alignment, delivered by post</h2>
+<div class="cols"><div class="text"><p class="lead">Des Higgins wrote Clustal to run on the small PCs and Macs biologists already had, not on mainframes they couldn’t reach.</p><p>For several years he mailed it on floppy disk to anyone who asked: roughly two or three hundred copies.</p><p>In 1992 a new version went onto EMBL’s file server and drew 400 downloads overnight.</p><p>ClustalW, worked out with Toby Gibson and Julie Thompson over coffee and beer in Heidelberg, became the first paper from EMBL-EBI.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a smiling floppy disk peeks out of a stamped envelope and says next stop, a lab near you. Panel 2: a tall stack of envelopes labelled about 300 copies in 4 years, with the floppy saying it has been licking stamps since 1988. Panel 3: a server with a counter reading 400 shouts 400 downloads overnight while three small floppies cheer." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="138,136 162,136 150,180"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="500,136 524,136 520,230"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 730,180"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Next stop:</text><text x="150" y="110">a lab near you!</text>
+<text x="440" y="78">Licking stamps</text><text x="440" y="110">since 1988.</text>
+<text x="730" y="78">400 downloads</text><text x="730" y="110">overnight!</text>
+</g>
+<g stroke="#14213D" stroke-width="2.5">
+<rect x="98" y="200" width="104" height="104" rx="6" fill="#2C5F8A"/><rect x="118" y="200" width="64" height="34" fill="#C9C3B5"/><rect x="113" y="252" width="74" height="44" rx="3" fill="#FBFBF8"/>
+<rect x="60" y="260" width="180" height="120" fill="#FBE3D0"/><polyline points="60,260 150,320 240,260" fill="none"/><rect x="200" y="270" width="28" height="32" fill="#F0A46B"/>
+</g>
+<g fill="#14213D"><circle cx="138" cy="270" r="4.5"/><circle cx="162" cy="270" r="4.5"/></g>
+<path d="M138 284 Q150 294 162 284" fill="none" stroke="#14213D" stroke-width="3"/>
+<g stroke="#14213D" stroke-width="2.5" fill="#FBE3D0"><rect x="330" y="350" width="150" height="40"/><rect x="335" y="312" width="150" height="40"/><rect x="328" y="274" width="150" height="40"/><rect x="333" y="236" width="150" height="40"/><rect x="330" y="198" width="150" height="40"/></g>
+<g stroke="#14213D" stroke-width="2.5"><rect x="495" y="240" width="60" height="60" rx="5" fill="#2C5F8A"/><rect x="507" y="240" width="36" height="20" fill="#C9C3B5"/><rect x="504" y="272" width="42" height="24" rx="2" fill="#FBFBF8"/></g>
+<g fill="#14213D"><circle cx="517" cy="282" r="3.5"/><circle cx="533" cy="282" r="3.5"/></g>
+<text x="405" y="420" font-family="Inter, Arial, sans-serif" font-size="22" text-anchor="middle" fill="#3A4257">≈ 300 copies, 4 years</text>
+<g stroke="#14213D" stroke-width="2.5"><rect x="690" y="180" width="80" height="200" rx="6" fill="#14213D"/><rect x="702" y="196" width="56" height="34" rx="3" fill="#F0A46B"/></g>
+<text x="730" y="222" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" text-anchor="middle" fill="#14213D">400</text>
+<g stroke="#5A6175" stroke-width="3"><line x1="702" y1="250" x2="758" y2="250"/><line x1="702" y1="270" x2="758" y2="270"/><line x1="702" y1="290" x2="758" y2="290"/><line x1="702" y1="310" x2="758" y2="310"/></g>
+<g stroke="#14213D" stroke-width="2"><rect x="616" y="330" width="56" height="56" rx="5" fill="#2C5F8A"/><rect x="788" y="330" width="56" height="56" rx="5" fill="#3B7A57"/><rect x="616" y="250" width="56" height="56" rx="5" fill="#B4531A"/></g>
+<g fill="#FBFBF8"><circle cx="636" cy="352" r="4"/><circle cx="652" cy="352" r="4"/><circle cx="808" cy="352" r="4"/><circle cx="824" cy="352" r="4"/><circle cx="636" cy="272" r="4"/><circle cx="652" cy="272" r="4"/></g>
+<g fill="none" stroke="#FBFBF8" stroke-width="2.5"><path d="M634 366 Q644 376 654 366"/><path d="M806 366 Q816 376 826 366"/><path d="M634 286 Q644 296 654 286"/></g>
+</svg></div><figcaption class="pun">A floppy start, a hard-drive finish.</figcaption></figure></div>
+<p class="source">Source: EMBL, “The story of Clustal: democratising sequence alignments” (2023). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: In the 1980s many alignments were done by hand in word processors, and automated tools needed mainframes most biologists could not use. Higgins built Clustal to run on the IBM PCs and Macs scientists used for writing. He mailed it on floppy disks to those who asked, about two or three hundred copies over four years. In 1992 EMBL’s IT lead set up a file server; a new version posted there had 400 downloads overnight. ClustalW, with Toby Gibson and Julie Thompson, was finished around 1994 and was the first paper from EMBL-EBI (EMBL, 2023). Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="blast">
+<div class="num">04</div>
+<div class="body">
+<p class="eyebrow">1990 · BLAST</p>
+<h2>A search chip lost to better code</h2>
+<div class="cols"><div class="text"><p class="lead">BLAST began in early 1989 at NCBI, soon after David Lipman, co-author of FASTA, became its director.</p><p>Gene Myers, on sabbatical, was shown an article about a new special-purpose search chip. He doubted the hardware route and bet that the right code would do as well.</p><p>Myers, Lipman and Webb Miller cut his theoretical idea down to its essentials, trading code back and forth. The result was “fast as greased lightning.”</p><p>Lipman picked the name partly as a pun on FASTA.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a computer chip wearing sunglasses boasts that it is the new search chip. Panel 2: a laptop showing lines of code answers hardware, hard pass. Panel 3: a lightning bolt labelled BLAST streaks past shouting fast as greased lightning, while the small chip looks glum." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="138,136 162,136 150,190"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,190"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="760,136 784,136 790,200"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">I’m the new</text><text x="150" y="110">search chip!</text>
+<text x="440" y="78">Hardware?</text><text x="440" y="110">Hard pass.</text>
+<text x="730" y="78">Fast as greased</text><text x="730" y="110">lightning!</text>
+</g>
+<g stroke="#14213D" stroke-width="3"><line x1="95" y1="240" x2="80" y2="240"/><line x1="95" y1="270" x2="80" y2="270"/><line x1="95" y1="300" x2="80" y2="300"/><line x1="205" y1="240" x2="220" y2="240"/><line x1="205" y1="270" x2="220" y2="270"/><line x1="205" y1="300" x2="220" y2="300"/><line x1="120" y1="335" x2="120" y2="350"/><line x1="150" y1="335" x2="150" y2="350"/><line x1="180" y1="335" x2="180" y2="350"/></g>
+<rect x="95" y="215" width="110" height="120" rx="8" fill="#5A6175" stroke="#14213D" stroke-width="3"/>
+<g fill="#14213D"><rect x="108" y="245" width="36" height="20" rx="6"/><rect x="156" y="245" width="36" height="20" rx="6"/></g><line x1="144" y1="252" x2="156" y2="252" stroke="#14213D" stroke-width="3"/>
+<path d="M128 295 Q150 308 172 295" fill="none" stroke="#FBFBF8" stroke-width="3"/>
+<g stroke="#14213D" stroke-width="3"><rect x="365" y="215" width="150" height="100" rx="6" fill="#14213D"/><path d="M345 315 L535 315 L548 345 L332 345 Z" fill="#C9C3B5"/></g>
+<g stroke-width="5" stroke-linecap="round"><line x1="382" y1="238" x2="440" y2="238" stroke="#F0A46B"/><line x1="395" y1="258" x2="470" y2="258" stroke="#8FC1A0"/><line x1="395" y1="278" x2="455" y2="278" stroke="#8FB4D6"/><line x1="382" y1="298" x2="420" y2="298" stroke="#F0A46B"/></g>
+<g fill="#14213D"><circle cx="420" cy="380" r="4.5"/><circle cx="460" cy="380" r="4.5"/></g>
+<path d="M422 400 Q440 410 458 400" fill="none" stroke="#14213D" stroke-width="3"/>
+<polygon points="770,190 700,300 750,300 690,410 820,270 765,270 820,190" fill="#F0A46B" stroke="#14213D" stroke-width="3"/>
+<text x="757" y="250" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#14213D">BLAST</text>
+<g stroke-width="3" stroke="#B4531A" stroke-linecap="round"><line x1="640" y1="300" x2="610" y2="300"/><line x1="650" y1="330" x2="620" y2="330"/><line x1="660" y1="360" x2="630" y2="360"/></g>
+<rect x="800" y="380" width="44" height="44" rx="5" fill="#5A6175" stroke="#14213D" stroke-width="2.5"/>
+<g fill="#FBFBF8"><circle cx="813" cy="396" r="3"/><circle cx="831" cy="396" r="3"/></g>
+<path d="M812 414 Q822 406 832 414" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+</svg></div><figcaption class="pun">Named as a pun on FASTA, and still having a BLAST.</figcaption></figure></div>
+<p class="source">Sources: Gene Myers interview, IEEE Spectrum; Stephen Altschul’s recollection in Korf, Yandell &amp; Bedell, “BLAST” (O’Reilly, 2003). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: Altschul recalls BLAST was born in the first months of 1989 at NCBI, after his postdoc advisor David Lipman, known for FASTA, became director; Gene Myers visited during a week when Science was promoting a special-purpose search chip, and Lipman chose the name partly as a pun on FASTA. Myers (IEEE Spectrum) says he was on sabbatical when Lipman showed him an article about a new TRW chip; he was sceptical of hardware and believed the right code could do it. He, Lipman and Webb Miller reduced his sublinear-search idea to its essentials, trading code, and the result was “fast as greased lightning.” Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="blast2">
+<div class="num">05</div>
+<div class="body">
+<p class="eyebrow">1989–1990 · BLAST, the inside story</p>
+<h2>An insight at the sink, and a program in a week</h2>
+<div class="cols"><div class="text"><p class="lead">David Lipman recalls that BLAST’s key idea came to him while he was doing the dishes.</p><p>He had earlier persuaded a reluctant Samuel Karlin at Stanford to work on match statistics. Within weeks Karlin reported they had essentially solved it. At the sink, Lipman saw that those statistics could put a fast, seed-based search on a sound footing.</p><p>His first plan was to pre-index the database. Webb Miller argued that would be inefficient, and within a week sent a program that worked well.</p><p>Lipman chose the name partly as a pun on FASTA; Stephen Altschul says he only realized later that BLAST was an acronym.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a soapy plate in a sink under a lit light bulb says eureka, while doing the dishes. Panel 2: a filing cabinet labelled pre-index next to a stop sign, with a laptop saying pre-index, too slow for this. Panel 3: a laptop with a calendar reading 7 days says working program, one week." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="90,136 114,136 120,270"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="490,136 514,136 500,290"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 730,240"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Eureka… while</text><text x="150" y="110">doing the dishes!</text>
+<text x="440" y="78">Pre-index?</text><text x="440" y="110">Too slow for this.</text>
+<text x="730" y="78">Working program:</text><text x="730" y="110">one week.</text>
+</g>
+<circle cx="215" cy="200" r="26" fill="#F0A46B" stroke="#14213D" stroke-width="3"/><rect x="205" y="226" width="20" height="16" fill="#C9C3B5" stroke="#14213D" stroke-width="2"/>
+<g stroke="#F0A46B" stroke-width="3" stroke-linecap="round"><line x1="215" y1="160" x2="215" y2="150"/><line x1="250" y1="175" x2="260" y2="168"/><line x1="180" y1="175" x2="170" y2="168"/></g>
+<path d="M40 330 L260 330 L245 420 L55 420 Z" fill="#C9C3B5" stroke="#14213D" stroke-width="3"/>
+<ellipse cx="140" cy="320" rx="70" ry="22" fill="#FBFBF8" stroke="#14213D" stroke-width="3"/><ellipse cx="140" cy="320" rx="44" ry="12" fill="none" stroke="#D8E6F0" stroke-width="3"/>
+<g fill="#FBFBF8" stroke="#8FB4D6" stroke-width="2"><circle cx="70" cy="300" r="10"/><circle cx="90" cy="285" r="7"/><circle cx="200" cy="300" r="9"/><circle cx="185" cy="283" r="6"/></g>
+<g fill="#14213D"><circle cx="128" cy="318" r="4"/><circle cx="152" cy="318" r="4"/></g><path d="M128 327 Q140 334 152 327" fill="none" stroke="#14213D" stroke-width="2.5"/>
+<g stroke="#14213D" stroke-width="3"><rect x="330" y="200" width="110" height="200" rx="4" fill="#D8E6F0"/><line x1="330" y1="266" x2="440" y2="266"/><line x1="330" y1="333" x2="440" y2="333"/></g>
+<g fill="#5A6175"><rect x="370" y="228" width="30" height="8" rx="3"/><rect x="370" y="295" width="30" height="8" rx="3"/><rect x="370" y="362" width="30" height="8" rx="3"/></g>
+<text x="385" y="425" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#3A4257">pre-index</text>
+<polygon points="470,300 492,288 516,288 538,300 538,326 516,338 492,338 470,326" fill="#B4531A" stroke="#14213D" stroke-width="2.5"/>
+<text x="504" y="319" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#FBFBF8">STOP</text>
+<line x1="504" y1="338" x2="504" y2="410" stroke="#14213D" stroke-width="4"/>
+<g stroke="#14213D" stroke-width="3"><rect x="640" y="270" width="150" height="95" rx="6" fill="#14213D"/><path d="M622 365 L808 365 L820 392 L610 392 Z" fill="#C9C3B5"/></g>
+<g stroke-width="5" stroke-linecap="round"><line x1="656" y1="292" x2="720" y2="292" stroke="#F0A46B"/><line x1="668" y1="312" x2="760" y2="312" stroke="#8FC1A0"/><line x1="668" y1="332" x2="740" y2="332" stroke="#8FB4D6"/></g>
+<rect x="770" y="210" width="70" height="64" rx="4" fill="#FBFBF8" stroke="#14213D" stroke-width="2.5"/><rect x="770" y="210" width="70" height="18" rx="4" fill="#B4531A" stroke="#14213D" stroke-width="2"/>
+<text x="805" y="262" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#14213D">7d</text>
+<g fill="#14213D"><circle cx="705" cy="420" r="4.5"/><circle cx="735" cy="420" r="4.5"/></g><path d="M704 434 Q720 444 736 434" fill="none" stroke="#14213D" stroke-width="3"/>
+</svg></div><figcaption class="pun">Washing up: where BLAST’s statistics came out squeaky clean.</figcaption></figure></div>
+<p class="source">Sources: Lipman’s account relayed by G. Filion, “Once upon a BLAST,” The Grand Locus (2014); S. Altschul’s recollection in Korf, Yandell &amp; Bedell, “BLAST” (O’Reilly, 2003). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: In an account Lipman sent to Guillaume Filion (The Grand Locus, 2014), Lipman says he had met Samuel Karlin in the mid-1980s and went to Stanford to convince him to work on statistics for ungapped local alignments; Karlin was initially not interested, but within a few weeks said they had essentially worked out the answer. Lipman’s key realization, while doing the dishes, was that Karlin’s results could give seed-based heuristics a sound statistical footing. He first planned to pre-index the database; Webb Miller, who agreed to program it, argued pre-indexing would be inefficient at the similarity levels searched and sent a well-performing program within a week. Altschul applied Karlin’s statistics, Myers worked on gapped extensions (left out of the first version for lack of gapped statistics), and Warren Gish proposed a finite state machine for word matching. Altschul writes that Lipman chose the name partly as a pun on FASTA and that he only later realized BLAST was an acronym. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="blast3">
+<div class="num">06</div>
+<div class="body">
+<p class="eyebrow">1997 · PSI-BLAST</p>
+<h2>“Half baked”? Then bring an oven</h2>
+<div class="cols"><div class="text"><p class="lead">When Lipman proposed the idea that became PSI-BLAST, Stephen Altschul at first thought it was half baked.</p><p>Co-author Alejandro Schäffer’s answer, recorded in a 1999 NCBI newsletter caption: “Then I will provide the oven.”</p><p>The 1997 paper had seven authors: Altschul, Madden, Schäffer, J. Zhang, Z. Zhang, Miller and Lipman. Jinghui Zhang’s St. Jude bio says she took part in BLAST’s development; she later hosted the seminar in the St. Jude bonus story.</p><p>Lipman, whose father ran a butcher shop, left NCBI in 2017 to become chief science officer at Impossible Foods.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a pale, lumpy loaf of dough labelled idea says I might be half baked. Panel 2: an oven with a glowing window says then I will provide the oven. Panel 3: a golden loaf labelled PSI-BLAST with steam rising says iterated until golden." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="138,136 162,136 150,270"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,200"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 730,240"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">I might be</text><text x="150" y="110">half baked…</text>
+<text x="440" y="78">Then I will</text><text x="440" y="110">provide the oven!</text>
+<text x="730" y="78">Iterated until</text><text x="730" y="110">golden.</text>
+</g>
+<path d="M60 380 Q50 300 110 290 Q150 270 190 290 Q250 300 240 380 Z" fill="#F6EFD8" stroke="#14213D" stroke-width="3"/>
+<g fill="none" stroke="#C9C3B5" stroke-width="2.5"><path d="M90 320 Q100 312 110 322"/><path d="M180 318 Q190 310 200 320"/></g>
+<g fill="#14213D"><circle cx="128" cy="330" r="5"/><circle cx="168" cy="330" r="5"/></g><path d="M134 356 Q148 348 162 356" fill="none" stroke="#14213D" stroke-width="3"/>
+<text x="150" y="410" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" text-anchor="middle" fill="#3A4257">idea</text>
+<rect x="345" y="210" width="190" height="200" rx="10" fill="#5A6175" stroke="#14213D" stroke-width="3"/>
+<g fill="#C9C3B5" stroke="#14213D" stroke-width="2"><circle cx="380" cy="234" r="9"/><circle cx="410" cy="234" r="9"/><circle cx="440" cy="234" r="9"/></g>
+<rect x="365" y="260" width="150" height="110" rx="8" fill="#F0A46B" stroke="#14213D" stroke-width="3"/>
+<rect x="385" y="380" width="110" height="10" rx="4" fill="#C9C3B5" stroke="#14213D" stroke-width="2"/>
+<g fill="#14213D"><circle cx="420" cy="305" r="5"/><circle cx="460" cy="305" r="5"/></g><path d="M418 328 Q440 344 462 328" fill="none" stroke="#14213D" stroke-width="3"/>
+<path d="M630 390 Q620 300 690 290 Q730 270 770 290 Q840 300 830 390 Z" fill="#D9973F" stroke="#14213D" stroke-width="3"/>
+<g fill="none" stroke="#B4531A" stroke-width="3"><path d="M680 310 L700 330"/><path d="M720 300 L740 320"/><path d="M760 310 L780 330"/></g>
+<g fill="none" stroke="#C9C3B5" stroke-width="3"><path d="M700 280 Q690 265 702 250"/><path d="M730 270 Q720 255 732 240"/><path d="M760 280 Q750 265 762 250"/></g>
+<g fill="#14213D"><circle cx="712" cy="350" r="5"/><circle cx="748" cy="350" r="5"/></g><path d="M712 368 Q730 382 748 368" fill="none" stroke="#14213D" stroke-width="3"/>
+<text x="730" y="425" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#14213D">PSI-BLAST</text>
+</svg></div><figcaption class="pun">A half-baked idea just needed a few more iterations.</figcaption></figure></div>
+<p class="source">Sources: A. F. Neuwald, Quantitative Biology 9:251–254 (2021), caption from NCBI newsletter, Spring 1999; Altschul et al., Nucleic Acids Res. 25:3389 (1997), author list via PubMed; St. Jude faculty page of Jinghui Zhang. Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: Andrew Neuwald’s 2021 reflection in Quantitative Biology reprints a photo from the Spring 1999 NCBI newsletter of four of the seven PSI-BLAST co-authors (Tom Madden, David Lipman, Stephen Altschul and Alejandro Schäffer). The caption says Altschul initially thought Lipman’s idea for PSI-BLAST was half baked, and Schäffer replied that he would provide the oven. Neuwald also recalls Lipman joking that with hidden Markov models there is something hidden and a Russian name to help find it, and notes that Lipman’s father ran a butcher shop before Lipman left NCBI in 2017 for Impossible Foods. PubMed lists the 1997 authors as Altschul SF, Madden TL, Schäffer AA, Zhang J, Zhang Z, Miller W, Lipman DJ (doi:10.1093/nar/25.17.3389). PubMed gives only the initial J; Jinghui Zhang’s St. Jude faculty page says she participated in the development of BLAST early in her career. Confirm with her before stating outright that she is the J. Zhang. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="blast4">
+<div class="num">07</div>
+<div class="body">
+<p class="eyebrow">After BLAST · Gene Myers and Webb Miller</p>
+<h2>Called “nuts,” and a mammoth remembered to the minute</h2>
+<div class="cols"><div class="text"><p class="lead">When Gene Myers and James Weber proposed shotgun-sequencing the whole human genome at once, “everyone told us we were nuts,” Myers recalled cheerfully.</p><p>Their proposal was rejected, and Phil Green argued in print that the assembly would fail on repeats. Myers then joined Celera to prove it could be done.</p><p>Webb Miller, a computer scientist drawn into biology by the Human Genome Project, recalls first seeing woolly mammoth DNA on 18 November 2005 at about 3:30 p.m., when Stephan Schuster walked into his office.</p><p>On resurrecting mammoths, he admitted he first thought it a stupid idea.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a heap of shredded DNA paper strips says shred the whole genome at once. Panel 2: three acorns with worried faces say you are nuts. Panel 3: a woolly mammoth tusk beside a clock showing 3:30 says 18 November 2005, 3:30 p.m." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="138,136 162,136 150,270"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,250"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="660,136 684,136 690,280"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Shred the whole</text><text x="150" y="110">genome at once?</text>
+<text x="440" y="78">You’re</text><text x="440" y="110">nuts!</text>
+<text x="730" y="78">18 Nov 2005,</text><text x="730" y="110">3:30 p.m.</text>
+</g>
+<g stroke="#14213D" stroke-width="2"><rect x="60" y="300" width="70" height="14" fill="#8FB4D6" transform="rotate(-12 95 307)"/><rect x="120" y="290" width="80" height="14" fill="#F0A46B" transform="rotate(8 160 297)"/><rect x="70" y="330" width="90" height="14" fill="#8FC1A0" transform="rotate(5 115 337)"/><rect x="150" y="322" width="70" height="14" fill="#D8E6F0" transform="rotate(-6 185 329)"/><rect x="50" y="360" width="80" height="14" fill="#F0A46B" transform="rotate(-4 90 367)"/><rect x="130" y="355" width="100" height="14" fill="#8FB4D6" transform="rotate(10 180 362)"/><rect x="80" y="390" width="120" height="14" fill="#C9C3B5" transform="rotate(-3 140 397)"/></g>
+<g fill="#14213D"><circle cx="138" cy="282" r="4.5"/><circle cx="160" cy="282" r="4.5"/></g>
+<g stroke="#14213D" stroke-width="2.5">
+<path d="M340 330 Q340 300 365 296 Q390 300 390 330 Q390 380 365 390 Q340 380 340 330 Z" fill="#B57A3E"/><path d="M335 305 Q365 280 395 305 Z" fill="#7A4E26"/>
+<path d="M415 320 Q415 290 440 286 Q465 290 465 320 Q465 370 440 380 Q415 370 415 320 Z" fill="#B57A3E"/><path d="M410 295 Q440 270 470 295 Z" fill="#7A4E26"/>
+<path d="M490 330 Q490 300 515 296 Q540 300 540 330 Q540 380 515 390 Q490 380 490 330 Z" fill="#B57A3E"/><path d="M485 305 Q515 280 545 305 Z" fill="#7A4E26"/>
+</g>
+<g fill="#14213D"><circle cx="357" cy="330" r="4"/><circle cx="373" cy="330" r="4"/><circle cx="432" cy="320" r="4"/><circle cx="448" cy="320" r="4"/><circle cx="507" cy="330" r="4"/><circle cx="523" cy="330" r="4"/></g>
+<g fill="none" stroke="#14213D" stroke-width="2.5"><path d="M357 352 Q365 346 373 352"/><path d="M432 342 Q440 336 448 342"/><path d="M507 352 Q515 346 523 352"/></g>
+<path d="M630 400 Q640 300 720 280 Q760 272 780 290 Q740 300 712 330 Q680 370 676 410 Z" fill="#F6EFD8" stroke="#14213D" stroke-width="3"/>
+<g fill="#14213D"><circle cx="700" cy="318" r="4"/><circle cx="716" cy="308" r="4"/></g>
+<circle cx="800" cy="360" r="44" fill="#FBFBF8" stroke="#14213D" stroke-width="3"/>
+<g stroke="#14213D" stroke-width="3.5" stroke-linecap="round"><line x1="800" y1="360" x2="800" y2="398"/><line x1="800" y1="360" x2="818" y2="372"/></g>
+<text x="800" y="330" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#5A6175" text-anchor="middle">12</text>
+<text x="680" y="440" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#3A4257">mammoth DNA</text>
+</svg></div><figcaption class="pun">Nuts to the doubters, and a mammoth result.</figcaption></figure></div>
+<p class="source">Sources: A. Applewhite, “Mining the genome” (profile of Gene Myers, April 2002); P. Green and J. Weber &amp; E. Myers, paired articles in Genome Res. (1997); D. Pacchioli, Research Penn State (2010), via phys.org. Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: In a 2002 profile, Myers recalls that when he and James Weber proposed shotgun-sequencing the human genome, everyone told them they were nuts; their proposal was rejected. Phil Green argued in a paired Genome Research article that whole-genome shotgun assembly of the human genome would struggle with long repeats, while Weber and Myers argued it was feasible; Myers went on to Celera to test the approach. A 2010 Research Penn State feature says Webb Miller, a computer scientist who moved into biology after early reports of the Human Genome Project, recalls first seeing mammoth sequence data on 18 November 2005 at about 3:30 p.m., when Stephan Schuster came into his office; on resurrecting mammoths, Miller said that at first he thought it was a stupid idea. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="mrbayes">
+<div class="num">08</div>
+<div class="body">
+<p class="eyebrow">2001 · MrBayes</p>
+<h2>The thrill of numbers nobody could read yet</h2>
+<div class="cols"><div class="text"><p class="lead">Fredrik Ronquist and John Huelsenbeck started MrBayes in 1999–2000, wanting Bayesian tree software that was flexible and easy to use.</p><p>They were surprised at how quickly it caught on: the 2001 paper became a fast-track paper in computer science.</p><p>In the manual they recall a childish excitement at watching a new model send incomprehensible numbers scrolling up the screen.</p><p>They also thank their families for living with absent-minded fathers through programming sprints and workshops.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a die with a face watches a screen of scrolling numbers and says ooh, numbers. Panel 2: the die hops between two small trees saying propose, accept. Panel 3: the die sits by a moonlit window with a coffee mug saying burn-in done, now the midnight oil." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="196,136 220,136 222,330"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,300"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="760,136 784,136 760,300"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Ooh, numbers!</text><text x="150" y="110">What do they mean?</text>
+<text x="440" y="78">Propose…</text><text x="440" y="110">accept!</text>
+<text x="730" y="78">Burn-in: done.</text><text x="730" y="110">Now: midnight oil.</text>
+</g>
+<rect x="40" y="160" width="140" height="150" rx="6" fill="#14213D" stroke="#14213D" stroke-width="3"/>
+<g font-family="'Courier New', monospace" font-size="17" fill="#8FC1A0"><text x="52" y="188">−4182.71</text><text x="52" y="214">−4179.30</text><text x="52" y="240">−4180.05</text><text x="52" y="266">−4178.92</text><text x="52" y="292">−4179.64</text></g>
+<rect x="195" y="330" width="70" height="70" rx="12" fill="#FBE3D0" stroke="#14213D" stroke-width="3"/>
+<g fill="#14213D"><circle cx="215" cy="355" r="5"/><circle cx="245" cy="355" r="5"/></g><ellipse cx="230" cy="380" rx="8" ry="6" fill="#14213D"/>
+<g stroke="#3B7A57" stroke-width="4" fill="none"><path d="M330 400 L350 340 L370 400 M350 340 L350 310"/><path d="M500 400 L520 360 L540 400 M520 360 L545 330 M520 360 L500 330"/></g>
+<path d="M370 330 Q430 230 490 330" fill="none" stroke="#B4531A" stroke-width="3" stroke-dasharray="7 6"/>
+<polygon points="490,330 478,318 495,315" fill="#B4531A"/>
+<rect x="405" y="300" width="70" height="70" rx="12" fill="#FBE3D0" stroke="#14213D" stroke-width="3" transform="rotate(-12 440 335)"/>
+<g fill="#14213D"><circle cx="427" cy="328" r="5"/><circle cx="454" cy="323" r="5"/></g><path d="M428 350 Q442 360 456 346" fill="none" stroke="#14213D" stroke-width="3"/>
+<rect x="620" y="170" width="100" height="110" fill="#14213D" stroke="#14213D" stroke-width="3"/><circle cx="690" cy="205" r="18" fill="#F0E6C8"/><circle cx="682" cy="200" r="16" fill="#14213D"/>
+<line x1="670" y1="170" x2="670" y2="280" stroke="#5A6175" stroke-width="3"/><line x1="620" y1="225" x2="720" y2="225" stroke="#5A6175" stroke-width="3"/>
+<rect x="725" y="320" width="70" height="70" rx="12" fill="#FBE3D0" stroke="#14213D" stroke-width="3"/>
+<g stroke="#14213D" stroke-width="3"><line x1="740" y1="348" x2="752" y2="348"/><line x1="768" y1="348" x2="780" y2="348"/></g><path d="M748 372 L772 372" stroke="#14213D" stroke-width="3"/>
+<rect x="808" y="350" width="36" height="42" rx="4" fill="#B4531A" stroke="#14213D" stroke-width="2.5"/><path d="M844 360 Q858 370 844 382" fill="none" stroke="#14213D" stroke-width="2.5"/>
+<g stroke="#C9C3B5" stroke-width="2.5" fill="none"><path d="M818 340 Q812 330 820 320"/><path d="M832 340 Q826 330 834 320"/></g>
+</svg></div><figcaption class="pun">Burn-in first, then burn the midnight oil.</figcaption></figure></div>
+<p class="source">Source: Preface to the MrBayes 3.2 manual (Ronquist, Huelsenbeck &amp; Teslenko). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: The manual’s preface says Ronquist and Huelsenbeck began MrBayes in 1999–2000 because they saw a need for a Bayesian MCMC phylogenetics package more flexible and easier to use than what existed. They were surprised by how fast it was adopted; the 2001 Bioinformatics paper became a fast-track paper in computer science. They describe childish enthusiasm at incomprehensible numbers scrolling by when a new model ran, and thank families who coped with absent-minded fathers. The log-likelihood values in the comic are made up. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="bwa">
+<div class="num">09</div>
+<div class="body">
+<p class="eyebrow">2009 · BWA</p>
+<h2>“Too good to be real” turned out to be real</h2>
+<div class="cols"><div class="text"><p class="lead">In April 2008, on a 1000 Genomes call, Tak-Wah Lam said his SOAP2 prototype was over ten times faster than MAQ.</p><p>Heng Li doubted it. Lam mentioned the Burrows–Wheeler transform but didn’t explain how it worked.</p><p>Li learned the BWT and FM-index from Lam’s earlier paper, added his own backtracking for mismatches and gaps, and within months had a prototype over ten times faster than MAQ.</p><p>SOAP2 came out a month after BWA. Li says there would be no BWA without SOAP2, and half-jokingly apologized for doubting.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a telephone announces ten times faster than MAQ while a question-mark character raises an eyebrow. Panel 2: a squeezed, compressed box lifts a thick book labelled genome and says Burrows–Wheeler, at your service. Panel 3: a stopwatch character reads 10x and says prototype ten times faster, sorry Lam." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="80,136 104,136 92,200"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,190"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 730,200"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">10× faster</text><text x="150" y="110">than MAQ!</text>
+<text x="440" y="78">Burrows–Wheeler,</text><text x="440" y="110">at your service.</text>
+<text x="730" y="78">Prototype: 10× faster.</text><text x="730" y="110">Sorry, Lam!</text>
+</g>
+<rect x="45" y="215" width="100" height="60" rx="14" fill="#2C5F8A" stroke="#14213D" stroke-width="3"/><rect x="60" y="275" width="70" height="80" rx="8" fill="#2C5F8A" stroke="#14213D" stroke-width="3"/>
+<g fill="#FBFBF8"><circle cx="80" cy="300" r="5"/><circle cx="100" cy="300" r="5"/><circle cx="120" cy="300" r="5"/><circle cx="80" cy="325" r="5"/><circle cx="100" cy="325" r="5"/><circle cx="120" cy="325" r="5"/></g>
+<path d="M200 250 Q200 215 230 215 Q260 215 260 248 Q260 270 232 282 L232 310" fill="none" stroke="#B4531A" stroke-width="14" stroke-linecap="round"/>
+<circle cx="232" cy="345" r="9" fill="#B4531A"/>
+<g fill="#14213D"><circle cx="218" cy="245" r="4"/><circle cx="244" cy="245" r="4"/></g><line x1="212" y1="232" x2="224" y2="226" stroke="#14213D" stroke-width="3"/>
+<rect x="355" y="200" width="170" height="44" rx="4" fill="#3B7A57" stroke="#14213D" stroke-width="3"/>
+<text x="440" y="230" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#FBFBF8">GENOME</text>
+<g stroke="#14213D" stroke-width="3"><line x1="400" y1="244" x2="400" y2="290"/><line x1="480" y1="244" x2="480" y2="290"/></g>
+<path d="M385 290 L495 290 L485 305 L495 320 L485 335 L495 350 L385 350 L395 335 L385 320 L395 305 Z" fill="#F0A46B" stroke="#14213D" stroke-width="3"/>
+<g fill="#14213D"><circle cx="425" cy="312" r="4.5"/><circle cx="455" cy="312" r="4.5"/></g><path d="M425 330 Q440 338 455 330" fill="none" stroke="#14213D" stroke-width="3"/>
+<g stroke="#14213D" stroke-width="3"><line x1="420" y1="350" x2="414" y2="385"/><line x1="460" y1="350" x2="466" y2="385"/></g>
+<rect x="716" y="195" width="28" height="18" rx="3" fill="#5A6175" stroke="#14213D" stroke-width="2.5"/>
+<circle cx="730" cy="300" r="85" fill="#FBE3D0" stroke="#14213D" stroke-width="4"/>
+<text x="730" y="290" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#B4531A">10×</text>
+<g fill="#14213D"><circle cx="708" cy="322" r="5"/><circle cx="752" cy="322" r="5"/></g><path d="M708 345 Q730 362 752 345" fill="none" stroke="#14213D" stroke-width="3"/>
+</svg></div><figcaption class="pun">Compressed for time, and proven right.</figcaption></figure></div>
+<p class="source">Source: Heng Li, “Where did BWA come from?” (lh3.github.io, 2024). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: Li writes that he did not come up with using a compression algorithm for alignment; he learned it from Tak-Wah Lam. On a 1000 Genomes call around April 2008 (his date is from memory), Lam presented a SOAP2 prototype over ten times faster than MAQ; Li found it “too good to be real.” He learned the BWT and FM-index from Lam’s BWT-SW paper, devised backtracking for mismatches and gaps, began BWA in late May 2008 and had a single-end prototype more than ten times faster than MAQ a few months later. He released samtools, then added paired-end support and SAM output, publishing BWA in mid-2009; SOAP2 appeared about a month later. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="pickup">
+<div class="num">10</div>
+<div class="body">
+<p class="eyebrow">Bonus · A St. Jude story</p>
+<h2>The seminar speaker who almost missed his ride</h2>
+<div class="cols"><div class="text"><p class="lead">Jinghui Zhang of St. Jude Computational Biology, who per her St. Jude bio took part in developing BLAST, invited Heng Li to give a seminar.</p><p>The hotel was on Timothy Shaw’s way to work, so the department administrator asked him to pick up the speaker.</p><p>On the morning itself, Tim was eating breakfast in the St. Jude cafeteria, promise completely forgotten.</p><p>Mid-breakfast it hit him. He sprinted out to fetch the department’s guest and apologized profusely to Heng Li for forgetting him.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a suitcase waits outside a hotel under a clock and says waiting for my ride to St. Jude. Panel 2: a breakfast tray with eggs and coffee says mmm, breakfast, then wait, the pickup. Panel 3: a pair of sneakers sprints with motion lines and says so sorry, on my way." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="190,136 214,136 214,320"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,250"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 740,305"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Waiting for my ride</text><text x="150" y="110">to St. Jude…</text>
+<text x="440" y="78">Mmm, breakfast.</text><text x="440" y="110">Wait… the pickup!</text>
+<text x="730" y="78">So sorry!</text><text x="730" y="110">On my way!</text>
+</g>
+<rect x="40" y="170" width="110" height="250" fill="#D8E6F0" stroke="#14213D" stroke-width="3"/>
+<text x="95" y="196" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#14213D">HOTEL</text>
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="2"><rect x="55" y="215" width="30" height="30"/><rect x="105" y="215" width="30" height="30"/><rect x="55" y="265" width="30" height="30"/><rect x="105" y="265" width="30" height="30"/><rect x="78" y="350" width="34" height="70"/></g>
+<circle cx="250" cy="262" r="28" fill="#FBFBF8" stroke="#14213D" stroke-width="3"/>
+<g stroke="#14213D" stroke-width="3" stroke-linecap="round"><line x1="250" y1="262" x2="250" y2="244"/><line x1="250" y1="262" x2="263" y2="269"/></g>
+<rect x="175" y="335" width="80" height="70" rx="8" fill="#B4531A" stroke="#14213D" stroke-width="3"/>
+<path d="M198 335 L198 320 L232 320 L232 335" fill="none" stroke="#14213D" stroke-width="3"/>
+<g fill="#FBFBF8"><circle cx="202" cy="360" r="4"/><circle cx="228" cy="360" r="4"/></g>
+<path d="M202 384 Q215 376 228 384" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<g stroke="#14213D" stroke-width="2"><line x1="190" y1="405" x2="190" y2="418"/><line x1="240" y1="405" x2="240" y2="418"/></g>
+<rect x="335" y="300" width="210" height="110" rx="10" fill="#C9C3B5" stroke="#14213D" stroke-width="3"/>
+<circle cx="410" cy="350" r="40" fill="#FBFBF8" stroke="#14213D" stroke-width="2.5"/>
+<g><ellipse cx="398" cy="350" rx="16" ry="12" fill="#FBFBF8" stroke="#14213D" stroke-width="2"/><circle cx="398" cy="350" r="7" fill="#F0A46B"/><ellipse cx="424" cy="340" rx="14" ry="10" fill="#FBFBF8" stroke="#14213D" stroke-width="2"/><circle cx="424" cy="340" r="6" fill="#F0A46B"/></g>
+<rect x="475" y="318" width="44" height="52" rx="6" fill="#8A6E4B" stroke="#14213D" stroke-width="2.5"/><path d="M519 330 Q534 342 519 356" fill="none" stroke="#14213D" stroke-width="2.5"/>
+<g fill="#14213D"><circle cx="400" cy="384" r="4.5"/><circle cx="422" cy="384" r="4.5"/></g>
+<ellipse cx="411" cy="398" rx="7" ry="5" fill="#14213D"/>
+<g font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700" fill="#B4531A"><text x="500" y="295">!</text><text x="515" y="285">!</text></g>
+<g stroke="#B4531A" stroke-width="4" stroke-linecap="round"><line x1="610" y1="300" x2="660" y2="300"/><line x1="620" y1="330" x2="670" y2="330"/><line x1="610" y1="360" x2="660" y2="360"/></g>
+<path d="M680 310 L740 310 Q760 310 765 330 L790 340 Q805 345 800 360 L680 360 Z" fill="#2C5F8A" stroke="#14213D" stroke-width="3"/>
+<path d="M710 370 L770 370 Q790 370 795 390 L820 400 Q835 405 830 420 L710 420 Z" fill="#B4531A" stroke="#14213D" stroke-width="3"/>
+<g stroke="#FBFBF8" stroke-width="2.5"><line x1="700" y1="360" x2="700" y2="352"/><line x1="720" y1="360" x2="720" y2="352"/><line x1="730" y1="420" x2="730" y2="412"/><line x1="750" y1="420" x2="750" y2="412"/></g>
+<g fill="#FBFBF8"><circle cx="745" cy="328" r="3.5"/><circle cx="760" cy="332" r="3.5"/></g>
+<path d="M742 344 Q752 338 762 346" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<text x="730" y="445" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#3A4257">sprint to the hotel</text>
+</svg></div><figcaption class="pun">The one read that didn’t map: the morning pickup.</figcaption></figure></div>
+<p class="source">Source: personal recollection of Timothy Shaw, co-author of this deck. Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story, as Timothy Shaw recalls it: while he was on staff at St. Jude, Jinghui Zhang, head of the Department of Computational Biology, hosted Heng Li for a seminar. Because the hotel was on Tim’s way to work, the department administrator asked him to pick Heng Li up. Tim forgot entirely and was eating breakfast in the St. Jude cafeteria when he remembered. He sprinted out mid-breakfast and apologized profusely to Heng Li for forgetting him. A light way to show that the people behind these tools are colleagues and guests, not just names on papers. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="velvet">
+<div class="num">11</div>
+<div class="body">
+<p class="eyebrow">2008 · Velvet</p>
+<h2>An “aimless” student’s path through a graph</h2>
+<div class="cols"><div class="text"><p class="lead">Velvet was Daniel Zerbino’s PhD project at the European Bioinformatics Institute, with Ewan Birney.</p><p>In his thesis acknowledgements he thanks colleagues for welcoming an aimless engineering student into bioinformatics.</p><p>He also credits friends with convincing him that a PhD was not an irretrievable mistake.</p><p>It became one of the first widely used short-read assemblers; its 2008 paper has 8,696 Crossref citations in this project’s dataset.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a compass with a spinning needle says aimless engineering student, reporting in. Panel 2: a row of round k-mer beads holding hands says overlap by k minus 1, we are connected. Panel 3: a long velvet ribbon labelled contig says one contig, smooth as velvet." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="138,136 162,136 150,200"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,250"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 730,220"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Aimless engineering</text><text x="150" y="110">student, reporting in!</text>
+<text x="440" y="78">Overlap by k − 1?</text><text x="440" y="110">We’re connected!</text>
+<text x="730" y="78">One contig,</text><text x="730" y="110">smooth as velvet.</text>
+</g>
+<circle cx="150" cy="300" r="80" fill="#FBE3D0" stroke="#14213D" stroke-width="4"/><circle cx="150" cy="300" r="64" fill="none" stroke="#C9C3B5" stroke-width="2"/>
+<polygon points="150,240 160,300 150,360 140,300" fill="#B4531A" stroke="#14213D" stroke-width="2" transform="rotate(35 150 300)"/>
+<g fill="none" stroke="#5A6175" stroke-width="2.5"><path d="M60 230 Q40 260 52 290"/><path d="M240 230 Q260 260 248 290"/></g>
+<g fill="#14213D"><circle cx="122" cy="282" r="5"/><circle cx="178" cy="282" r="5"/></g><path d="M130 338 Q150 330 170 338" fill="none" stroke="#14213D" stroke-width="3"/>
+<g font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600" fill="#5A6175" text-anchor="middle"><text x="150" y="236">N</text><text x="150" y="376">S</text></g>
+<g stroke="#14213D" stroke-width="3"><line x1="358" y1="320" x2="388" y2="320"/><line x1="418" y1="320" x2="448" y2="320"/><line x1="478" y1="320" x2="508" y2="320"/></g>
+<g stroke="#14213D" stroke-width="2.5"><circle cx="340" cy="320" r="26" fill="#2C5F8A"/><circle cx="400" cy="320" r="26" fill="#3B7A57"/><circle cx="460" cy="320" r="26" fill="#B4531A"/><circle cx="520" cy="320" r="26" fill="#2C5F8A"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#FBFBF8" text-anchor="middle"><text x="340" y="345">ATGG</text><text x="400" y="345">TGGC</text><text x="460" y="345">GGCG</text><text x="520" y="345">GCGT</text></g>
+<g fill="#FBFBF8"><circle cx="332" cy="312" r="3.5"/><circle cx="348" cy="312" r="3.5"/><circle cx="392" cy="312" r="3.5"/><circle cx="408" cy="312" r="3.5"/><circle cx="452" cy="312" r="3.5"/><circle cx="468" cy="312" r="3.5"/><circle cx="512" cy="312" r="3.5"/><circle cx="528" cy="312" r="3.5"/></g>
+<text x="440" y="400" font-family="Inter, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#3A4257">k = 4, overlap 3</text>
+<path d="M620 300 C660 250 700 350 740 300 C780 250 820 330 850 290 L850 330 C820 370 780 290 740 340 C700 390 660 290 620 340 Z" fill="#8A3B5A" stroke="#14213D" stroke-width="3"/>
+<g fill="#FBFBF8"><circle cx="725" cy="312" r="4"/><circle cx="745" cy="306" r="4"/></g><path d="M724 326 Q737 334 750 322" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<text x="735" y="400" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#14213D">ATGGCGTGCAATCCG</text>
+</svg></div><figcaption class="pun">Even an aimless walk finds a path in a de Bruijn graph.</figcaption></figure></div>
+<p class="source">Source: D. R. Zerbino, PhD thesis “Genome assembly and comparison using de Bruijn graphs” (Cambridge, 2009). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: Velvet was developed by Daniel Zerbino and Ewan Birney at EBI and was the core of Zerbino’s PhD. In the thesis acknowledgements he thanks those who introduced an “aimless engineering student” to bioinformatics, and others for convincing him a PhD was not an irretrievable mistake. The citation count is from this project’s Crossref dataset (December 2026). The contig in the comic is the toy genome from the tutorial’s de Bruijn bench. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="bgi1">
+<div class="num">12</div>
+<div class="body">
+<p class="eyebrow">1999–2007 · BGI, part 1 of 3</p>
+<h2>From 1% of the human genome to a rice race</h2>
+<div class="cols"><div class="text"><p class="lead">BGI was founded in 1999 so that China could take part in the Human Genome Project.</p><p>Yang Huanming and a few sequencing advocates pushed to join as the project neared its end. A 3-million-renminbi grant paid for 1% of the genome, and China finished its 30 million bases in under a year.</p><p>In 2001 BGI took on rice with 36 sequencers, publishing the indica genome in 2002, months before an international consortium’s japonica genome.</p><p>Moving to Shenzhen, Yang quoted an old saying: the mountains are high and the emperor is far away.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a small puzzle piece labelled 1% beside a big genome puzzle says just give us one percent. Panel 2: a grain of rice wearing a racing headband says next stop, rice, beat you to it. Panel 3: a delivery truck drives toward distant mountains and says Shenzhen, far from the emperor." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="190,136 214,136 214,300"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,230"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="660,136 684,136 676,178"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Just give us</text><text x="150" y="110">one percent!</text>
+<text x="440" y="78">Next stop: rice.</text><text x="440" y="110">Beat you to it!</text>
+<text x="730" y="78">Shenzhen, far</text><text x="730" y="110">from the emperor.</text>
+</g>
+<g stroke="#14213D" stroke-width="2.5"><rect x="40" y="200" width="70" height="70" fill="#D8E6F0"/><rect x="110" y="200" width="70" height="70" fill="#FBE3D0"/><rect x="40" y="270" width="70" height="70" fill="#FBE3D0"/><rect x="110" y="270" width="70" height="70" fill="#D8E6F0"/><rect x="40" y="340" width="70" height="70" fill="#D8E6F0"/><rect x="110" y="340" width="70" height="70" fill="#FBE3D0"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="13" fill="#5A6175" text-anchor="middle"><text x="110" y="432">human genome</text></g>
+<rect x="190" y="310" width="72" height="72" rx="6" fill="#B4531A" stroke="#14213D" stroke-width="3"/>
+<text x="226" y="340" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#FBFBF8">1%</text>
+<g fill="#FBFBF8"><circle cx="212" cy="356" r="4"/><circle cx="240" cy="356" r="4"/></g><path d="M212 368 Q226 377 240 368" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<ellipse cx="440" cy="320" rx="50" ry="80" fill="#F6EFD8" stroke="#14213D" stroke-width="3"/>
+<rect x="392" y="268" width="96" height="16" rx="4" fill="#B4531A" stroke="#14213D" stroke-width="2"/><path d="M488 276 L512 266 L508 288 Z" fill="#B4531A" stroke="#14213D" stroke-width="2"/>
+<g fill="#14213D"><circle cx="424" cy="315" r="5"/><circle cx="456" cy="315" r="5"/></g><path d="M422 340 Q440 356 458 340" fill="none" stroke="#14213D" stroke-width="3"/>
+<g stroke="#3B7A57" stroke-width="3" stroke-linecap="round"><line x1="340" y1="300" x2="370" y2="300"/><line x1="335" y1="330" x2="372" y2="330"/><line x1="340" y1="360" x2="370" y2="360"/></g>
+<text x="440" y="430" font-family="Inter, Arial, sans-serif" font-size="18" text-anchor="middle" fill="#3A4257">indica, 2002</text>
+<polygon points="600,280 650,210 700,280" fill="#C9C3B5" stroke="#14213D" stroke-width="2"/><polygon points="670,280 740,190 810,280" fill="#D8E6F0" stroke="#14213D" stroke-width="2"/><polygon points="770,280 820,225 860,280" fill="#C9C3B5" stroke="#14213D" stroke-width="2"/>
+<line x1="598" y1="410" x2="864" y2="410" stroke="#5A6175" stroke-width="3"/>
+<rect x="640" y="320" width="130" height="70" rx="6" fill="#2C5F8A" stroke="#14213D" stroke-width="3"/><path d="M770 340 L810 340 L830 365 L830 390 L770 390 Z" fill="#F0A46B" stroke="#14213D" stroke-width="3"/>
+<g fill="#14213D" stroke="#14213D" stroke-width="2"><circle cx="670" cy="395" r="15"/><circle cx="800" cy="395" r="15"/></g><g fill="#C9C3B5"><circle cx="670" cy="395" r="6"/><circle cx="800" cy="395" r="6"/></g>
+<text x="705" y="362" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#FBFBF8">BGI</text>
+<g fill="#14213D"><circle cx="808" cy="356" r="3.5"/><circle cx="818" cy="356" r="3.5"/></g>
+</svg></div><figcaption class="pun">One percent of the genome, one hundred percent of the ambition.</figcaption></figure></div>
+<p class="source">Sources: D. Cyranoski, “Chinese bioscience: The sequence factory,” Nature 464:22–24 (2010); BGI history timeline. Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: BGI was established in 1999 for the Human Genome Project. Nature’s 2010 feature describes Yang Huanming and other sequencing advocates getting China involved as the project neared completion; a 3 million renminbi government grant, mostly to BGI, supported sequencing 1% of the human genome, and China completed its 30 million bases in under a year. In 2001 BGI began the rice genome with a 60 million renminbi grant and 36 sequencers, publishing the indica genome in Science in 2002, months before the international japonica paper. On the move to Shenzhen, Yang said the mountains are high and the emperor is far away. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="bgi2">
+<div class="num">13</div>
+<div class="body">
+<p class="eyebrow">2006–2012 · BGI, part 2 of 3</p>
+<h2>“I didn’t sleep in lectures. I just didn’t go.”</h2>
+<div class="cols"><div class="text"><p class="lead">In 2010 Li Yingrui, then 23, led 130 bioinformaticians at BGI, most of them his age.</p><p>Teased by a senior colleague for spending college gaming and sleeping in class, he set the record straight: he simply skipped the lectures. He had left Peking University for BGI in 2006.</p><p>He credits his love of games with helping him tame the flood of sequencing data, and finds science more satisfying.</p><p>Ruibang Luo turned 21 at a scientific meeting, already doubted for having no PhD. He went on to lead SOAPdenovo2.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a game controller next to an empty lecture-hall chair says lectures, I just didn’t go. Panel 2: the controller rides a waterfall of DNA letters and says level up, 130 teammates. Panel 3: a birthday cake with 21 on it beside a conference badge says no PhD, still assembling." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="90,136 114,136 110,300"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="428,136 452,136 440,178"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 730,240"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Lectures?</text><text x="150" y="110">I just didn’t go.</text>
+<text x="440" y="78">Level up:</text><text x="440" y="110">130 teammates!</text>
+<text x="730" y="78">No PhD,</text><text x="730" y="110">still assembling.</text>
+</g>
+<path d="M50 330 Q50 300 80 300 L160 300 Q190 300 190 330 L198 380 Q202 405 178 405 Q162 405 150 380 L90 380 Q78 405 62 405 Q38 405 42 380 Z" fill="#5A6175" stroke="#14213D" stroke-width="3"/>
+<g stroke="#FBFBF8" stroke-width="5" stroke-linecap="round"><line x1="70" y1="335" x2="94" y2="335"/><line x1="82" y1="323" x2="82" y2="347"/></g>
+<g fill="#F0A46B"><circle cx="160" cy="328" r="7"/><circle cx="174" cy="342" r="7"/></g>
+<g fill="#FBFBF8"><circle cx="110" cy="340" r="4"/><circle cx="130" cy="340" r="4"/></g><path d="M108 356 Q120 364 132 356" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<g stroke="#14213D" stroke-width="2.5" fill="#C9C3B5"><rect x="210" y="330" width="60" height="12" rx="3"/><rect x="214" y="342" width="8" height="60"/><rect x="258" y="342" width="8" height="60"/><rect x="214" y="290" width="52" height="40" rx="4"/></g>
+<text x="240" y="430" font-family="Inter, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#5A6175">empty seat</text>
+<g font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle"><text x="340" y="200" fill="#1F8A4C">A</text><text x="370" y="225" fill="#2C5F8A">C</text><text x="400" y="195" fill="#B4531A">G</text><text x="430" y="220" fill="#C0392B">T</text><text x="460" y="200" fill="#1F8A4C">A</text><text x="490" y="228" fill="#2C5F8A">C</text><text x="520" y="196" fill="#B4531A">G</text><text x="545" y="222" fill="#C0392B">T</text><text x="355" y="262" fill="#B4531A">G</text><text x="385" y="285" fill="#1F8A4C">A</text><text x="500" y="270" fill="#C0392B">T</text><text x="530" y="290" fill="#2C5F8A">C</text></g>
+<path d="M330 300 Q440 250 550 300 L550 330 Q440 290 330 330 Z" fill="#8FB4D6" stroke="#14213D" stroke-width="2"/>
+<path d="M380 345 Q380 320 405 320 L475 320 Q500 320 500 345 L506 385 Q509 405 490 405 Q477 405 468 385 L412 385 Q403 405 390 405 Q371 405 374 385 Z" fill="#5A6175" stroke="#14213D" stroke-width="3"/>
+<g fill="#FBFBF8"><circle cx="428" cy="352" r="4"/><circle cx="452" cy="352" r="4"/></g><path d="M426 366 Q440 376 454 366" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<rect x="640" y="330" width="120" height="70" rx="8" fill="#FBE3D0" stroke="#14213D" stroke-width="3"/><rect x="640" y="330" width="120" height="16" rx="6" fill="#F0A46B" stroke="#14213D" stroke-width="2"/>
+<text x="700" y="388" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#B4531A">21</text>
+<g stroke="#14213D" stroke-width="3"><line x1="680" y1="330" x2="680" y2="300"/><line x1="720" y1="330" x2="720" y2="300"/></g>
+<g fill="#F0A46B" stroke="#B4531A" stroke-width="1.5"><ellipse cx="680" cy="292" rx="6" ry="10"/><ellipse cx="720" cy="292" rx="6" ry="10"/></g>
+<rect x="780" y="300" width="64" height="86" rx="6" fill="#FBFBF8" stroke="#14213D" stroke-width="2.5"/><rect x="780" y="300" width="64" height="22" rx="6" fill="#2C5F8A" stroke="#14213D" stroke-width="2"/>
+<g stroke="#C9C3B5" stroke-width="3"><line x1="790" y1="340" x2="834" y2="340"/><line x1="790" y1="354" x2="826" y2="354"/></g>
+<text x="812" y="378" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#14213D">SPEAKER</text>
+<line x1="812" y1="300" x2="812" y2="275" stroke="#14213D" stroke-width="2"/>
+</svg></div><figcaption class="pun">Game over for the doubters: player one has entered the genome.</figcaption></figure></div>
+<p class="source">Source: D. Cyranoski, “Chinese bioscience: The sequence factory,” Nature 464:22–24 (2010); Luo et al., SOAPdenovo2, GigaScience (2012). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story (Nature, 2010): Li Yingrui, 23, ran a team of about 130 bioinformaticians, most no older than him. When a senior colleague said he had spent college playing video games and sleeping in class, Li replied that he didn’t sleep in lectures; he just didn’t go. He left Peking University for BGI in 2006, says his love of games helped him with the data, and finds science more satisfying than games. Ruibang Luo turned 21 at a scientific meeting and said many foreign scientists doubted he could do top work without doctoral training; he was later first author of SOAPdenovo2 (GigaScience, 2012). Executive director Wang Jun quipped that BGI was “the muscle” with “no brain.” Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="bgi3">
+<div class="num">14</div>
+<div class="body">
+<p class="eyebrow">2009–2011 · BGI, part 3 of 3</p>
+<h2>A panda proved short reads could build a genome</h2>
+<div class="cols"><div class="text"><p class="lead">The giant panda was the first large eukaryotic genome assembled de novo from next-generation reads alone, averaging about 52 bases.</p><p>The panda, Jing Jing, had been the model for the Beijing 2008 Olympic mascot. To doubters, Wang Jun added: “And pandas are cute.”</p><p>Ruiqiang Li said SOAPdenovo finished the assembly in only two days. In January 2010 BGI bought 128 Illumina HiSeq 2000s, becoming the world’s largest sequencing center.</p><p>A year later, SOAPdenovo was one of three assemblers named top of the class in Assemblathon 1.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a giant panda looks at a pile of tiny DNA reads and asks, only 52 bases each. Panel 2: a laptop labelled SOAPdenovo with a calendar showing two days says assembled. Panel 3: a tall stack of 128 sequencer boxes says need a few more of us." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="120,136 144,136 140,200"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="400,136 424,136 410,220"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 760,190"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Only 52 bases</text><text x="150" y="110">each? Hmm.</text>
+<text x="440" y="78">Assembled.</text><text x="440" y="110">Took two days!</text>
+<text x="730" y="78">Need a few</text><text x="730" y="110">more of us?</text>
+</g>
+<circle cx="140" cy="300" r="78" fill="#FBFBF8" stroke="#14213D" stroke-width="3"/>
+<g fill="#14213D"><circle cx="80" cy="235" r="24"/><circle cx="200" cy="235" r="24"/><ellipse cx="112" cy="295" rx="18" ry="24" transform="rotate(-20 112 295)"/><ellipse cx="168" cy="295" rx="18" ry="24" transform="rotate(20 168 295)"/><ellipse cx="140" cy="330" rx="12" ry="8"/></g>
+<g fill="#FBFBF8"><circle cx="115" cy="292" r="5"/><circle cx="165" cy="292" r="5"/></g>
+<path d="M128 345 Q140 352 152 345" fill="none" stroke="#14213D" stroke-width="3"/>
+<g stroke-width="5" stroke-linecap="round"><line x1="40" y1="410" x2="70" y2="410" stroke="#1F8A4C"/><line x1="80" y1="420" x2="108" y2="420" stroke="#2C5F8A"/><line x1="120" y1="408" x2="150" y2="408" stroke="#B4531A"/><line x1="160" y1="422" x2="190" y2="422" stroke="#C0392B"/><line x1="200" y1="410" x2="230" y2="410" stroke="#1F8A4C"/><line x1="240" y1="420" x2="268" y2="420" stroke="#2C5F8A"/><line x1="60" y1="435" x2="90" y2="435" stroke="#C0392B"/><line x1="140" y1="437" x2="170" y2="437" stroke="#1F8A4C"/><line x1="210" y1="436" x2="240" y2="436" stroke="#B4531A"/></g>
+<g stroke="#14213D" stroke-width="3"><rect x="360" y="250" width="160" height="100" rx="6" fill="#14213D"/><path d="M340 350 L540 350 L552 378 L328 378 Z" fill="#C9C3B5"/></g>
+<text x="440" y="292" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#8FC1A0">SOAPdenovo</text>
+<rect x="380" y="305" width="120" height="14" rx="3" fill="#2C5F8A"/><rect x="380" y="305" width="120" height="14" rx="3" fill="#8FC1A0"/>
+<g fill="#14213D"><circle cx="425" cy="400" r="4.5"/><circle cx="455" cy="400" r="4.5"/></g><path d="M424 416 Q440 426 456 416" fill="none" stroke="#14213D" stroke-width="3"/>
+<rect x="490" y="180" width="64" height="58" rx="4" fill="#FBFBF8" stroke="#14213D" stroke-width="2.5"/><rect x="490" y="180" width="64" height="16" rx="4" fill="#B4531A" stroke="#14213D" stroke-width="2"/>
+<text x="522" y="228" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#14213D">2d</text>
+<g stroke="#14213D" stroke-width="2.5" fill="#2C5F8A"><rect x="650" y="370" width="160" height="40" rx="4"/><rect x="660" y="330" width="140" height="40" rx="4"/><rect x="670" y="290" width="120" height="40" rx="4"/><rect x="680" y="250" width="100" height="40" rx="4"/><rect x="690" y="210" width="80" height="40" rx="4"/></g>
+<g fill="#8FC1A0"><rect x="664" y="384" width="30" height="10"/><rect x="674" y="344" width="30" height="10"/><rect x="684" y="304" width="30" height="10"/><rect x="694" y="264" width="30" height="10"/><rect x="704" y="224" width="30" height="10"/></g>
+<g fill="#FBFBF8"><circle cx="745" cy="225" r="3.5"/><circle cx="757" cy="225" r="3.5"/></g>
+<text x="730" y="440" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#3A4257">× 128 HiSeq 2000s</text>
+</svg></div><figcaption class="pun">Bear-ly 52 bases, and it still came together.</figcaption></figure></div>
+<p class="source">Sources: Li et al., Nature 463:311–317 (2010); Nature Rev. Genet. research highlight (2010); Illumina/BGI announcement; Nature Biotechnol. 28:189 (2010); Assemblathon 1, Genome Res. (2011). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: The giant panda genome (Li et al., Nature, 2010) was the first large eukaryotic genome assembled de novo using only next-generation sequencing: Illumina reads averaging 52 bp at 73-fold coverage, assembled with SOAPdenovo. Nature’s 2010 feature notes the panda, Jing Jing, was the model for the Beijing 2008 Olympic mascot, which helped win support; facing doubts that BGI could assemble it, Wang Jun added that pandas are cute. Ruiqiang Li, head of BGI’s bioinformatics division, said SOAP finished the assembly in two days. In January 2010 BGI announced the purchase of 128 Illumina HiSeq 2000s, making it the largest next-generation sequencing center in the world. In Assemblathon 1, SOAPdenovo was named among the top three assemblers, with the highest coverage (98.8%). The panda in the comic is a generic cartoon, not the Olympic mascot. Comic and pun are AI-generated.</p></details>
+</div></article><article class="story" id="kallisto">
+<div class="num">15</div>
+<div class="body">
+<p class="eyebrow">2016 · kallisto</p>
+<h2>The insight was what you could skip</h2>
+<div class="cols"><div class="text"><p class="lead">kallisto began in August 2013 with one realization by Nicolas Bray, then a postdoc in Lior Pachter’s lab.</p><p>To count transcripts you don’t need to know where a read aligns base by base, only which transcripts it is compatible with.</p><p>That idea, pseudoalignment, made RNA-seq quantification about two orders of magnitude faster at similar accuracy.</p><p>Bray and Pachter developed the concept; Páll Melsted designed the de Bruijn graph implementation.</p></div>
+<figure class="comic"><div class="strip"><svg role="img" aria-label="Three-panel comic. Panel 1: a read character sits at a speed-dating table facing three transcript cards and asks should we align base by base. Panel 2: the read says let’s skip that, are we compatible, and transcripts T1 and T3 hold up yes while T2 holds up no. Panel 3: an EM pie character says two matches, I’ll share you out." viewBox="0 0 880 470">
+<g fill="#FBFBF8" stroke="#14213D" stroke-width="3"><rect x="14" y="14" width="272" height="442" rx="10"/><rect x="304" y="14" width="272" height="442" rx="10"/><rect x="594" y="14" width="272" height="442" rx="10"/></g>
+<g stroke="#14213D" stroke-width="2.5" fill="#FFFFFF"><rect x="28" y="34" width="244" height="104" rx="18"/><polygon points="70,136 94,136 80,210"/><rect x="318" y="34" width="244" height="104" rx="18"/><polygon points="350,136 374,136 362,210"/><rect x="608" y="34" width="244" height="104" rx="18"/><polygon points="718,136 742,136 730,210"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="23" font-weight="500" fill="#14213D" text-anchor="middle">
+<text x="150" y="78">Should we align</text><text x="150" y="110">base by base?</text>
+<text x="440" y="78">Let’s skip that.</text><text x="440" y="110">Are we compatible?</text>
+<text x="730" y="78">Two matches?</text><text x="730" y="110">I’ll share you out.</text>
+</g>
+<rect x="40" y="230" width="80" height="40" rx="20" fill="#2C5F8A" stroke="#14213D" stroke-width="3"/>
+<g fill="#FBFBF8"><circle cx="66" cy="246" r="4"/><circle cx="92" cy="246" r="4"/></g><path d="M66 258 Q79 266 92 258" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<text x="80" y="292" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#3A4257">read</text>
+<rect x="30" y="320" width="240" height="14" fill="#8A6E4B" stroke="#14213D" stroke-width="2"/>
+<g stroke="#14213D" stroke-width="2.5" fill="#FBE3D0"><rect x="150" y="215" width="40" height="60" rx="4"/><rect x="195" y="215" width="40" height="60" rx="4"/><rect x="240" y="215" width="32" height="60" rx="4"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#14213D"><text x="170" y="250">T1</text><text x="215" y="250">T2</text><text x="256" y="250">T3</text></g>
+<rect x="322" y="230" width="80" height="40" rx="20" fill="#2C5F8A" stroke="#14213D" stroke-width="3"/>
+<g fill="#FBFBF8"><circle cx="348" cy="246" r="4"/><circle cx="374" cy="246" r="4"/></g><path d="M348 258 Q361 266 374 258" fill="none" stroke="#FBFBF8" stroke-width="2.5"/>
+<g stroke="#14213D" stroke-width="2.5" fill="#FBE3D0"><rect x="420" y="230" width="42" height="60" rx="4"/><rect x="470" y="230" width="42" height="60" rx="4"/><rect x="520" y="230" width="42" height="60" rx="4"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#14213D"><text x="441" y="266">T1</text><text x="491" y="266">T2</text><text x="541" y="266">T3</text></g>
+<g stroke="#14213D" stroke-width="2"><rect x="418" y="305" width="46" height="30" rx="4" fill="#3B7A57"/><rect x="468" y="305" width="46" height="30" rx="4" fill="#B4531A"/><rect x="518" y="305" width="46" height="30" rx="4" fill="#3B7A57"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#FBFBF8"><text x="441" y="326">yes</text><text x="491" y="326">no</text><text x="541" y="326">yes</text></g>
+<circle cx="730" cy="320" r="80" fill="#FBE3D0" stroke="#14213D" stroke-width="4"/>
+<path d="M730 320 L730 240 A80 80 0 1 1 666 368 Z" fill="#2C5F8A" stroke="#14213D" stroke-width="3"/>
+<g font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle"><text x="770" y="345" fill="#FBFBF8">T1</text><text x="688" y="335" fill="#14213D">T3</text></g>
+<g fill="#14213D"><circle cx="700" cy="282" r="4"/><circle cx="716" cy="274" r="4"/></g>
+<text x="730" y="430" font-family="Inter, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#3A4257">EM splits the read</text>
+</svg></div><figcaption class="pun">Pseudo-alignment, genuine speed.</figcaption></figure></div>
+<p class="source">Sources: kallisto documentation (kallisto.readthedocs.io); Bray, Pimentel, Melsted &amp; Pachter, Nat. Biotechnol. 34:525 (2016). Comic and pun: AI-generated (Claude).</p>
+<details><summary>Presenter notes</summary><p>Story: The kallisto documentation says the project began in August 2013 when Nicolas Bray, then a postdoc in the Pachter lab, realized that quantification needs only read compatibility with transcripts, not full alignment. The paper’s abstract reports quantification two orders of magnitude faster than previous approaches with similar accuracy, and its contributions note that Bray and Pachter developed pseudoalignment and Melsted conceived the de Bruijn graph implementation. Ties to the tutorial’s pseudoalignment and EM benches. Comic and pun are AI-generated.</p></details>
+</div></article>
+</main>
+<style>
+.close{background:var(--band);color:#F6F5F0;padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.close h2{font-size:clamp(28px,4vw,44px);max-width:1240px;margin:0 auto 24px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;max-width:1240px;margin:0 auto}
+.theme{border-top:3px solid #F0A46B;padding-top:12px}
+.theme h3{font-size:22px;color:#F6F5F0}.theme p{color:#BFC8D8;margin:6px 0 0}
+.close .big{font:600 clamp(24px,3vw,34px)/1.2 "Space Grotesk",sans-serif;color:#F0A46B;max-width:1240px;margin:36px auto 0}
+.close .fine{max-width:1240px;margin:18px auto 0;color:#9AA6C2;font-size:14px}
+</style>
+<section class="close" aria-label="Closing">
+<h2>Doubt, rejection and generosity built the field</h2>
+<div class="themes"><div class="theme"><h3>Rejection is part of it</h3><p>Waterman’s first paper in the area was turned down as neither biology nor mathematics.</p></div><div class="theme"><h3>Doubt drives proof</h3><p>Heng Li thought SOAP2 was too good to be real, then built BWA and found it was true.</p></div><div class="theme"><h3>Sharing spreads tools</h3><p>Clustal travelled on mailed floppy disks, then drew 400 downloads in one night.</p></div><div class="theme"><h3>Credit is messy</h3><p>The Needleman–Wunsch taught today is largely Sellers’ 1974 algorithm.</p></div></div>
+<p class="big">Align your expectations: great tools start as rough drafts.</p>
+<p class="fine">These are the developers’ own recollections, some told decades later, and should be presented as “as they recall.” Sources are listed under each story. Comics and puns: AI-generated (Claude).</p>
+</section>
+</body></html>
