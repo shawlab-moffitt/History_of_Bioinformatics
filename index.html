@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Alyssa Obermayer, Timothy Shaw">
 <title>Bioinformatics algorithms, step by step</title>
-<meta name="claude:search" content="An interactive tutorial on twelve landmark bioinformatics algorithms, from Needleman–Wunsch alignment to BLAST, hidden Markov models, MCMC, the Burrows–Wheeler index, de Bruijn assembly, EM quantification and minimizers. Each algorithm has highlighted pseudocode and a step-through bench that fills matrices, graphs and tables one step at a time on editable inputs. Styled like a lab poster with dark blue bands and white panels.">
+<meta name="claude:search" content="An interactive tutorial on twelve landmark bioinformatics algorithms, from Needleman–Wunsch alignment to BLAST, hidden Markov models, MCMC, the Burrows–Wheeler index, de Bruijn assembly, EM quantification and minimizers. Each algorithm has a summary figure from the companion slide deck, highlighted pseudocode and a step-through bench that fills matrices, graphs and tables one step at a time on editable inputs. Styled like a lab poster with dark blue bands and white panels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a patient lab instructor; precise, unhurried, every number shown.
    IDEA: a bench of instruments, one per algorithm, with the protocol (pseudocode) pinned beside it.
@@ -38,10 +39,12 @@ header p{max-width:66ch;color:#c9d3ee;margin:14px 0 0}
 .rail a span{font-size:14px}
 .rail a:focus-visible{outline:3px solid #ff8db5}
 .how{font-size:14px;color:#9fb0dc}
+header p.by{font:500 17px "Red Hat Display",sans-serif;color:#fff;margin-top:12px}
 </style>
 <header class="band">
   <h1>Twelve algorithms that built bioinformatics, one step at a time</h1>
-  <p>Each bench below runs a real implementation on a small input. Read the pseudocode on the left; the lines that run at the current step light up while the matrix, graph or index on the right fills in. Edit any input to rerun.</p>
+  <p class="by">By Alyssa Obermayer and Timothy Shaw</p>
+  <p>Each section opens with the figure from the companion slide deck, showing the problem or the end result. Each bench below it runs a real implementation on a small input. Read the pseudocode on the left; the lines that run at the current step light up while the matrix, graph or index on the right fills in. Edit any input to rerun.</p>
   <p class="how">Step with the buttons or the ← → keys (click a bench first), scrub with the slider, or press Play.</p>
   <nav class="rail" aria-label="Algorithms">
     <a href="#nw"><b>1970</b><span>Global alignment</span></a>
@@ -65,6 +68,14 @@ main{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px) 40px}
 .era{font:600 13px "Red Hat Mono",monospace;color:var(--acc)}
 .algo h2{font-size:clamp(24px,3vw,34px);margin:6px 0 10px}
 .txt{max-width:75ch}.txt p{margin:0 0 10px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+@media(max-width:900px){.lead{grid-template-columns:minmax(0,1fr)}.figs{max-width:520px}}
+.figs{display:grid;gap:12px}
+.sfig{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:14px;line-height:1.45;color:#3a4257;margin-top:4px}
+.sfig figcaption b{color:#b4531a}
+
 .bench{border:1px solid var(--line);border-radius:12px;margin:16px 0;background:light-dark(#f8f9fc,#0a1531)}
 .bench:focus-within{border-color:var(--acc)}
 .inputs{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:end}
@@ -120,7 +131,25 @@ svg text{font-family:"Red Hat Mono",monospace}
 <section class="algo" id="nw">
   <span class="era">1970 · Global alignment</span>
   <h2>Dynamic programming makes optimal alignment exact</h2>
-  <div class="txt"><p>Two sequences can be aligned in astronomically many ways once gaps are allowed. Needleman and Wunsch noticed that the best alignment of two prefixes can be built from the best alignments of three slightly shorter prefixes, so a table of size (m+1)×(n+1) holds every answer. Each cell takes the best of a diagonal step (pair two letters), a step down (gap in the second sequence) or a step right (gap in the first).</p></div>
+  <div class="lead"><div class="txt"><p>Two sequences can be aligned in astronomically many ways once gaps are allowed. Needleman and Wunsch noticed that the best alignment of two prefixes can be built from the best alignments of three slightly shorter prefixes, so a table of size (m+1)×(n+1) holds every answer. Each cell takes the best of a diagonal step (pair two letters), a step down (gap in the second sequence) or a step right (gap in the first).</p></div><div class="figs"><figure class="sfig"><svg aria-label="Needleman–Wunsch score matrix for GATC versus GCTC; the optimal path runs down the diagonal to a final score of 2" viewBox="0 0 800 520">
+<g font-family="JetBrains Mono, monospace" font-size="30" text-anchor="middle" fill="#14213D">
+<text x="240" y="45">–</text><text x="320" y="45">G</text><text x="400" y="45">C</text><text x="480" y="45">T</text><text x="560" y="45">C</text>
+<text x="160" y="110">–</text><text x="160" y="190">G</text><text x="160" y="270">A</text><text x="160" y="350">T</text><text x="160" y="430">C</text>
+</g>
+<g fill="#FBE3D0"><rect x="200" y="60" width="80" height="80"/><rect x="280" y="140" width="80" height="80"/><rect x="360" y="220" width="80" height="80"/><rect x="440" y="300" width="80" height="80"/><rect x="520" y="380" width="80" height="80"/></g>
+<g stroke="#C9C3B5" stroke-width="2" fill="none"><rect x="200" y="60" width="400" height="400"/>
+<line x1="280" y1="60" x2="280" y2="460"/><line x1="360" y1="60" x2="360" y2="460"/><line x1="440" y1="60" x2="440" y2="460"/><line x1="520" y1="60" x2="520" y2="460"/>
+<line x1="200" y1="140" x2="600" y2="140"/><line x1="200" y1="220" x2="600" y2="220"/><line x1="200" y1="300" x2="600" y2="300"/><line x1="200" y1="380" x2="600" y2="380"/></g>
+<g font-family="JetBrains Mono, monospace" font-size="26" text-anchor="middle" fill="#3A4257">
+<text x="240" y="110">0</text><text x="320" y="110">−1</text><text x="400" y="110">−2</text><text x="480" y="110">−3</text><text x="560" y="110">−4</text>
+<text x="240" y="190">−1</text><text x="320" y="190">1</text><text x="400" y="190">0</text><text x="480" y="190">−1</text><text x="560" y="190">−2</text>
+<text x="240" y="270">−2</text><text x="320" y="270">0</text><text x="400" y="270">0</text><text x="480" y="270">−1</text><text x="560" y="270">−2</text>
+<text x="240" y="350">−3</text><text x="320" y="350">−1</text><text x="400" y="350">−1</text><text x="480" y="350">1</text><text x="560" y="350">0</text>
+<text x="240" y="430">−4</text><text x="320" y="430">−2</text><text x="400" y="430">0</text><text x="480" y="430">0</text><text x="560" y="430" font-weight="600" fill="#B4531A">2</text>
+</g>
+<g stroke="#B4531A" stroke-width="3"><line x1="540" y1="400" x2="500" y2="360"/><line x1="460" y1="320" x2="420" y2="280"/><line x1="380" y1="240" x2="340" y2="200"/><line x1="300" y1="160" x2="260" y2="120"/></g>
+<text x="400" y="505" font-family="Inter, Arial, sans-serif" font-size="24" text-anchor="middle" fill="#3A4257">Match +1, mismatch −1, gap −1 · GATC / GCTC scores 2</text>
+</svg><figcaption><b>End result.</b> The filled score matrix for GATC vs GCTC: the optimal path (shaded) runs down the diagonal to a final score of 2.</figcaption></figure></div></div>
   <div class="bench" id="b-nw" tabindex="-1">
     <div class="inputs">
       <label>Sequence a (rows)<input class="in w" id="nw-a" value="GCATGCT" maxlength="12" autocomplete="off"></label>
@@ -140,7 +169,20 @@ svg text{font-family:"Red Hat Mono",monospace}
 <section class="algo" id="sw">
   <span class="era">1981 · Local alignment</span>
   <h2>A floor of zero turns global alignment into local alignment</h2>
-  <div class="txt"><p>Related genes often share one domain and nothing else, and a global alignment drags the unrelated ends into the score. Smith and Waterman changed two things: a cell can never drop below 0 (an alignment may start afresh anywhere) and the traceback starts from the highest cell and stops at the first 0. Gotoh (1982) kept the O(mn) cost while adding affine gaps, a gap-open plus a smaller gap-extend penalty.</p></div>
+  <div class="lead"><div class="txt"><p>Related genes often share one domain and nothing else, and a global alignment drags the unrelated ends into the score. Smith and Waterman changed two things: a cell can never drop below 0 (an alignment may start afresh anywhere) and the traceback starts from the highest cell and stops at the first 0. Gotoh (1982) kept the O(mn) cost while adding affine gaps, a gap-open plus a smaller gap-extend penalty.</p></div><div class="figs"><figure class="sfig"><svg aria-label="Schematic local-alignment matrix: most cells are zero, one diagonal island of rising scores marks the shared segment, and traceback runs from its highest cell back to the first zero" viewBox="0 0 800 520">
+<rect x="160" y="40" width="440" height="440" fill="#F2F0EA" stroke="#C9C3B5" stroke-width="2"/>
+<g font-family="JetBrains Mono, monospace" font-size="22" fill="#9AA0AD" text-anchor="middle">
+<text x="200" y="90">0</text><text x="280" y="90">0</text><text x="360" y="90">0</text><text x="520" y="90">0</text>
+<text x="200" y="170">0</text><text x="520" y="170">0</text><text x="200" y="410">0</text><text x="280" y="410">0</text><text x="200" y="250">0</text><text x="560" y="450">0</text>
+</g>
+<g fill="#B4531A"><rect x="250" y="140" width="40" height="40" opacity="0.25"/><rect x="290" y="180" width="40" height="40" opacity="0.4"/><rect x="330" y="220" width="40" height="40" opacity="0.55"/><rect x="370" y="260" width="40" height="40" opacity="0.7"/><rect x="410" y="300" width="40" height="40" opacity="0.85"/><rect x="450" y="340" width="40" height="40" opacity="1"/></g>
+<g stroke="#14213D" stroke-width="3" fill="none"><path d="M470 360 L270 160"/><path d="M270 160 l14 2 m-14 -2 l2 14"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#14213D">
+<text x="500" y="372">highest cell</text>
+<text x="620" y="160">traceback</text><text x="620" y="190">stops at 0</text>
+</g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#3A4257" text-anchor="middle"><text x="380" y="510">Shaded island = shared domain; the rest scores 0</text></g>
+</svg><figcaption><b>End result.</b> A local-alignment matrix is mostly zeros. The shared domain shows as one diagonal island, and the traceback runs from its highest cell back to the first zero. Schematic.</figcaption></figure></div></div>
   <div class="bench" id="b-sw" tabindex="-1">
     <div class="inputs">
       <label>Sequence a (rows)<input class="in w" id="sw-a" value="TGTTACGG" maxlength="12" autocomplete="off"></label>
@@ -160,7 +202,22 @@ svg text{font-family:"Red Hat Mono",monospace}
 <section class="algo" id="rna">
   <span class="era">1978–1981 · RNA secondary structure</span>
   <h2>RNA folds are built from the best folds of shorter stretches</h2>
-  <div class="txt"><p>An RNA's nested base pairs can be scored stretch by stretch: the best structure of bases i…j either leaves an end unpaired, pairs i with j around an inner structure, or splits into two independent halves. Nussinov's algorithm (shown here) maximises the number of pairs; Zuker and Stiegler ran the same recursion on thermodynamic free energies, with stacked pairs lowering the energy and loops raising it. Both take O(n³) time, and crossing pairs (pseudoknots) fall outside the model.</p></div>
+  <div class="lead"><div class="txt"><p>An RNA's nested base pairs can be scored stretch by stretch: the best structure of bases i…j either leaves an end unpaired, pairs i with j around an inner structure, or splits into two independent halves. Nussinov's algorithm (shown here) maximises the number of pairs; Zuker and Stiegler ran the same recursion on thermodynamic free energies, with stacked pairs lowering the energy and loops raising it. Both take O(n³) time, and crossing pairs (pseudoknots) fall outside the model.</p></div><div class="figs"><figure class="sfig"><svg aria-label="An RNA hairpin with a five-base-pair stem and a loop, and the same structure drawn as nested arcs over the sequence" viewBox="0 0 800 520">
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="60" y="40">Hairpin: stem of stacked pairs + loop</text><text x="60" y="395">Same structure as nested arcs</text></g>
+<g stroke="#B4531A" stroke-width="3"><line x1="200" y1="110" x2="260" y2="110"/><line x1="200" y1="150" x2="260" y2="150"/><line x1="200" y1="190" x2="260" y2="190"/><line x1="200" y1="230" x2="260" y2="230"/><line x1="200" y1="270" x2="260" y2="270"/></g>
+<path d="M190 100 C180 60, 270 60, 270 100" fill="none" stroke="#8A8F9C" stroke-width="2"/>
+<g font-family="JetBrains Mono, monospace" font-size="28" fill="#14213D" text-anchor="middle">
+<text x="185" y="120">G</text><text x="185" y="160">C</text><text x="185" y="200">A</text><text x="185" y="240">G</text><text x="185" y="280">C</text>
+<text x="275" y="120">C</text><text x="275" y="160">G</text><text x="275" y="200">U</text><text x="275" y="240">C</text><text x="275" y="280">G</text>
+<text x="230" y="66">UUCG</text>
+<text x="185" y="325">5′</text><text x="275" y="325">3′</text>
+</g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="360" y="140">Stacked pairs lower</text><text x="360" y="168">the free energy;</text><text x="360" y="210">loops cost energy.</text><text x="360" y="252">Best fold = lowest total</text></g>
+<g fill="none" stroke="#B4531A" stroke-width="3">
+<path d="M80 480 A 290 120 0 0 1 660 480"/><path d="M120 480 A 250 100 0 0 1 620 480"/><path d="M160 480 A 210 80 0 0 1 580 480"/><path d="M200 480 A 170 62 0 0 1 540 480"/><path d="M240 480 A 130 46 0 0 1 500 480"/>
+</g>
+<line x1="60" y1="482" x2="740" y2="482" stroke="#14213D" stroke-width="3"/>
+</svg><figcaption><b>The goal.</b> An RNA hairpin, a stem of stacked pairs closed by a loop, and the same structure drawn as nested arcs over the sequence.</figcaption></figure></div></div>
   <div class="bench" id="b-rna" tabindex="-1">
     <div class="inputs">
       <label>RNA (A, C, G, U)<input class="in w" id="rna-x" value="GGGAAAUCC" maxlength="16" autocomplete="off"></label>
@@ -177,7 +234,42 @@ svg text{font-family:"Red Hat Mono",monospace}
 <section class="algo" id="msa">
   <span class="era">1988–2004 · Multiple alignment</span>
   <h2>A guide tree orders the alignment; refinement repairs it</h2>
-  <div class="txt"><p>Exact alignment of many sequences costs time exponential in their number. Progressive methods (MultAlin, ClustalW) score all pairs, cluster them into a guide tree and align from the leaves up, treating each finished group as a profile of columns. Early mistakes are frozen in ("once a gap, always a gap"), so MUSCLE added fast k-mer distances and iterative refinement: cut the tree at an edge, realign the two halves, keep the result if the sum-of-pairs score rises. This bench runs all four stages: k-mer distances, UPGMA, progressive merging and refinement.</p></div>
+  <div class="lead"><div class="txt"><p>Exact alignment of many sequences costs time exponential in their number. Progressive methods (MultAlin, ClustalW) score all pairs, cluster them into a guide tree and align from the leaves up, treating each finished group as a profile of columns. Early mistakes are frozen in ("once a gap, always a gap"), so MUSCLE added fast k-mer distances and iterative refinement: cut the tree at an edge, realign the two halves, keep the result if the sum-of-pairs score rises. This bench runs all four stages: k-mer distances, UPGMA, progressive merging and refinement.</p></div><div class="figs"><figure class="sfig"><svg aria-label="Guide tree joining four sequences in three steps, with the resulting multiple alignment beside it" viewBox="0 0 800 520">
+<g stroke="#14213D" stroke-width="3" fill="none">
+<path d="M260 100 H200 V180 H260"/><path d="M260 300 H200 V380 H260"/><path d="M200 140 H120 V340 H200"/>
+</g>
+<g fill="#B4531A" font-family="Space Grotesk, Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle">
+<circle cx="200" cy="140" r="20"/><circle cx="200" cy="340" r="20"/><circle cx="120" cy="240" r="20"/>
+</g>
+<g fill="#FFFFFF" font-family="Space Grotesk, Arial, sans-serif" font-size="22" font-weight="700" text-anchor="middle"><text x="200" y="148">1</text><text x="200" y="348">2</text><text x="120" y="248">3</text></g>
+<g font-family="JetBrains Mono, monospace" font-size="30" fill="#14213D">
+<text x="280" y="110">S1  G A T T – A C A</text>
+<text x="280" y="190">S2  G A – T T A C A</text>
+<text x="280" y="310">S3  G C A T T A C –</text>
+<text x="280" y="390">S4  G C – T T A C A</text>
+</g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#3A4257"><text x="60" y="480">1, 2: align closest pairs · 3: align the two groups</text><text x="60" y="510">Illustrative sequences</text></g>
+</svg><figcaption><b>End result.</b> A guide tree joins four sequences in three steps; the multiple alignment beside it is the result. Illustrative sequences.</figcaption></figure><figure class="sfig"><svg aria-label="Refinement loop: progressive alignment, split the guide tree at an edge, realign the two profiles, keep the result if the score improves, and repeat" viewBox="0 0 800 520">
+<g fill="#FFFFFF" stroke="#14213D" stroke-width="3">
+<rect x="250" y="40" width="300" height="80" rx="12" fill="#DDE3EE"/>
+<rect x="500" y="200" width="260" height="80" rx="12"/>
+<rect x="250" y="360" width="300" height="80" rx="12"/>
+<rect x="40" y="200" width="260" height="80" rx="12"/>
+</g>
+<g font-family="Space Grotesk, Arial, sans-serif" font-size="24" font-weight="600" fill="#14213D" text-anchor="middle">
+<text x="400" y="78">1 · k-mer tree +</text><text x="400" y="106">progressive pass</text>
+<text x="630" y="236">2 · split tree</text><text x="630" y="264">at one edge</text>
+<text x="400" y="396">3 · realign the</text><text x="400" y="424">two profiles</text>
+<text x="170" y="236">4 · keep if the</text><text x="170" y="264">score improves</text>
+</g>
+<g stroke="#B4531A" stroke-width="4" fill="none">
+<path d="M550 110 Q640 130 640 195"/><path d="M640 195 l-10 -14 m10 14 l9 -14"/>
+<path d="M630 285 Q630 380 555 395"/><path d="M555 395 l15 -8 m-15 8 l14 9"/>
+<path d="M245 400 Q160 390 165 285"/><path d="M165 285 l-9 14 m9 -14 l9 14"/>
+<path d="M170 195 Q170 100 245 85"/><path d="M245 85 l-15 -1 m15 1 l-12 10"/>
+</g>
+<text x="400" y="490" font-family="Inter, Arial, sans-serif" font-size="24" fill="#3A4257" text-anchor="middle">Repeat steps 2–4 until the score stops improving</text>
+</svg><figcaption><b>The fix.</b> MUSCLE’s refinement loop: split the tree at an edge, realign the two halves, keep the change only if the score rises, and repeat.</figcaption></figure></div></div>
   <div class="bench" id="b-msa" tabindex="-1">
     <div class="inputs">
       <label>Sequences, one per line (3–6, A C G T)<textarea class="in" id="msa-s" rows="5" cols="16" spellcheck="false">GATTACAGTC
@@ -198,7 +290,19 @@ GATTACGGTC</textarea></label>
 <section class="algo" id="blast">
   <span class="era">1990 · Database search</span>
   <h2>Seed, extend, stop early: BLAST looks only where a word already matches</h2>
-  <div class="txt"><p>Smith–Waterman against a whole database was too slow. BLAST indexes every short word of the query, scans the database for exact word hits, and extends each hit without gaps in both directions, stopping once the running score falls more than X below the best seen (the X-drop rule). Extensions scoring at least S are high-scoring segment pairs (HSPs), ranked by an E-value, E = K·m·n·e<sup>−λS</sup>, the number of equally good hits expected by chance. Protein BLAST also seeds from "neighbourhood" words that score above a threshold T; this DNA version uses exact words.</p></div>
+  <div class="lead"><div class="txt"><p>Smith–Waterman against a whole database was too slow. BLAST indexes every short word of the query, scans the database for exact word hits, and extends each hit without gaps in both directions, stopping once the running score falls more than X below the best seen (the X-drop rule). Extensions scoring at least S are high-scoring segment pairs (HSPs), ranked by an E-value, E = K·m·n·e<sup>−λS</sup>, the number of equally good hits expected by chance. Protein BLAST also seeds from "neighbourhood" words that score above a threshold T; this DNA version uses exact words.</p></div><div class="figs"><figure class="sfig"><svg aria-label="A query and a database sequence share a short seed word; the match is extended left and right into a high-scoring segment pair" viewBox="0 0 800 520">
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#3A4257"><text x="60" y="95">Query</text><text x="60" y="355">Database sequence</text></g>
+<rect x="60" y="115" width="520" height="34" rx="6" fill="#DDE3EE"/>
+<rect x="60" y="375" width="680" height="34" rx="6" fill="#DDE3EE"/>
+<rect x="290" y="115" width="60" height="34" fill="#B4531A"/>
+<rect x="420" y="375" width="60" height="34" fill="#B4531A"/>
+<line x1="320" y1="149" x2="450" y2="375" stroke="#B4531A" stroke-width="3" stroke-dasharray="8 6"/>
+<g stroke="#14213D" stroke-width="4" fill="none"><path d="M410 450 H300"/><path d="M300 450 l14 -9 m-14 9 l14 9"/><path d="M490 450 H600"/><path d="M600 450 l-14 -9 m14 9 l-14 9"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#14213D">
+<text x="370" y="230">1 · seed: word match above</text><text x="370" y="260">threshold T</text>
+<text x="300" y="495">2 · extend while the score holds up → HSP</text>
+</g>
+</svg><figcaption><b>The idea.</b> A short seed word shared by the query and a database sequence is extended both ways into a high-scoring segment pair.</figcaption></figure></div></div>
   <div class="bench" id="b-blast" tabindex="-1">
     <div class="inputs">
       <label>Query<input class="in w" id="bl-q" value="TACGGATCCAGTAC" maxlength="20" autocomplete="off"></label>
@@ -219,7 +323,28 @@ GATTACGGTC</textarea></label>
 <section class="algo" id="hmm">
   <span class="era">1997–1998 · Probabilistic sequence models</span>
   <h2>Hidden Markov models label every position with its most probable state</h2>
-  <div class="txt"><p>A hidden Markov model emits letters from hidden states and moves between states with fixed probabilities. The Viterbi algorithm finds the single most probable state path by dynamic programming over positions × states. The toy here has two states, CpG island (+) and background (−); GENSCAN used the same machinery for exons, introns and splice sites, and profile HMMs (HMMER) use match, insert and delete states for each column of a protein family. PSI-BLAST captured the same idea of a family profile with an iterated position-specific scoring matrix.</p></div>
+  <div class="lead"><div class="txt"><p>A hidden Markov model emits letters from hidden states and moves between states with fixed probabilities. The Viterbi algorithm finds the single most probable state path by dynamic programming over positions × states. The toy here has two states, CpG island (+) and background (−); GENSCAN used the same machinery for exons, introns and splice sites, and profile HMMs (HMMER) use match, insert and delete states for each column of a protein family. PSI-BLAST captured the same idea of a family profile with an iterated position-specific scoring matrix.</p></div><div class="figs"><figure class="sfig"><svg aria-label="Profile hidden Markov model with begin and end states, three match states in a row, insert states above and delete states below" viewBox="0 0 800 520">
+<g stroke="#8A8F9C" stroke-width="2.5" fill="none">
+<path d="M135 270 H215"/><path d="M285 270 H375"/><path d="M445 270 H535"/><path d="M605 270 H675"/>
+<path d="M250 235 L250 175"/><path d="M410 235 L410 175"/><path d="M570 235 L570 175"/>
+<path d="M250 305 L250 365"/><path d="M410 305 L410 365"/><path d="M570 305 L570 365"/>
+<path d="M280 395 H380"/><path d="M440 395 H540"/>
+<path d="M270 300 L390 375"/><path d="M430 300 L550 375"/>
+</g>
+<g fill="#FFFFFF" stroke="#14213D" stroke-width="3">
+<rect x="65" y="240" width="70" height="60" rx="8"/><rect x="675" y="240" width="70" height="60" rx="8"/>
+<rect x="215" y="235" width="70" height="70" fill="#FBE3D0"/><rect x="375" y="235" width="70" height="70" fill="#FBE3D0"/><rect x="535" y="235" width="70" height="70" fill="#FBE3D0"/>
+<path d="M250 110 L285 145 L250 180 L215 145 Z"/><path d="M410 110 L445 145 L410 180 L375 145 Z"/><path d="M570 110 L605 145 L570 180 L535 145 Z"/>
+<circle cx="250" cy="395" r="32"/><circle cx="410" cy="395" r="32"/><circle cx="570" cy="395" r="32"/>
+</g>
+<g font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="600" fill="#14213D" text-anchor="middle">
+<text x="100" y="279">B</text><text x="710" y="279">E</text>
+<text x="250" y="280">M1</text><text x="410" y="280">M2</text><text x="570" y="280">M3</text>
+<text x="250" y="154">I1</text><text x="410" y="154">I2</text><text x="570" y="154">I3</text>
+<text x="250" y="404">D1</text><text x="410" y="404">D2</text><text x="570" y="404">D3</text>
+</g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#3A4257"><text x="640" y="154">insert</text><text x="640" y="404">delete</text><text x="60" y="480">M = match, I = insert, D = delete; B, E = begin, end</text><text x="60" y="510">Each match state emits residues with its column’s probabilities</text></g>
+</svg><figcaption><b>The model.</b> In protein families, Viterbi runs on a profile HMM: match, insert and delete states for every column, between begin (B) and end (E).</figcaption></figure></div></div>
   <div class="bench" id="b-hmm" tabindex="-1">
     <div class="inputs">
       <label>DNA sequence<input class="in w" id="hmm-x" value="ATATCGCGCGCGATAT" maxlength="22" autocomplete="off"></label>
@@ -236,7 +361,16 @@ GATTACGGTC</textarea></label>
 <section class="algo" id="mcmc">
   <span class="era">2001 · Bayesian phylogenetics</span>
   <h2>A random walk that visits answers in proportion to their probability</h2>
-  <div class="txt"><p>MrBayes replaced the search for one best tree with a sample of plausible trees. Its engine is Metropolis–Hastings: propose a small change, accept it with probability min(1, posterior ratio), otherwise stay put, and record the current state each step. After a burn-in, the time spent in each state approximates its posterior probability. On a tree the proposals rearrange branches; here the same engine estimates one quantity, the evolutionary distance d between two aligned sequences under the Jukes–Cantor model, so every step can be checked by hand.</p></div>
+  <div class="lead"><div class="txt"><p>MrBayes replaced the search for one best tree with a sample of plausible trees. Its engine is Metropolis–Hastings: propose a small change, accept it with probability min(1, posterior ratio), otherwise stay put, and record the current state each step. After a burn-in, the time spent in each state approximates its posterior probability. On a tree the proposals rearrange branches; here the same engine estimates one quantity, the evolutionary distance d between two aligned sequences under the Jukes–Cantor model, so every step can be checked by hand.</p></div><div class="figs"><figure class="sfig"><svg aria-label="Illustrative trace of log-likelihood rising during burn-in and then fluctuating around a plateau, with clade posterior probabilities from the sampled trees" viewBox="0 0 800 520">
+<g stroke="#8A8F9C" stroke-width="2"><line x1="80" y1="60" x2="80" y2="300"/><line x1="80" y1="300" x2="740" y2="300"/></g>
+<rect x="80" y="60" width="140" height="240" fill="#F2F0EA"/>
+<polyline fill="none" stroke="#14213D" stroke-width="3" points="80,290 100,250 120,200 140,160 160,130 180,112 200,104 220,100 240,108 260,96 280,104 300,92 320,102 340,95 360,106 380,94 400,101 420,97 440,107 460,93 480,100 500,96 520,105 540,94 560,102 580,97 600,104 620,95 640,101 660,98 680,106 700,94 720,100 740,97"/>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="90" y="85">burn-in</text><text x="80" y="335">iterations →</text><text x="15" y="70">log L</text></g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#14213D"><text x="80" y="385">Clade frequency in sampled trees</text></g>
+<g font-family="JetBrains Mono, monospace" font-size="22" fill="#14213D"><text x="80" y="425">(A,B)</text><text x="80" y="460">(C,D)</text><text x="80" y="495">(A,B,C)</text></g>
+<g fill="#B4531A"><rect x="200" y="408" width="460" height="22"/><rect x="200" y="443" width="380" height="22"/><rect x="200" y="478" width="140" height="22"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#14213D"><text x="670" y="426">0.98</text><text x="590" y="461">0.81</text><text x="350" y="496">0.30</text></g>
+</svg><figcaption><b>End result.</b> In MrBayes the log-likelihood climbs during burn-in, then fluctuates; how often a clade appears in the sampled trees is its posterior support. Values illustrative.</figcaption></figure></div></div>
   <div class="bench" id="b-mcmc" tabindex="-1">
     <div class="inputs">
       <label>Aligned sites<input class="in" id="mc-n" type="number" value="100" min="10" max="2000"></label>
@@ -257,7 +391,16 @@ GATTACGGTC</textarea></label>
 <section class="algo" id="bwt">
   <span class="era">2009 · Short-read alignment</span>
   <h2>A sorted, compressed index finds a read in steps proportional to its length</h2>
-  <div class="txt"><p>Sequencers began producing hundreds of millions of reads per run. BWA and Bowtie index the genome once with the Burrows–Wheeler transform (BWT): sort every rotation of the text and keep the last column L. Two small tables, C[c] (letters smaller than c) and Occ(c, i) (copies of c in the first i letters of L), let backward search narrow the block of sorted rows that start with the read, one letter at a time from the read's end. The cost depends on the read's length, not the genome's.</p></div>
+  <div class="lead"><div class="txt"><p>Sequencers began producing hundreds of millions of reads per run. BWA and Bowtie index the genome once with the Burrows–Wheeler transform (BWT): sort every rotation of the text and keep the last column L. Two small tables, C[c] (letters smaller than c) and Occ(c, i) (copies of c in the first i letters of L), let backward search narrow the block of sorted rows that start with the read, one letter at a time from the read's end. The cost depends on the read's length, not the genome's.</p></div><div class="figs"><figure class="sfig"><svg aria-label="Sorted rotations of ACAACG$; the last column, GC$AAAC, is the Burrows–Wheeler transform" viewBox="0 0 800 520">
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#3A4257"><text x="150" y="50">Sorted rotations of ACAACG$</text></g>
+<rect x="152" y="76" width="40" height="356" fill="#DDE3EE"/>
+<rect x="394" y="76" width="40" height="356" fill="#FBE3D0"/>
+<g font-family="JetBrains Mono, monospace" font-size="34" fill="#14213D" letter-spacing="20">
+<text x="160" y="112">$ACAACG</text><text x="160" y="163">AACG$AC</text><text x="160" y="214">ACAACG$</text><text x="160" y="265">ACG$ACA</text><text x="160" y="316">CAACG$A</text><text x="160" y="367">CG$ACAA</text><text x="160" y="418">G$ACAAC</text>
+</g>
+<g font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" text-anchor="middle"><text x="172" y="462" fill="#1F5FAE">F</text><text x="414" y="462" fill="#B4531A">L</text></g>
+<g font-family="Inter, Arial, sans-serif" font-size="24" fill="#14213D"><text x="530" y="230">BWT = last column</text><text x="530" y="265" font-family="JetBrains Mono, monospace" fill="#B4531A">GC$AAAC</text><text x="150" y="500">LF-mapping links L back to F to search one base at a time</text></g>
+</svg><figcaption><b>The index.</b> Sorted rotations of ACAACG$. The last column, GC$AAAC, is the Burrows–Wheeler transform that BWA and Bowtie store.</figcaption></figure></div></div>
   <div class="bench" id="b-bwt" tabindex="-1">
     <div class="inputs">
       <label>Text T (A C G T)<input class="in w" id="bw-t" value="ACAACGACAG" maxlength="16" autocomplete="off"></label>
@@ -274,7 +417,20 @@ GATTACGGTC</textarea></label>
 <section class="algo" id="velvet">
   <span class="era">2008 · De novo assembly</span>
   <h2>Cutting reads into k-mers turns assembly into walking a graph</h2>
-  <div class="txt"><p>Comparing every pair of reads for overlaps does not scale to millions of short reads. A de Bruijn graph needs no pairwise comparison: every k-mer in every read becomes an edge from its first k−1 letters to its last k−1 letters, so overlapping reads automatically share nodes. Contigs are the maximal paths without branches. Velvet cleans the graph first: sequencing errors near read ends leave short, weakly covered dead ends ("tips"), which are clipped; errors inside reads leave bubbles, which are merged (not shown here).</p></div>
+  <div class="lead"><div class="txt"><p>Comparing every pair of reads for overlaps does not scale to millions of short reads. A de Bruijn graph needs no pairwise comparison: every k-mer in every read becomes an edge from its first k−1 letters to its last k−1 letters, so overlapping reads automatically share nodes. Contigs are the maximal paths without branches. Velvet cleans the graph first: sequencing errors near read ends leave short, weakly covered dead ends ("tips"), which are clipped; errors inside reads leave bubbles, which are merged (not shown here).</p></div><div class="figs"><figure class="sfig"><svg aria-label="De Bruijn graph: reads are cut into 3-mers that chain into a path spelling the genome; a dashed bubble from a sequencing error and a dashed dead-end tip are removed" viewBox="0 0 800 520">
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="40" y="40">Reads</text><text x="40" y="200">3-mer graph (overlap of 2 letters)</text></g>
+<g font-family="JetBrains Mono, monospace" font-size="24" fill="#14213D"><text x="40" y="80">ATGGC</text><text x="160" y="110">GGCGT</text><text x="300" y="80">CGTAC</text></g>
+<g stroke="#8A8F9C" stroke-width="3" fill="none">
+<path d="M150 260 H180"/><path d="M270 260 H300"/><path d="M390 260 H420"/><path d="M510 260 H540"/><path d="M630 260 H660"/>
+</g>
+<g fill="#FBE3D0" stroke="#B4531A" stroke-width="3"><rect x="60" y="235" width="90" height="50" rx="10"/><rect x="180" y="235" width="90" height="50" rx="10"/><rect x="300" y="235" width="90" height="50" rx="10"/><rect x="420" y="235" width="90" height="50" rx="10"/><rect x="540" y="235" width="90" height="50" rx="10"/><rect x="660" y="235" width="90" height="50" rx="10"/></g>
+<g font-family="JetBrains Mono, monospace" font-size="24" fill="#14213D" text-anchor="middle"><text x="105" y="268">ATG</text><text x="225" y="268">TGG</text><text x="345" y="268">GGC</text><text x="465" y="268">GCG</text><text x="585" y="268">CGT</text><text x="705" y="268">GTA</text></g>
+<g stroke="#8A8F9C" stroke-width="3" stroke-dasharray="8 6" fill="none"><path d="M345 285 C360 360, 560 360, 585 285"/><path d="M465 235 C470 170, 520 160, 540 150"/></g>
+<g fill="#FFFFFF" stroke="#8A8F9C" stroke-width="3" stroke-dasharray="8 6"><rect x="420" y="320" width="90" height="46" rx="10"/><rect x="545" y="125" width="90" height="46" rx="10"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="610" y="370">bubble: error</text><text x="610" y="396">variant, merged</text><text x="645" y="155">tip: clipped</text></g>
+<text x="40" y="460" font-family="Inter, Arial, sans-serif" font-size="24" fill="#14213D">Path spells the contig:</text>
+<text x="300" y="460" font-family="JetBrains Mono, monospace" font-size="26" fill="#B4531A">ATGGCGTA</text>
+</svg><figcaption><b>End result.</b> Reads cut into 3-mers chain into a path that spells the contig; an error bubble is merged and a dead-end tip is clipped.</figcaption></figure></div></div>
   <div class="bench" id="b-velvet" tabindex="-1">
     <div class="inputs">
       <label>Reads, one per line<textarea class="in" id="dv-r" rows="4" cols="14" spellcheck="false">ATGGCGTG
@@ -295,7 +451,18 @@ GCAATCCG</textarea></label>
 <section class="algo" id="em">
   <span class="era">2011 · RNA-seq quantification</span>
   <h2>Expectation–maximization shares ambiguous reads by current abundance</h2>
-  <div class="txt"><p>Many RNA-seq reads fit several isoforms of a gene. RSEM does not discard them: it starts from a guess of each transcript's abundance θ, splits every ambiguous read among its compatible transcripts in proportion to θ (E-step), re-estimates θ from those shares (M-step) and repeats. The likelihood never decreases, and θ converges. Reads here are grouped into classes by the set of transcripts they fit; the transcripts are taken to be the same length, whereas RSEM also divides by each one's effective length. DESeq2 (2014) then models the counts with a negative binomial and shrinks noisy fold changes toward zero.</p></div>
+  <div class="lead"><div class="txt"><p>Many RNA-seq reads fit several isoforms of a gene. RSEM does not discard them: it starts from a guess of each transcript's abundance θ, splits every ambiguous read among its compatible transcripts in proportion to θ (E-step), re-estimates θ from those shares (M-step) and repeats. The likelihood never decreases, and θ converges. Reads here are grouped into classes by the set of transcripts they fit; the transcripts are taken to be the same length, whereas RSEM also divides by each one's effective length. DESeq2 (2014) then models the counts with a negative binomial and shrinks noisy fold changes toward zero.</p></div><div class="figs"><figure class="sfig"><svg aria-label="Illustrative MA plot: raw log fold changes spread widely at low counts, while shrunken estimates are pulled toward zero where counts are low" viewBox="0 0 800 520">
+<g stroke="#8A8F9C" stroke-width="2"><line x1="90" y1="40" x2="90" y2="420"/><line x1="90" y1="230" x2="760" y2="230" stroke-dasharray="6 6"/><line x1="90" y1="420" x2="760" y2="420"/></g>
+<g fill="#9AA0AD">
+<circle cx="120" cy="70" r="7"/><circle cx="135" cy="390" r="7"/><circle cx="150" cy="110" r="7"/><circle cx="165" cy="360" r="7"/><circle cx="185" cy="140" r="7"/><circle cx="205" cy="330" r="7"/><circle cx="230" cy="160" r="7"/><circle cx="255" cy="300" r="7"/><circle cx="290" cy="180" r="7"/><circle cx="320" cy="285" r="7"/>
+</g>
+<g fill="#B4531A">
+<circle cx="120" cy="205" r="7"/><circle cx="135" cy="250" r="7"/><circle cx="150" cy="200" r="7"/><circle cx="165" cy="252" r="7"/><circle cx="185" cy="196" r="7"/><circle cx="205" cy="258" r="7"/><circle cx="230" cy="190" r="7"/><circle cx="255" cy="262" r="7"/><circle cx="290" cy="186" r="7"/><circle cx="320" cy="270" r="7"/>
+<circle cx="400" cy="170" r="7"/><circle cx="450" cy="285" r="7"/><circle cx="520" cy="120" r="7"/><circle cx="580" cy="300" r="7"/><circle cx="640" cy="150" r="7"/><circle cx="700" cy="215" r="7"/><circle cx="730" cy="250" r="7"/>
+</g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="90" y="455">low counts</text><text x="590" y="455">high counts</text><text x="20" y="235">0</text><text x="90" y="30">log₂ fold change</text></g>
+<g font-family="Inter, Arial, sans-serif" font-size="22"><circle cx="110" cy="495" r="7" fill="#9AA0AD"/><text x="125" y="503" fill="#3A4257">raw estimate</text><circle cx="330" cy="495" r="7" fill="#B4531A"/><text x="345" y="503" fill="#3A4257">shrunken estimate (high counts barely move)</text></g>
+</svg><figcaption><b>What comes next.</b> After quantification, DESeq2’s shrinkage pulls noisy fold changes at low counts toward zero. Illustrative MA plot.</figcaption></figure></div></div>
   <div class="bench" id="b-em" tabindex="-1">
     <div class="inputs">
       <label>Reads fitting T1 only<input class="in" id="em-n0" type="number" value="10" min="0"></label>
@@ -315,7 +482,21 @@ GCAATCCG</textarea></label>
 <section class="algo" id="sketch">
   <span class="era">2016–2018 · Sketching and pseudoalignment</span>
   <h2>Compare a few chosen k-mers instead of every base</h2>
-  <div class="txt"><p>Long noisy reads and whole-transcriptome quantification made base-by-base alignment the bottleneck. minimap2 keeps only minimizers, the k-mer with the smallest hash in each window of w consecutive k-mers; two similar sequences pick the same minimizers, which become anchors to chain before any base-level alignment. kallisto skips alignment entirely: it asks which transcripts contain every k-mer of a read, and hands those compatibility sets to EM (the section above).</p></div>
+  <div class="lead"><div class="txt"><p>Long noisy reads and whole-transcriptome quantification made base-by-base alignment the bottleneck. minimap2 keeps only minimizers, the k-mer with the smallest hash in each window of w consecutive k-mers; two similar sequences pick the same minimizers, which become anchors to chain before any base-level alignment. kallisto skips alignment entirely: it asks which transcripts contain every k-mer of a read, and hands those compatibility sets to EM (the section above).</p></div><div class="figs"><figure class="sfig"><svg aria-label="Top: in each sliding window of k-mers, the one with the smallest hash is kept as a minimizer. Bottom: anchors shared by a read and a reference form a diagonal chain, while stray anchors are ignored" viewBox="0 0 800 520">
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="40" y="36">k-mer hashes along a read; minimizer of each window</text></g>
+<g font-family="JetBrains Mono, monospace" font-size="24" text-anchor="middle">
+<g fill="#FFFFFF" stroke="#C9C3B5" stroke-width="2"><rect x="40" y="55" width="70" height="44"/><rect x="110" y="55" width="70" height="44"/><rect x="180" y="55" width="70" height="44"/><rect x="250" y="55" width="70" height="44"/><rect x="320" y="55" width="70" height="44"/><rect x="390" y="55" width="70" height="44"/><rect x="460" y="55" width="70" height="44"/><rect x="530" y="55" width="70" height="44"/><rect x="600" y="55" width="70" height="44"/><rect x="670" y="55" width="70" height="44"/></g>
+<g fill="#FBE3D0" stroke="#B4531A" stroke-width="3"><rect x="180" y="55" width="70" height="44"/><rect x="460" y="55" width="70" height="44"/><rect x="600" y="55" width="70" height="44"/></g>
+<g fill="#14213D"><text x="75" y="85">71</text><text x="145" y="85">38</text><text x="215" y="85">12</text><text x="285" y="85">54</text><text x="355" y="85">90</text><text x="425" y="85">33</text><text x="495" y="85">21</text><text x="565" y="85">47</text><text x="635" y="85">15</text><text x="705" y="85">62</text></g>
+</g>
+<g stroke="#14213D" stroke-width="2" fill="none"><path d="M40 112 v8 h280 v-8"/><path d="M320 112 v8 h280 v-8"/><path d="M460 128 v8 h280 v-8"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="40" y="160">windows of 4 k-mers</text></g>
+<rect x="240" y="195" width="300" height="280" fill="#F6F5F0" stroke="#C9C3B5" stroke-width="2"/>
+<g fill="#9AA0AD"><circle cx="300" cy="420" r="7"/><circle cx="480" cy="240" r="7"/><circle cx="455" cy="430" r="7"/></g>
+<polyline fill="none" stroke="#B4531A" stroke-width="3" points="265,455 300,385 335,355 380,320 420,280 455,250 515,215"/>
+<g fill="#B4531A"><circle cx="265" cy="455" r="8"/><circle cx="300" cy="385" r="8"/><circle cx="335" cy="355" r="8"/><circle cx="380" cy="320" r="8"/><circle cx="420" cy="280" r="8"/><circle cx="455" cy="250" r="8"/><circle cx="515" cy="215" r="8"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="240" y="505">read position →</text><text x="560" y="230">chained anchors</text><text x="560" y="430">stray anchors</text><text x="560" y="458">are dropped</text><text x="60" y="335">reference</text><text x="60" y="362">position ↑</text></g>
+</svg><figcaption><b>End result.</b> Top: the smallest hash in each window is kept as a minimizer. Bottom: anchors shared by a read and the reference line up into a chain; stray anchors are dropped.</figcaption></figure></div></div>
   <h3 style="font-size:20px;margin-top:14px">Minimizers (minimap2)</h3>
   <div class="bench" id="b-mini" tabindex="-1">
     <div class="inputs">
@@ -350,7 +531,17 @@ GCAATCCG</textarea></label>
 <section class="algo" id="learned">
   <span class="era">2022–2024 · Learned models</span>
   <h2>Deep learning predicts structure, then structure is searched like sequence</h2>
-  <div class="txt"><p>Most proteins have no solved structure. ColabFold runs AlphaFold2-style prediction with fast MMseqs2 alignments; Foldseek turns each residue's 3D neighbourhood into one of 20 letters (the 3Di alphabet), so millions of predicted structures can be searched with the k-mer prefilter and Smith–Waterman alignment from earlier sections. A trained network has millions of weights and cannot be stepped through by hand, so this section shows the pipelines as pseudocode instead of a bench.</p></div>
+  <div class="lead"><div class="txt"><p>Most proteins have no solved structure. ColabFold runs AlphaFold2-style prediction with fast MMseqs2 alignments; Foldseek turns each residue's 3D neighbourhood into one of 20 letters (the 3Di alphabet), so millions of predicted structures can be searched with the k-mer prefilter and Smith–Waterman alignment from earlier sections. A trained network has millions of weights and cannot be stepped through by hand, so this section shows the pipelines as pseudocode instead of a bench.</p></div><div class="figs"><figure class="sfig"><svg aria-label="Pipeline: a protein sequence and its alignment go into a neural network that predicts a 3D structure; the structure is rewritten as a string of structural letters that can be searched quickly" viewBox="0 0 800 520">
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257"><text x="40" y="60">Sequence + alignment</text><text x="460" y="60">Predicted structure</text><text x="40" y="330">Structural alphabet</text><text x="460" y="330">Fast search</text></g>
+<g font-family="JetBrains Mono, monospace" font-size="22" fill="#14213D"><text x="40" y="100">MKTAYIAKQR…</text><text x="40" y="130">MKSAYLAKQR…</text><text x="40" y="160">MRTAYIGKQK…</text></g>
+<rect x="60" y="190" width="200" height="80" rx="12" fill="#14213D"/>
+<text x="160" y="238" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#F6F5F0" text-anchor="middle">network</text>
+<g stroke="#8A8F9C" stroke-width="3" fill="none"><path d="M270 230 H440"/><path d="M440 230 l-14 -9 m14 9 l-14 9"/><path d="M600 280 V300 H160 V310"/><path d="M160 310 l-9 -14 m9 14 l9 -14"/><path d="M330 420 H440"/><path d="M440 420 l-14 -9 m14 9 l-14 9"/></g>
+<path d="M480 200 C520 90, 600 260, 640 150 S 720 220, 700 270 S 600 300, 560 250" fill="none" stroke="#B4531A" stroke-width="12" stroke-linecap="round"/>
+<g font-family="JetBrains Mono, monospace" font-size="26" fill="#B4531A"><text x="40" y="425">DVVLPQDPLL…</text></g>
+<g fill="#FFFFFF" stroke="#C9C3B5" stroke-width="2"><rect x="460" y="360" width="280" height="40" rx="6"/><rect x="460" y="410" width="280" height="40" rx="6"/><rect x="460" y="460" width="280" height="40" rx="6"/></g>
+<g font-family="Inter, Arial, sans-serif" font-size="22" fill="#14213D"><text x="475" y="388">hit 1 · same fold</text><text x="475" y="438">hit 2 · same fold</text><text x="475" y="488">hit 3 · weaker match</text></g>
+</svg><figcaption><b>The pipeline.</b> Sequence and alignment go into a network that predicts a 3D structure, which is rewritten as structural letters for fast search.</figcaption></figure></div></div>
   <div class="two">
     <pre class="static" id="lc1"></pre>
     <pre class="static" id="lc2"></pre>
@@ -367,6 +558,7 @@ GCAATCCG</textarea></label>
 
 <style>footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-width:90ch;margin:0 0 8px}</style>
 <footer class="band">
+  <p>Authors: Alyssa Obermayer and Timothy Shaw.</p>
   <p>† The method is summarized from standard accounts; the paper was not re-read in full for this tutorial. DOIs were checked against Crossref.</p>
   <p>All inputs and parameters are small teaching examples. Every number on the benches is computed live in your browser by the code that runs the steps.</p>
 </footer>
