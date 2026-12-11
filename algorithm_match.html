@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Match</title>
+<meta name="claude:search" content="A memory card-matching game for reviewing landmark bioinformatics algorithms. Flip cards to pair each algorithm, from Needleman–Wunsch to Foldseek, with its original publication or with the problem it was designed to solve; every match reveals the paper, its DOI and links to the tutorial and stories. Navy table with cream cards and DNA-coloured card backs.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly study tool; every pair is a fact you can check.
+   IDEA: a deck of flash cards dealt face-down on a lab bench.
+   PICTURE: the card grid itself, with DNA-striped backs and cream faces.
+   COLOUR and TYPE: navy table, cream cards, burnt-orange accent, green for matches; Space Grotesk and Inter.
+   LAYOUT: slim title and mode controls, the grid as the hero, last-match card and review list below. */
+:root{color-scheme:light dark;--bg:light-dark(#EEF0F5,#0B1222);--ink:light-dark(#14213D,#E9ECF4);--soft:light-dark(#3A4257,#BFC8D8);--card:#F6F5F0;--navy:#14213D;--acc:light-dark(#B4531A,#F0A46B);--ok:#3E9E66;--line:light-dark(#D5DBE8,#26324E);--pan:light-dark(#FFFFFF,#131D36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Arial,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+a{color:var(--acc)}
+button,select{font:600 15px "Space Grotesk",sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1200px;margin:0 auto;padding:20px max(3vw,12px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,42px)}.top p{margin:6px 0 0;color:var(--soft);max-width:60ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--pan)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#F6F5F0}
+select{border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:0 10px}
+.go{border:0;background:var(--acc);color:#fff;padding:0 18px}
+button:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stats{max-width:1200px;margin:6px auto 0;padding:0 max(3vw,12px);display:flex;gap:18px;flex-wrap:wrap;font:600 15px "Space Grotesk",sans-serif;color:var(--soft)}
+.stats b{color:var(--ink)}
+</style>
+<div class="top">
+  <div><h1>Algorithm Match</h1><p>Flip two cards at a time. Pair each algorithm with its original paper or with the problem it was designed to solve.</p></div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="What to match">
+      <button data-mode="paper" aria-pressed="true">Paper</button>
+      <button data-mode="purpose" aria-pressed="false">Purpose</button>
+      <button data-mode="mixed" aria-pressed="false">Mixed</button>
+    </div>
+    <label class="visually"><select id="size" aria-label="Number of pairs"><option value="6">6 pairs</option><option value="8" selected>8 pairs</option><option value="10">10 pairs</option><option value="12">12 pairs</option></select></label>
+    <button class="go" id="new">New game</button>
+  </div>
+</div>
+<div class="stats" aria-live="polite"><span>Pairs <b id="sPairs">0 / 8</b></span><span>Moves <b id="sMoves">0</b></span><span>Time <b id="sTime">0:00</b></span><span>Best <b id="sBest">–</b></span></div>
+
+<style>
+.board{max-width:1200px;margin:14px auto 0;padding:0 max(3vw,12px);display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:900px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.card .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.card.up .in,.card.done .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;padding:12px;overflow:hidden}
+.back{background:var(--navy);border:3px solid #22305A;background-image:repeating-linear-gradient(90deg,#3E9E66 0 10px,#3F78C0 10px 20px,#D69A2D 20px 30px,#C9554A 30px 40px);background-size:40px 14px;background-repeat:repeat-x;background-position:0 50%}
+.back::after{content:"?";margin:auto;font:700 44px "Space Grotesk",sans-serif;color:#F6F5F0;background:var(--navy);border-radius:50%;width:70px;height:70px;display:grid;place-items:center;border:3px solid #F0A46B}
+.front{transform:rotateY(180deg);background:var(--card);color:#14213D;border:3px solid #14213D}
+.front .tag{font:600 11px "Space Grotesk",sans-serif;text-transform:none;color:#B4531A;margin-bottom:6px}
+.front .t{font:700 clamp(16px,1.6vw,20px)/1.15 "Space Grotesk",sans-serif}
+.front .s{font-size:14px;line-height:1.35;color:#3A4257;margin-top:auto}
+.front.algo{background:#14213D;color:#F6F5F0;border-color:#F0A46B}.front.algo .tag{color:#F0A46B}.front.algo .s{color:#BFC8D8}
+.front.paper .t{font-size:clamp(15px,1.4vw,18px)}
+.front.purpose .t{font:600 clamp(14px,1.3vw,16px)/1.35 Inter,sans-serif}
+.card.done .front{box-shadow:0 0 0 4px var(--ok)}
+.card.no .front{animation:shake .35s}
+@keyframes shake{25%{transform:rotateY(180deg) translateX(-5px)}75%{transform:rotateY(180deg) translateX(5px)}}
+@media(max-width:520px){.board{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.face{padding:8px}.front .s{font-size:11px}.front .t{font-size:14px}.front.purpose .t{font-size:12.5px}}
+</style>
+<div class="board" id="board" aria-label="Cards"></div>
+
+<style>
+.below{max-width:1200px;margin:22px auto 40px;padding:0 max(3vw,12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.below{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:20px;margin-bottom:8px}
+.last .name{font:700 22px "Space Grotesk",sans-serif}.last p{margin:6px 0;color:var(--soft)}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-weight:600}
+.rev{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto}
+.rev li{border-top:1px solid var(--line);padding-top:8px;font-size:14.5px;color:var(--soft)}.rev li b{color:var(--ink)}
+.rev li.got b::after{content:" · matched";color:var(--ok);font-weight:600}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<div class="below">
+  <div class="panel last" aria-live="polite"><h2>Last match</h2><div id="last"><p>Match a pair to see the paper, its DOI and what the algorithm was built for.</p></div></div>
+  <div class="panel"><h2>Review sheet</h2><p class="note" style="margin:0 0 8px">Each pair appears here once you match it.</p><ul class="rev" id="rev"></ul><p class="note">Citations and DOIs match the slide deck and tutorial; DOIs were checked against Crossref. Links lead to the step-by-step tutorial and, where one exists, the story behind the method.</p></div>
+</div>
+
+<style>
+.win{position:fixed;inset:0;background:rgba(5,10,20,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.win .box{background:var(--card);color:#14213D;border-radius:16px;padding:28px;max-width:520px;text-align:center}
+.win h2{font-size:34px;margin-bottom:8px}.win p{color:#3A4257}
+</style>
+<div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="wT"><div class="box"><h2 id="wT">All pairs matched!</h2><p id="wP"></p><button class="go" id="again">Play again</button></div></div>
+
+<script>
+{
+const D=[
+ {a:'Needleman–Wunsch',y:1970,p:'Needleman & Wunsch',j:'J. Mol. Biol.',doi:'10.1016/0022-2836(70)90057-4',u:'Find the optimal global alignment of two whole sequences by dynamic programming.',tut:'nw',story:'nw'},
+ {a:'Smith–Waterman',y:1981,p:'Smith & Waterman',j:'J. Mol. Biol.',doi:'10.1016/0022-2836(81)90087-5',u:'Find the best-matching local segment, such as a shared domain, between two sequences.',tut:'sw',story:'sw'},
+ {a:'Zuker RNA folding',y:1981,p:'Zuker & Stiegler',j:'Nucleic Acids Res.',doi:'10.1093/nar/9.1.133',u:'Predict an RNA’s secondary structure by minimizing its free energy.',tut:'rna'},
+ {a:'ClustalW',y:1994,p:'Thompson, Higgins & Gibson',j:'Nucleic Acids Res.',doi:'10.1093/nar/22.22.4673',u:'Build a multiple alignment progressively along a guide tree, with sequence weighting.',tut:'msa',story:'clustal'},
+ {a:'MAFFT',y:2002,p:'Katoh et al.',j:'Nucleic Acids Res.',doi:'10.1093/nar/gkf436',u:'Speed up multiple alignment by finding matching regions with the fast Fourier transform.',tut:'msa'},
+ {a:'MUSCLE',y:2004,p:'Edgar',j:'Nucleic Acids Res.',doi:'10.1093/nar/gkh340',u:'Align many sequences quickly with k-mer distances, then repair the alignment by iterative refinement.',tut:'msa'},
+ {a:'BLAST',y:1990,p:'Altschul et al.',j:'J. Mol. Biol.',doi:'10.1016/S0022-2836(05)80360-2',u:'Search a whole database fast by extending short word matches, with E-values for every hit.',tut:'blast',story:'blast2'},
+ {a:'PSI-BLAST',y:1997,p:'Altschul et al.',j:'Nucleic Acids Res.',doi:'10.1093/nar/25.17.3389',u:'Find remote relatives by iterating a position-specific scoring matrix built from earlier hits.',tut:'hmm',story:'blast3'},
+ {a:'GENSCAN',y:1997,p:'Burge & Karlin',j:'J. Mol. Biol.',doi:'10.1006/jmbi.1997.0951',u:'Predict complete gene structures (exons, introns, splice sites) in genomic DNA with an HMM.',tut:'hmm'},
+ {a:'Profile HMMs (HMMER)',y:1998,p:'Eddy',j:'Bioinformatics',doi:'10.1093/bioinformatics/14.9.755',u:'Model a protein family column by column with match, insert and delete states.',tut:'hmm'},
+ {a:'MrBayes',y:2001,p:'Huelsenbeck & Ronquist',j:'Bioinformatics',doi:'10.1093/bioinformatics/17.8.754',u:'Sample phylogenetic trees by Markov chain Monte Carlo to give clade posterior probabilities.',tut:'mcmc',story:'mrbayes'},
+ {a:'Velvet',y:2008,p:'Zerbino & Birney',j:'Genome Res.',doi:'10.1101/gr.074492.107',u:'Assemble genomes de novo from short reads by walking a de Bruijn graph of k-mers.',tut:'velvet',story:'velvet'},
+ {a:'BWA',y:2009,p:'Li & Durbin',j:'Bioinformatics',doi:'10.1093/bioinformatics/btp324',u:'Align short reads to a reference genome by backward search in a Burrows–Wheeler index.',tut:'bwt',story:'bwa'},
+ {a:'Bowtie',y:2009,p:'Langmead et al.',j:'Genome Biol.',doi:'10.1186/gb-2009-10-3-r25',u:'Align tens of millions of short reads per CPU hour in a small memory footprint, with quality-aware backtracking.',tut:'bwt'},
+ {a:'SAMtools',y:2009,p:'Li et al.',j:'Bioinformatics',doi:'10.1093/bioinformatics/btp352',u:'Store, sort, index and query read alignments in one shared format.',tut:'bwt',story:'bwa'},
+ {a:'RSEM',y:2011,p:'Li & Dewey',j:'BMC Bioinformatics',doi:'10.1186/1471-2105-12-323',u:'Estimate transcript abundance by sharing multi-mapping reads with expectation–maximization.',tut:'em'},
+ {a:'DESeq2',y:2014,p:'Love, Huber & Anders',j:'Genome Biol.',doi:'10.1186/s13059-014-0550-8',u:'Test differential expression with negative binomial models and shrunken fold changes.',tut:'em'},
+ {a:'kallisto',y:2016,p:'Bray et al.',j:'Nat. Biotechnol.',doi:'10.1038/nbt.3519',u:'Quantify RNA-seq by asking which transcripts a read is compatible with, skipping base-level alignment.',tut:'sketch',story:'kallisto'},
+ {a:'minimap2',y:2018,p:'Li',j:'Bioinformatics',doi:'10.1093/bioinformatics/bty191',u:'Map long, noisy reads by chaining minimizer anchors before base-level alignment.',tut:'sketch'},
+ {a:'ColabFold',y:2022,p:'Mirdita et al.',j:'Nat. Methods',doi:'10.1038/s41592-022-01488-1',u:'Make AlphaFold2-style structure prediction fast and accessible with MMseqs2 alignments.',tut:'learned'},
+ {a:'Foldseek',y:2024,p:'van Kempen et al.',j:'Nat. Biotechnol.',doi:'10.1038/s41587-023-01773-0',u:'Search millions of protein structures fast by encoding 3D shape as a 20-letter alphabet.',tut:'learned'}
+];
+const $=id=>document.getElementById(id);
+const doiUrl=d=>'https://doi.org/'+d.replace(/\(/g,'%28').replace(/\)/g,'%29');
+let mode='paper',cards=[],open=[],lock=false,moves=0,pairs=0,total=8,t0=0,tick=null,set=[];
+const best=()=>{try{return JSON.parse(localStorage.getItem('algomatch-best')||'{}')}catch(e){return{}}};
+const saveBest=(k,v)=>{try{const b=best();if(!b[k]||v<b[k]){b[k]=v;localStorage.setItem('algomatch-best',JSON.stringify(b))}}catch(e){}};
+const key=()=>mode+'-'+total;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function showBest(){const b=best()[key()];$('sBest').textContent=b?b+' moves':'–';}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function face(c){if(c.kind==='algo')return `<span class="tag">Algorithm</span><span class="t">${c.d.a}</span><span class="s">${c.d.y}</span>`;
+ if(c.kind==='paper')return `<span class="tag">Publication</span><span class="t">${c.d.p}</span><span class="s">${c.d.y} · ${c.d.j}</span>`;
+ return `<span class="tag">Designed to…</span><span class="t">${c.d.u}</span>`;}
+function deal(){clearInterval(tick);tick=null;total=+$('size').value;moves=0;pairs=0;open=[];lock=false;t0=0;$('sTime').textContent='0:00';
+ set=shuffle(D.slice()).slice(0,total);
+ cards=[];set.forEach((d,i)=>{const other=mode==='mixed'?(i%2?'paper':'purpose'):mode;cards.push({id:i,kind:'algo',d},{id:i,kind:other,d});});
+ shuffle(cards);
+ $('board').innerHTML=cards.map((c,k)=>`<button class="card" data-k="${k}" aria-label="Face-down card ${k+1}"><span class="in"><span class="face back"></span><span class="face front ${c.kind}">${face(c)}</span></span></button>`).join('');
+ $('rev').innerHTML=set.map((d,i)=>`<li data-id="${i}">Pair ${i+1}: not matched yet</li>`).join('');
+ $('last').innerHTML='<p>Match a pair to see the paper, its DOI and what the algorithm was built for.</p>';
+ stats();showBest();}
+function stats(){$('sPairs').textContent=pairs+' / '+total;$('sMoves').textContent=moves;}
+function label(el,c){el.setAttribute('aria-label',(c.kind==='algo'?'Algorithm: '+c.d.a:c.kind==='paper'?'Publication: '+c.d.p+', '+c.d.y:'Designed to: '+c.d.u));}
+$('board').addEventListener('click',e=>{const el=e.target.closest('.card');if(!el||lock)return;const k=+el.dataset.k,c=cards[k];if(el.classList.contains('up')||el.classList.contains('done'))return;
+ if(!tick){t0=Date.now();tick=setInterval(()=>$('sTime').textContent=fmt(Math.floor((Date.now()-t0)/1000)),500);}
+ el.classList.add('up');label(el,c);open.push(k);
+ if(open.length===2){moves++;const [a,b]=open.map(i=>cards[i]),els=open.map(i=>$('board').children[i]);
+  if(a.id===b.id&&a.kind!==b.kind){els.forEach(x=>{x.classList.remove('up');x.classList.add('done')});pairs++;open=[];showLast(a.d);revItem(a.d,a.id);
+   if(pairs===total)finish();}
+  else{lock=true;els.forEach(x=>x.classList.add('no'));setTimeout(()=>{els.forEach((x,i)=>{x.classList.remove('up','no');x.setAttribute('aria-label','Face-down card '+(open[i]+1))});open=[];lock=false},900);}
+  stats();}});
+function revItem(d,i){const li=$('rev').querySelector(`[data-id="${i}"]`);if(li){li.classList.add('got');li.innerHTML=`<b>${d.a} (${d.y})</b><br>${d.p}, ${jn(d.j)} · <a href="${doiUrl(d.doi)}">doi:${d.doi}</a><br>${d.u}`;}}
+const jn=j=>j.replace(/\.$/,'');
+function showLast(d){const story=d.story?` <a href="behind_the_algorithms.html#${d.story}">The story behind it</a>`:'';
+ $('last').innerHTML=`<div class="name">${d.a} <span style="font-weight:500;color:var(--soft)">(${d.y})</span></div><p><b>Paper:</b> ${d.p} (${d.y}), ${jn(d.j)}. <a href="${doiUrl(d.doi)}">doi:${d.doi}</a></p><p><b>Designed to:</b> ${d.u}</p><div class="links"><a href="index.html#${d.tut}">Step through it in the tutorial</a>${story}</div>`;}
+function finish(){clearInterval(tick);const s=Math.floor((Date.now()-t0)/1000);saveBest(key(),moves);showBest();
+ $('wP').textContent=`You matched ${total} pairs in ${moves} moves and ${fmt(s)}. A perfect game takes ${total} moves.`;$('win').style.display='flex';$('again').focus();}
+$('again').addEventListener('click',()=>{$('win').style.display='none';deal();});
+$('new').addEventListener('click',deal);$('size').addEventListener('change',deal);
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));deal();}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('win').style.display==='flex'){$('win').style.display='none'}});
+deal();
+}
+</script>
+</body>
+</html>
