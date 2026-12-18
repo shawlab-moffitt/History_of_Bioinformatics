@@ -4,6 +4,10 @@
 
 Authors: Alyssa Obermayer and Timothy Shaw
 
+**Related resources:**
+- [Bioinformatics History Timeline](https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/), an interactive Shiny app by Alyssa Obermayer for exploring the papers over time
+- [Shaw Lab at Moffitt](https://shawlab-moffitt.github.io/LabWebsite/), Timothy Shaw's lab website
+
 **Open the tutorial:** [index.html](index.html). Once GitHub Pages is turned on for this repository, the tutorial is served at `https://<username>.github.io/<repository>/`.
 
 ---

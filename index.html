@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Alyssa Obermayer, Timothy Shaw">
 <title>Bioinformatics algorithms, step by step</title>
-<meta name="claude:search" content="An interactive tutorial on twelve landmark bioinformatics algorithms, from Needleman–Wunsch alignment to BLAST, hidden Markov models, MCMC, the Burrows–Wheeler index, de Bruijn assembly, EM quantification and minimizers. Each algorithm has a summary figure from the companion slide deck, highlighted pseudocode and a step-through bench that fills matrices, graphs and tables one step at a time on editable inputs. Styled like a lab poster with dark blue bands and white panels.">
+<meta name="claude:search" content="An interactive tutorial on twelve landmark bioinformatics algorithms, from Needleman–Wunsch alignment to BLAST, hidden Markov models, MCMC, the Burrows–Wheeler index, de Bruijn assembly, EM quantification and minimizers. A deep-learning primer trains a small motif-finding neural network step by step. Each algorithm has a summary figure from the companion slide deck, highlighted pseudocode and a step-through bench that fills matrices, graphs and tables one step at a time on editable inputs. Styled like a lab poster with dark blue bands and white panels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,10 +58,12 @@ header p.by{font:500 17px "Red Hat Display",sans-serif;color:#fff;margin-top:12p
     <a href="#velvet"><b>2008</b><span>De Bruijn assembly</span></a>
     <a href="#em"><b>2011</b><span>EM quantification</span></a>
     <a href="#sketch"><b>2016–18</b><span>Minimizers, k-mers</span></a>
+    <a href="#dl"><b>2015–</b><span>Deep learning primer</span></a>
     <a href="#learned"><b>2022–24</b><span>Learned models</span></a>
   </nav>
   <style>
   .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px;max-width:1240px}
+  .more-h{margin:22px 0 0;font-family:"Red Hat Display",sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#c9d3ee}
   .more a{display:flex;gap:14px;align-items:center;text-decoration:none;color:#fff;background:#11295e;border:1px solid #33497e;border-radius:12px;padding:12px 16px;min-height:44px}
   .more a:hover{border-color:#ff8db5}.more a:focus-visible{outline:3px solid #ff8db5}
   .more .ic{flex:none;width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#ff8db5;color:#0b1f4b}
@@ -72,6 +74,11 @@ header p.by{font:500 17px "Red Hat Display",sans-serif;color:#fff;margin-top:12p
     <a href="bug_hunt_game.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L15 15H9l-1.6 1.8A3 3 0 0 1 2 15v-3a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".9" fill="currentColor"/><circle cx="18" cy="13.5" r=".9" fill="currentColor"/></svg></span><span><b>Bug Hunt in the Genome Archive</b><span>A first-person game: zap software bugs, unlock the stories</span></span></a>
     <a href="algorithm_match.html"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-8 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(8 16 12)"/><path d="M14.5 12.5l1.3 1.3 2.4-2.6"/></svg></span><span><b>Algorithm Match</b><span>A memory game: pair each algorithm with its paper or its purpose</span></span></a>
   </div>
+  <p class="more-h">Related from the Shaw lab</p>
+  <div class="more" aria-label="Related from the Shaw lab">
+    <a href="https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 10V6M12 14v4M18 10V6"/></svg></span><span><b>Bioinformatics History Timeline</b><span>Alyssa Obermayer's interactive Shiny app for exploring the papers over time</span></span></a>
+    <a href="https://shawlab-moffitt.github.io/LabWebsite/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><span><b>Shaw Lab at Moffitt</b><span>Timothy Shaw's lab website: research, people and publications</span></span></a>
+  </div>
 </header>
 
 <style>
@@ -80,6 +87,9 @@ main{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px) 40px}
 .era{font:600 13px "Red Hat Mono",monospace;color:var(--acc)}
 .algo h2{font-size:clamp(24px,3vw,34px);margin:6px 0 10px}
 .txt{max-width:75ch}.txt p{margin:0 0 10px}
+.sub{font-size:20px;margin:22px 0 0}
+.dlfig svg text{font-family:Inter,Arial,sans-serif}
+.dlfig svg text.mono{font-family:"Red Hat Mono",monospace}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
 @media(max-width:900px){.lead{grid-template-columns:minmax(0,1fr)}.figs{max-width:520px}}
 .figs{display:grid;gap:12px}
@@ -531,6 +541,68 @@ GCAATCCG</textarea></label>
   </div>
   <p class="new"><b>What was new.</b> Approximation by design: anchors and compatibility sets give up a little sensitivity for orders of magnitude in speed, and full alignment is added only where it is needed. Real kallisto stores the transcriptome as a de Bruijn graph whose k-mers carry their transcript sets, and skips redundant k-mers along each path.</p>
   <p class="cite">Bray et al. (2016) Near-optimal probabilistic RNA-seq quantification. <i>Nat. Biotechnol.</i> 34:525–527 (an erratum was published). <a href="https://doi.org/10.1038/nbt.3519">doi:10.1038/nbt.3519</a> † · Li (2018) Minimap2: pairwise alignment for nucleotide sequences. <i>Bioinformatics</i> 34:3094–3100. <a href="https://doi.org/10.1093/bioinformatics/bty191">doi:10.1093/bioinformatics/bty191</a> †</p>
+</section>
+
+<!-- 12b Deep learning primer -->
+<section class="algo" id="dl">
+  <span class="era">2015–today · Deep learning, from scratch</span>
+  <h2>A neural network learns a DNA motif one gradient step at a time</h2>
+  <div class="lead"><div class="txt"><p>Deep learning stacks simple layers whose weights are learned from labelled examples rather than written by hand. The smallest useful case in genomics is a one-filter convolutional network: the filter slides along one-hot encoded DNA like a position weight matrix, the strongest match is kept, and a sigmoid turns it into a probability that the motif is present. DeepBind and DeepSEA (both 2015) used hundreds of such filters, stacked into deeper networks, to learn protein binding sites and the effects of non-coding variants.</p><p>The three benches below run a real network in your browser. The first runs a trained network on a sequence you type. The second takes one gradient step and shows each derivative. The third trains the network from random weights on sequences with and without a planted <code>GATA</code> motif, and shows the filter turning into that motif.</p></div>
+  <div class="figs"><figure class="sfig dlfig"><svg viewBox="0 0 440 190" role="img" aria-label="Network diagram: a DNA sequence is one-hot encoded into a 4-row matrix, a 4-by-4 filter slides along it to give a row of scores, ReLU and max pooling keep the best score, and a sigmoid unit outputs the probability that the motif is present.">
+  <g font-family="Inter, Arial, sans-serif" font-size="12" fill="#14213D">
+  <text x="10" y="22" font-weight="600">sequence</text><text class="mono" x="10" y="44" font-size="15" font-weight="700"><tspan fill="#3E9E66">A</tspan><tspan fill="#3F78C0">C</tspan><tspan fill="#D69A2D">G</tspan><tspan fill="#D69A2D">G</tspan><tspan fill="#3E9E66">A</tspan><tspan fill="#C9554A">T</tspan><tspan fill="#3E9E66">A</tspan><tspan fill="#3F78C0">C</tspan></text>
+  <text x="10" y="82" font-weight="600">one-hot (4 × L)</text>
+  <g stroke="#14213D" stroke-width="1"><rect x="10" y="90" width="120" height="60" fill="#FBFBF8"/><line x1="10" y1="105" x2="130" y2="105"/><line x1="10" y1="120" x2="130" y2="120"/><line x1="10" y1="135" x2="130" y2="135"/></g>
+  <g fill="#14213D"><rect x="11" y="91" width="14" height="13"/><rect x="26" y="106" width="14" height="13"/><rect x="41" y="121" width="14" height="13"/><rect x="56" y="121" width="14" height="13"/><rect x="71" y="91" width="14" height="13"/><rect x="86" y="136" width="14" height="13"/><rect x="101" y="91" width="14" height="13"/><rect x="116" y="106" width="13" height="13"/></g>
+  <rect x="40" y="86" width="62" height="68" fill="none" stroke="#B4531A" stroke-width="3" rx="3"/>
+  <text x="40" y="172" fill="#B4531A" font-weight="600">filter W (4 × 4)</text>
+  <path d="M136 120 H170" stroke="#14213D" stroke-width="2" marker-end="url(#ar)"/>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#14213D"/></marker></defs>
+  <text x="176" y="82" font-weight="600">conv scores</text>
+  <g stroke="#14213D"><rect x="176" y="110" width="22" height="20" fill="#D8E6F0"/><rect x="198" y="110" width="22" height="20" fill="#D8E6F0"/><rect x="220" y="110" width="22" height="20" fill="#F0A46B"/><rect x="242" y="110" width="22" height="20" fill="#D8E6F0"/><rect x="264" y="110" width="22" height="20" fill="#D8E6F0"/></g>
+  <text x="176" y="150">ReLU, then max</text>
+  <path d="M292 120 H322" stroke="#14213D" stroke-width="2" marker-end="url(#ar)"/>
+  <circle cx="350" cy="120" r="24" fill="#F0A46B" stroke="#14213D" stroke-width="2"/><text x="350" y="125" text-anchor="middle" font-weight="700">σ</text>
+  <text x="328" y="82" font-weight="600">sigmoid</text>
+  <path d="M376 120 H404" stroke="#14213D" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="408" y="116" font-weight="700">p</text><text x="432" y="168" text-anchor="end">P(motif present)</text>
+  </g></svg><figcaption><b>The model.</b> One 4-base filter, ReLU, global max pooling and a sigmoid: 19 numbers to learn in total (16 filter weights, a bias, and the output weight and bias).</figcaption></figure></div></div>
+
+  <h3 class="sub">1 · Forward pass: from a sequence to a probability</h3>
+  <div class="bench" id="b-dlf" tabindex="-1">
+    <div class="inputs">
+      <label>DNA sequence (8–16 bases)<input class="in w" id="dlf-s" value="ACGGATACCTGA" maxlength="16" autocomplete="off"></label>
+      <span class="cite">Weights: the network trained by bench 3 with its default settings (seed 2, learning rate 0.1, 20 epochs).</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+
+  <h3 class="sub">2 · Backpropagation: one gradient step on one example</h3>
+  <div class="bench" id="b-dlb" tabindex="-1">
+    <div class="inputs">
+      <label>DNA sequence<input class="in w" id="dlb-s" value="TTGATACCAGTC" maxlength="16" autocomplete="off"></label>
+      <label>Label y<select class="in" id="dlb-y"><option value="1" selected>1: has the motif</option><option value="0">0: no motif</option></select></label>
+      <label>Learning rate<input class="in" id="dlb-lr" type="number" value="0.5" step="0.1" min="0.01" max="5"></label>
+      <span class="cite">Starts from small random weights, as before any training.</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+
+  <h3 class="sub">3 · Training: watch the filter become the motif</h3>
+  <div class="bench" id="b-dlt" tabindex="-1">
+    <div class="inputs">
+      <label>Epochs<input class="in" id="dlt-e" type="number" value="20" min="1" max="80"></label>
+      <label>Learning rate<input class="in" id="dlt-lr" type="number" value="0.1" step="0.05" min="0.01" max="2"></label>
+      <label>Seed<input class="in" id="dlt-seed" type="number" value="2"></label>
+      <span class="cite">60 random 12-mers for training, 60 new ones for testing; half of each get GATA planted. Try seeds 1, 11 or 21: some runs learn a shifted motif such as ATAA or TGAT.</span>
+    </div>
+    <div class="ctl"></div>
+    <div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div>
+  </div>
+  <p class="new"><b>What was new.</b> Features learned from data instead of designed by hand: the filter that bench 3 learns is a position weight matrix that nobody wrote down. The same loop of forward pass, loss, gradient and update, scaled up to millions of weights, trains the structure models in the next section.</p>
+  <p class="cite">Alipanahi et al. (2015) Predicting the sequence specificities of DNA- and RNA-binding proteins by deep learning (DeepBind). <i>Nat. Biotechnol.</i> 33:831–838. <a href="https://doi.org/10.1038/nbt.3300">doi:10.1038/nbt.3300</a> † · Zhou &amp; Troyanskaya (2015) Predicting effects of noncoding variants with deep learning–based sequence model (DeepSEA). <i>Nat. Methods</i> 12:931–934. <a href="https://doi.org/10.1038/nmeth.3547">doi:10.1038/nmeth.3547</a> †</p>
 </section>
 
 <!-- 12 Learned -->
@@ -1089,6 +1161,149 @@ el=>{
   fr.push({rows,S,lines:[6],msg:`The read is compatible with {<b>${S.join(', ')}</b>}. ${S.length>1?'It joins that read class, and EM shares it out by abundance.':'It is assigned outright.'} No base-level alignment was computed.`});
   return fr;},
 f=>`<table class="mx"><tr><th>k-mer</th><th>found in</th></tr>${f.rows.map(x=>`<tr><td>${B(x.w)}</td><td style="text-align:left;padding:0 8px">${x.h.join(', ')||'none'}</td></tr>`).join('')}</table><div class="lab">Still compatible</div><div class="chips">${Object.keys(TX).map(t=>`<span class="chip ${f.S.includes(t)?'on':''}">${t}</span>`).join('')}</div>`);
+
+// Tiny 1-filter CNN for DNA motif detection: shared by the tutorial page and a Node test.
+const DL = (() => {
+  const B = 'ACGT', K = 4, MOTIF = 'GATA';
+  const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const sig = z => 1 / (1 + Math.exp(-z));
+  const onehot = s => [...s].map(c => B.split('').map(b => (b === c ? 1 : 0)));
+  function dataset(n, L, seed) {
+    const R = rng(seed), out = [];
+    for (let i = 0; i < n; i++) {
+      let s; const y = i % 2 === 0 ? 1 : 0;
+      do { s = Array.from({ length: L }, () => B[Math.floor(R() * 4)]).join(''); } while (s.includes(MOTIF));
+      if (y) { const p = Math.floor(R() * (L - K + 1)); s = s.slice(0, p) + MOTIF + s.slice(p + K); }
+      out.push({ s, y });
+    }
+    return out;
+  }
+  function init(seed) {
+    const R = rng(seed);
+    return { W: Array.from({ length: K }, () => B.split('').map(() => (R() - 0.5) * 0.2)), b: 0.5, w2: 1.0, b2: -1.0 };
+  }
+  const copy = m => ({ W: m.W.map(r => r.slice()), b: m.b, w2: m.w2, b2: m.b2 });
+  function forward(m, s) {
+    const X = onehot(s), conv = [];
+    for (let i = 0; i + K <= s.length; i++) { let v = m.b; for (let j = 0; j < K; j++) for (let c = 0; c < 4; c++) v += m.W[j][c] * X[i + j][c]; conv.push(v); }
+    const relu = conv.map(v => Math.max(0, v));
+    let arg = 0; relu.forEach((v, i) => { if (v > relu[arg]) arg = i; });
+    const h = relu[arg], z = m.w2 * h + m.b2, p = sig(z);
+    return { X, conv, relu, arg, h, z, p };
+  }
+  const loss = (p, y) => -(y * Math.log(Math.max(p, 1e-9)) + (1 - y) * Math.log(Math.max(1 - p, 1e-9)));
+  function grads(m, s, y, f) {
+    f = f || forward(m, s);
+    const dz = f.p - y, dw2 = dz * f.h, db2 = dz, dh = dz * m.w2;
+    const dconv = f.conv[f.arg] > 0 ? dh : 0;
+    const dW = Array.from({ length: K }, (_, j) => [0, 1, 2, 3].map(c => dconv * f.X[f.arg + j][c]));
+    return { f, dz, dw2, db2, dh, dconv, dW, db: dconv };
+  }
+  function step(m, g, lr) {
+    for (let j = 0; j < K; j++) for (let c = 0; c < 4; c++) m.W[j][c] -= lr * g.dW[j][c];
+    m.b -= lr * g.db; m.w2 -= lr * g.dw2; m.b2 -= lr * g.db2;
+  }
+  function evaluate(m, data) {
+    let L = 0, ok = 0;
+    for (const d of data) { const f = forward(m, d.s); L += loss(f.p, d.y); ok += (f.p >= 0.5) === (d.y === 1) ? 1 : 0; }
+    return { loss: L / data.length, acc: ok / data.length };
+  }
+  function train(epochs, lr, seed, n) {
+    const data = dataset(n || 60, 12, seed), test = dataset(60, 12, seed + 99), m = init(seed + 7), hist = [];
+    hist.push({ ep: 0, m: copy(m), ...evaluate(m, data), test: evaluate(m, test).acc });
+    for (let e = 1; e <= epochs; e++) {
+      for (const d of data) step(m, grads(m, d.s, d.y), lr);
+      hist.push({ ep: e, m: copy(m), ...evaluate(m, data), test: evaluate(m, test).acc });
+    }
+    return { data, test, hist, model: m };
+  }
+  return { B, K, MOTIF, sig, onehot, dataset, init, copy, forward, loss, grads, step, evaluate, train };
+})();
+
+/* ---------- deep learning primer ---------- */
+const heat=v=>{const a=Math.min(1,Math.abs(v)/3);return v>=0?`rgba(240,164,107,${a.toFixed(2)})`:`rgba(63,120,192,${a.toFixed(2)})`;};
+const BASES='ACGT';
+function filterTable(W,cap,dW){return `<div class="lab">${cap}</div><div class="scroll"><table class="mx"><tr><th></th>${W.map((_,j)=>`<th>${j+1}</th>`).join('')}</tr>${[0,1,2,3].map(c=>`<tr><th>${B(BASES[c])}</th>${W.map((r,j)=>`<td style="background:${heat(r[c])}">${f2(r[c])}${dW&&dW[j][c]?`<br><small>${dW[j][c]>0?'−':'+'}${Math.abs(dW[j][c]).toFixed(2)}·lr</small>`:''}</td>`).join('')}</tr>`).join('')}</table></div>`;}
+function onehotTable(s,win,showConv){const X=DL.onehot(s);let h=`<div class="scroll"><table class="mx"><tr><th></th>${[...s].map(c=>`<th>${B(c)}</th>`).join('')}</tr>`;
+ for(let c=0;c<4;c++)h+=`<tr><th>${B(BASES[c])}</th>${X.map((r,i)=>`<td class="${win&&i>=win[0]&&i<=win[1]?'in':''}">${r[c]}</td>`).join('')}</tr>`;
+ if(showConv){const {conv,relu,arg,cur,stage}=showConv;h+=`<tr><th>conv</th>${[...s].map((_,i)=>i<conv.length&&(cur===undefined||i<=cur)?`<td class="${i===cur?'cur':''}">${f2(conv[i])}</td>`:'<td class="dim"></td>').join('')}</tr>`;
+  if(stage>=1)h+=`<tr><th>ReLU</th>${[...s].map((_,i)=>i<relu.length?`<td class="${stage>=2&&i===arg?'pth':''}">${f2(relu[i])}</td>`:'<td class="dim"></td>').join('')}</tr>`;}
+ return h+'</table></div>';}
+const consensus=W=>W.map(r=>BASES[r.indexOf(Math.max(...r))]).join('');
+let DLtrained=null;const dlModel=()=>DLtrained||(DLtrained=DL.train(20,0.1,2).model);
+stepper('b-dlf',[
+'function Forward(seq, W, b, w2, b2)',
+'  X ← one-hot(seq)                 // 4 rows × L columns',
+'  for i ← 1 to L − k + 1           // slide the 4-base filter',
+'    conv[i] ← b + Σ_j Σ_c W[j][c] · X[i+j][c]',
+'  a ← ReLU(conv) = max(0, conv)',
+'  h ← max_i a[i]                   // global max pooling',
+'  z ← w2 · h + b2',
+'  p ← sigmoid(z) = 1 / (1 + e^(−z))',
+'  return p                         // P(motif present)'],
+el=>{const s=clean($('#dlf-s',el).value,'ACGT',16);if(s.length<8)throw Error('Enter 8 to 16 bases of A, C, G, T.');
+ const m=DL.copy(dlModel()),f=DL.forward(m,s);el._d={s,m,f};const fr=[];
+ fr.push({lines:[2],msg:`Each base becomes a column with a single 1: A, C, G or T. The sequence <code>${s}</code> is now a 4 × ${s.length} matrix the network can multiply.`});
+ f.conv.forEach((v,i)=>{const w=s.slice(i,i+DL.K);const parts=[...w].map((c,j)=>f2(m.W[j][BASES.indexOf(c)]));
+  fr.push({lines:[3,4],cur:i,win:[i,i+DL.K-1],msg:`Position ${i+1}, window <code>${w}</code>: add the filter weight for each base, ${parts.join(' + ')}, plus bias ${f2(m.b)} = <b>${f2(v)}</b>.`});});
+ fr.push({lines:[5],stage:1,msg:`ReLU sets negative scores to 0, so only windows that resemble the filter stay positive.`});
+ fr.push({lines:[6],stage:2,msg:`Max pooling keeps the single best score, h = <b>${f2(f.h)}</b>, at position ${f.arg+1} (<code>${s.slice(f.arg,f.arg+DL.K)}</code>). Where the motif sits no longer matters.`});
+ fr.push({lines:[7],stage:2,msg:`z = w2 · h + b2 = ${f2(m.w2)} × ${f2(f.h)} ${m.b2<0?'−':'+'} ${Math.abs(m.b2).toFixed(2)} = <b>${f2(f.z)}</b>.`});
+ fr.push({lines:[8,9],stage:2,out:1,msg:`p = sigmoid(${f2(f.z)}) = <b>${f.p.toFixed(3)}</b>: the network says the motif is ${f.p>=0.5?'<b>present</b>':'<b>absent</b>'}. Try removing or adding GATA in the input.`});
+ return fr;},
+f=>{const d=$('#b-dlf')._d;let h=filterTable(d.m.W,`Trained filter W (orange = favours the base, blue = penalises it); bias b = ${f2(d.m.b)}`);
+ h+=`<div class="lab">One-hot input${f.cur!==undefined||f.stage?' and filter scores':''}</div>`+onehotTable(d.s,f.win,f.cur!==undefined||f.stage?{conv:d.f.conv,relu:d.f.relu,arg:d.f.arg,cur:f.stage?undefined:f.cur,stage:f.stage||0}:null);
+ if(f.out)h+=`<div class="lab">Output</div><div class="brow"><span>p</span><div><div class="bar" style="width:${(d.f.p*100).toFixed(1)}%"></div></div><span>${d.f.p.toFixed(3)}</span></div>`;
+ return h;});
+stepper('b-dlb',[
+'function TrainStep(seq, y, model, lr)',
+'  p ← Forward(seq)                  // keep conv and the max position i*',
+'  L ← −[y·log p + (1 − y)·log(1 − p)]   // cross-entropy loss',
+'  dz ← p − y                        // sigmoid + cross-entropy',
+'  dw2 ← dz · h;  db2 ← dz;  dh ← dz · w2',
+'  dconv ← dh if conv[i*] > 0 else 0 // only the max window learns',
+'  dW[j][c] ← dconv · X[i*+j][c];  db ← dconv',
+'  each parameter θ ← θ − lr · dθ',
+'  p_new ← Forward(seq)              // the loss should go down'],
+el=>{const s=clean($('#dlb-s',el).value,'ACGT',16);if(s.length<8)throw Error('Enter 8 to 16 bases of A, C, G, T.');const y=+$('#dlb-y',el).value,lr=num(el,'#dlb-lr',0.5,0.01,5);
+ const m0=DL.init(9),g=DL.grads(m0,s,y),f=g.f,m1=DL.copy(m0);DL.step(m1,g,lr);const f1=DL.forward(m1,s),L0=DL.loss(f.p,y),L1=DL.loss(f1.p,y);el._d={s,m0,m1,g,f,f1};const w=s.slice(f.arg,f.arg+DL.K);
+ return[
+ {lines:[2],st:0,msg:`Untrained forward pass: the best window is <code>${w}</code> at position ${f.arg+1}, h = ${f2(f.h)}, p = <b>${f.p.toFixed(3)}</b>.`},
+ {lines:[3],st:0,msg:`With label y = ${y}, the loss is −log(${y?f.p.toFixed(3):(1-f.p).toFixed(3)}) = <b>${L0.toFixed(3)}</b>. A confident right answer would score near 0.`},
+ {lines:[4],st:1,msg:`dL/dz = p − y = ${f.p.toFixed(3)} − ${y} = <b>${f2(g.dz)}</b>. ${g.dz<0?'Negative: z should go up.':'Positive: z should go down.'}`},
+ {lines:[5],st:1,msg:`Output layer: dw2 = dz · h = ${f2(g.dw2)}; db2 = ${f2(g.db2)}; the signal passed back to h is dh = dz · w2 = <b>${f2(g.dh)}</b>.`},
+ {lines:[6],st:2,msg:g.dconv?`Max pooling sends the whole gradient to window ${f.arg+1} (<code>${w}</code>); the other windows get none. Its score was positive, so ReLU passes it: dconv = <b>${f2(g.dconv)}</b>.`:`The best score was not positive, so ReLU blocks the gradient and the filter cannot learn from this example (a "dead" unit).`},
+ {lines:[7],st:3,msg:`Each filter weight's gradient is dconv times its one-hot input, so only the 4 weights for the bases <code>${w}</code> change; db = ${f2(g.db)}.`},
+ {lines:[8],st:4,msg:`Update with learning rate ${lr}: each weight moves by −${lr} × its gradient. ${y?'The weights for '+w+' go up':'The weights for '+w+' go down'}, and w2, b2 shift too.`},
+ {lines:[9],st:4,fin:1,msg:`New forward pass: p goes from ${f.p.toFixed(3)} to <b>${f1.p.toFixed(3)}</b>, and the loss from ${L0.toFixed(3)} to <b>${L1.toFixed(3)}</b>. Training repeats this step over many examples.`}];},
+f=>{const d=$('#b-dlb')._d;let h=filterTable(d.m0.W,`Filter before the step (bias b = ${f2(d.m0.b)}; w2 = ${f2(d.m0.w2)}, b2 = ${f2(d.m0.b2)})`,f.st>=3?d.g.dW:null);
+ h+=`<div class="lab">Input, with the max window highlighted</div>`+onehotTable(d.s,[d.f.arg,d.f.arg+DL.K-1],{conv:d.f.conv,relu:d.f.relu,arg:d.f.arg,stage:2});
+ if(f.st>=4)h+=filterTable(d.m1.W,`Filter after the step (bias b = ${f2(d.m1.b)}; w2 = ${f2(d.m1.w2)}, b2 = ${f2(d.m1.b2)})`);
+ if(f.fin)h+=`<div class="lab">Prediction before → after</div><div class="brow"><span>before</span><div><div class="bar" style="width:${(d.f.p*100).toFixed(1)}%;background:var(--mut)"></div></div><span>${d.f.p.toFixed(3)}</span></div><div class="brow"><span>after</span><div><div class="bar" style="width:${(d.f1.p*100).toFixed(1)}%"></div></div><span>${d.f1.p.toFixed(3)}</span></div>`;
+ return h;});
+stepper('b-dlt',[
+'data ← 60 random 12-mers; half get GATA planted (y = 1)',
+'model ← small random filter W, b, w2, b2',
+'for epoch ← 1 to E',
+'  for each (seq, y) in data',
+'    TrainStep(seq, y, model, lr)      // bench 2',
+'  record mean loss and accuracy',
+'read the filter: the best base in each column',
+'check accuracy on 60 new sequences   // held-out test'],
+el=>{const E=Math.round(num(el,'#dlt-e',20,1,80)),lr=num(el,'#dlt-lr',0.1,0.01,2),seed=Math.round(num(el,'#dlt-seed',2,-1e6,1e6));
+ const r=DL.train(E,lr,seed);el._d=r;const fr=[{ep:0,lines:[1,2],msg:`${r.data.length} training sequences, half with GATA planted. Random starting filter reads <code>${consensus(r.hist[0].m.W)}</code>; accuracy ${(r.hist[0].acc*100).toFixed(0)}%, as good as guessing.`}];
+ for(let e=1;e<=E;e++){const h=r.hist[e];fr.push({ep:e,lines:[3,4,5,6],msg:`Epoch ${e}: mean loss ${h.loss.toFixed(3)}, training accuracy ${(h.acc*100).toFixed(0)}%. The filter now reads <code>${consensus(h.m.W)}</code>.`});}
+ const last=r.hist[E],c=consensus(last.m.W);
+ fr.push({ep:E,lines:[7],msg:c===DL.MOTIF?`The best base in each column spells <b>${c}</b>: the filter has become the planted motif, learned only from labels.`:`The filter reads <b>${c}</b>, not GATA. It found a shifted or partial version that still separates many examples; deeper networks, more filters or more data make this less likely.`});
+ fr.push({ep:E,lines:[8],msg:`On 60 sequences it never saw, accuracy is <b>${(last.test*100).toFixed(0)}%</b> (training ${(last.acc*100).toFixed(0)}%). A test set is how you check the network learned the motif rather than memorising examples.`});
+ return fr;},
+f=>{const r=$('#b-dlt')._d,H=r.hist,E=H.length-1,ep=f.ep,h=H[ep],W=340,Ht=150;
+ const X=i=>30+(W-40)*i/Math.max(1,E),mxL=Math.max(...H.map(q=>q.loss)),YL=v=>10+(Ht-30)*(1-v/mxL),YA=v=>10+(Ht-30)*(1-v);
+ const pl=(arr,Y)=>arr.slice(0,ep+1).map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+ let s=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"><div><div class="lab">Mean training loss</div><svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto" role="img" aria-label="Loss by epoch"><line x1="30" x2="${W-10}" y1="${Ht-20}" y2="${Ht-20}" stroke="var(--line)"/><polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${pl(H.map(q=>q.loss),YL)}"/><text x="30" y="${Ht-4}" font-size="12" fill="var(--mut)">epoch 0</text><text x="${W-10}" y="${Ht-4}" font-size="12" text-anchor="end" fill="var(--mut)">${E}</text></svg></div>
+ <div><div class="lab">Accuracy: training (solid) and test (dashed)</div><svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto" role="img" aria-label="Accuracy by epoch"><line x1="30" x2="${W-10}" y1="${YA(.5)}" y2="${YA(.5)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="26" y="${YA(.5)+4}" font-size="12" text-anchor="end" fill="var(--mut)">50%</text><text x="26" y="${YA(1)+4}" font-size="12" text-anchor="end" fill="var(--mut)">100%</text><polyline fill="none" stroke="var(--ink)" stroke-width="3" points="${pl(H.map(q=>q.acc),YA)}"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 4" points="${pl(H.map(q=>q.test),YA)}"/></svg></div></div>`;
+ s+=filterTable(h.m.W,`Filter at epoch ${ep}: reads <b>${consensus(h.m.W)}</b> (planted motif: GATA)`);
+ return s;});
 
 /* ---------- learned (static pseudocode) ---------- */
 const st=(id,lines)=>{$(id).innerHTML=lines.map((l,i)=>`<span class="ln"><b>${i+1}</b>${esc(l)}</span>`).join('');};
