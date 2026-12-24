@@ -1,101 +1,79 @@
-# Twelve algorithms that built bioinformatics
+# A history of bioinformatics, one step at a time
 
-**An interactive, step-by-step tutorial on the algorithmic ideas behind modern bioinformatics, from Needleman–Wunsch alignment (1970) to learned structure models (2020s).**
+**An interactive history of bioinformatics in four tracks. Each landmark has its paper, a figure, highlighted pseudocode and a step-through bench that runs a small working version of the method in the browser.**
 
 Authors: Alyssa Obermayer and Timothy Shaw
+
+**Live site:** https://shawlab-moffitt.github.io/History_of_Bioinformatics/
 
 **Related resources:**
 - [Bioinformatics History Timeline](https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/), an interactive Shiny app by Alyssa Obermayer for exploring the papers over time
 - [Shaw Lab at Moffitt](https://shawlab-moffitt.github.io/LabWebsite/), Timothy Shaw's lab website
 
-**Open the tutorial:** [index.html](index.html). Once GitHub Pages is turned on for this repository, the tutorial is served at `https://<username>.github.io/<repository>/`.
-
 ---
 
-## What this resource is
+## The four tracks
 
-Most bioinformatics tools that are used every day rest on a small number of algorithmic ideas. This tutorial teaches those ideas by letting learners **run each algorithm one step at a time** on a small input they can edit.
+| Page | Track | Span | Landmarks |
+|---|---|---|---|
+| [`algorithms.html`](algorithms.html) | Bioinformatics algorithms | 1970–2024 | Needleman–Wunsch, Smith–Waterman, RNA folding, progressive multiple alignment, BLAST, hidden Markov models, Bayesian MCMC, the Burrows–Wheeler index, de Bruijn assembly, EM quantification, minimizers and pseudoalignment, a deep-learning primer, learned structure models |
+| [`single_cell_spatial.html`](single_cell_spatial.html) | Single-cell and spatial transcriptomics | 2009–2024 | First single-cell mRNA-seq, Drop-seq barcodes and UMIs, inDrop loading, 10x cell calling, Monocle pseudotime, Seurat spatial mapping, MERFISH, Spatial Transcriptomics deconvolution, graph clustering and UMAP, anchor integration, Slide-seq/Stereo-seq binning, scGPT |
+| [`genomic_sequencing.html`](genomic_sequencing.html) | Genomic sequencing | 1977–2022 | Sanger chain termination, PCR, whole-genome shotgun, Phred quality, the human genome and T2T, 454 pyrosequencing, ChIP-seq, Illumina phasing, RNA-seq RPKM/TPM, PacBio consensus, nanopore decoding, Hi-C compartments |
+| [`protein_structure.html`](protein_structure.html) | Protein sequence and structure | 1951–2024 | Insulin sequence, the α-helix, myoglobin and Fourier synthesis, Anfinsen's folding principle, Chou–Fasman, the PDB and contact maps, BLOSUM, comparative modelling and CASP, mass-spectrometry proteomics, coevolution contacts, cryo-EM averaging, AlphaFold |
 
-Each of the twelve sections has four parts:
+[`index.html`](index.html) is the landing page that links the tracks, the stories and the games.
 
-1. **The problem and the idea**: a short explanation of what data problem the method solved and what was new about it.
-2. **A summary figure**: the problem the method addresses, or the end result it produces.
-3. **A step-through bench**: highlighted pseudocode on the left and the live state on the right (a matrix, graph, index or table). The lines that run at each step light up, and a sentence spells out the arithmetic, for example "diagonal 1 + 1 = 2; from above −1 − 1 = −2; keep 2".
-4. **The landmark paper**, with a DOI link.
+Every landmark section has four parts:
 
-Learners move through the steps with buttons or the arrow keys, scrub with a slider, or press Play, and can change the sequences and parameters to see how the result changes.
+1. **The problem and the idea**: what the method solved and what was new.
+2. **A summary figure**: the problem or the end result.
+3. **A step-through bench**: highlighted pseudocode on the left, the live state on the right (a matrix, gel, graph, map or table). The lines that run at each step light up and a sentence spells out the numbers. Inputs are editable.
+4. **The landmark papers**, with DOI links checked against Crossref.
 
-## The twelve algorithms
+Move through the steps with the buttons or the arrow keys, scrub with the slider, or press Play.
 
-| Period | Algorithm | What the bench steps through |
-|---|---|---|
-| 1970 | Needleman–Wunsch global alignment | Filling the score matrix cell by cell, then the traceback |
-| 1981 | Smith–Waterman local alignment | The zero floor, the best cell, and a traceback that stops at zero |
-| 1978–81 | Nussinov / Zuker RNA folding | Dynamic programming over stretches of the sequence, ending in an arc diagram and dot-bracket structure |
-| 1988–2004 | Progressive multiple alignment (ClustalW, MUSCLE, MAFFT) | k-mer distances, UPGMA guide tree, profile merging, then iterative refinement |
-| 1990 | BLAST | Word seeds, ungapped extension with the X-drop rule, high-scoring segment pairs |
-| 1997–98 | Hidden Markov models (Viterbi) | Filling the trellis for a CpG-island model and tracing back the most probable path |
-| 2001 | Bayesian MCMC (MrBayes) | Metropolis–Hastings proposals, accept/reject decisions, burn-in and the posterior sample |
-| 2009 | Burrows–Wheeler index (BWA, Bowtie) | Sorted rotations, the C and Occ tables, then backward search |
-| 2008 | De Bruijn graph assembly (Velvet) | Building the graph from reads, clipping an error tip, walking out contigs |
-| 2011 | Expectation–maximization (RSEM) | E and M steps sharing ambiguous reads among transcripts |
-| 2016–18 | Minimizers and pseudoalignment (minimap2, kallisto) | Choosing minimizers window by window; intersecting transcript sets k-mer by k-mer |
-| 2022–24 | Learned models (ColabFold, Foldseek) | Pseudocode of the pipelines and how they reuse the earlier ideas |
+## Stories and games
 
-Three threads run through the sequence and make a good structure for a course:
-
-- **Search** got faster: exact dynamic programming, then seeds with E-values, compressed indexes, minimizers, and learned structural alphabets.
-- **Models** got richer: scoring matrices, then hidden Markov models, Bayesian sampling, count models with shrinkage, and deep learning.
-- **Trade-offs:** each step traded some exactness for speed at a scale the previous method could not reach.
+| Page | What it is |
+|---|---|
+| [`behind_the_algorithms.html`](behind_the_algorithms.html) | True stories, comics and puns from the people who built the methods |
+| [`bug_hunt_game.html`](bug_hunt_game.html) | A first-person game: zap software bugs and unlock the stories |
+| [`algorithm_match.html`](algorithm_match.html) | A memory game: pair each algorithm with its paper or its purpose |
 
 ## Who it is for
 
-- **Students** in introductory bioinformatics or computational biology courses who want to see what an algorithm does, not only read its recurrence.
-- **Instructors**, who can use the benches live in lectures or assign them as exercises (for example, "change the gap penalty and explain why the alignment changes").
-- **Practitioners**, who use these tools daily and want a quick refresher on how they work inside.
+- **Students** in bioinformatics, genomics or structural biology courses who want to see what a method does, not only read about it.
+- **Instructors**, who can use the benches live in lectures or as exercises ("raise the phasing rate and explain why Illumina reads are short").
+- **Practitioners** who want a quick refresher on how familiar tools work inside.
 
-No installation or programming is needed: the tutorial is a single HTML file that runs in any modern browser, on a desktop or a phone.
+No installation is needed: every page is a single HTML file that runs in a modern browser, on a desktop or a phone.
 
 ## The data behind it
 
-The choice of algorithms comes from a bibliometric survey of **2,715 bioinformatics papers with more than 300 citations** (Crossref, December 2026). The survey covers Bioinformatics, Nucleic Acids Research, Genome Research, Genome Biology, PLOS Computational Biology, Nature Methods, Nature Biotechnology, the Journal of Molecular Biology and other journals. Each paper is tagged with a major category and a subcategory, and linked to the earlier paper in the list that it builds on.
-
-![Citation tree of 2,715 highly cited bioinformatics papers](citation_tree_circular.png)
-
-*Each paper sits under the earlier paper in the list that it builds on; distance from the centre is the publication year. Colours are major categories.*
-
-## Repository contents
-
 | File | What it is |
 |---|---|
-| `index.html` | The interactive tutorial (self-contained; fonts load from Google Fonts) |
-| `bioinformatics_papers_over_300_citations.csv` | The dataset: citation, categories, year, authors, journal, DOI, citation counts, citation-tree parent |
-| `bioinformatics_citation_tree.tre` | The citation tree in Newick format (2,715 tips; branch lengths in years). Opens in iTOL, FigTree or ggtree |
-| `citation_tree_circular.png` | The circular, time-scaled view of the tree |
-| `citation_tree.py` | Python script that rebuilds the `.tre` file and the figure from the CSV (`pandas`, `numpy`, `matplotlib`) |
-| `citation_tree.R` | R script that draws the `.tre` file with `ape` and `ggtree` |
+| `data/bioinformatics_papers_over_300_citations.csv` | 2,715 bioinformatics papers with more than 300 Crossref citations: citation, categories, year, authors, journal, DOI, citation counts, citation-tree parent |
+| `data/single_cell_spatial_papers.csv` | 995 single-cell and spatial transcriptomics papers with citation counts, lanes, eras and landmark flags |
+| `data/genomic_sequencing_candidates.csv` | 1,118 candidate sequencing papers with more than 300 citations (new Crossref search plus matching categories from the main list; lightly filtered) |
+| `data/protein_sequence_structure_candidates.csv` | 825 candidate protein sequence and structure papers, built the same way |
+| `data/landmark_shortlist_new_tracks.csv` | The shortlisted landmark papers for the three new tracks, with verified DOIs |
+| `data/bioinformatics_citation_tree.tre` | The citation tree of the 2,715 papers in Newick format (branch lengths in years) |
+| `data/citation_tree_circular.png` | The circular, time-scaled view of that tree |
+| `data/citation_tree.py`, `data/citation_tree.R` | Scripts that rebuild and draw the tree |
 | `PROMPTS.md` | Every prompt used to build this project, in order |
 
-To rebuild the tree and figure:
-
-```bash
-python citation_tree.py bioinformatics_papers_over_300_citations.csv --out bioinformatics_citation_tree
-```
+![Citation tree of 2,715 highly cited bioinformatics papers](data/citation_tree_circular.png)
 
 ## Notes and limitations
 
-- **Toy inputs:** the benches use small teaching inputs. Simplifications are stated on the page: the RNA section maximises base pairs (Nussinov) rather than minimising free energy (Zuker), the EM section treats transcripts as equal length, and the MCMC section estimates one distance rather than a whole tree.
-- **Figures:** marked as illustrative on the page where their values are illustrative.
-- **Algorithm summaries:** these follow standard accounts of each method. Papers marked † were not re-read in full. All DOIs were checked against Crossref.
-- **Dataset:**
-  - Citation counts are from Crossref and run lower than Google Scholar's.
-  - Categories were assigned by keyword rules with manual corrections.
-  - The citation-tree parent of each paper is chosen by a heuristic. Papers without an open reference list in Crossref start their own lineages.
+- **Teaching models:** the benches use small inputs and simplified models, and each page says where. For example, the PacBio bench uses substitution errors only, the nanopore bench uses 2-mers instead of the 5–6-mers real pores read, the Chou–Fasman bench uses a simplified window rule, the PDB bench labels secondary structure from Cα spacing rather than DSSP's hydrogen bonds, and the scGPT bench uses a linear model in place of a transformer.
+- **Summaries:** methods are summarized from standard accounts; papers marked † were not re-read in full. All DOIs were checked against Crossref.
+- **Data:** citation counts come from Crossref and run lower than Google Scholar's. Categories come from keyword rules with manual corrections. The candidate tables for the sequencing and protein tracks still contain some off-topic papers.
 
 ## How this was made
 
-The dataset, figures, code and tutorial were produced with Claude (Anthropic) from the prompts listed in [PROMPTS.md](PROMPTS.md), then reviewed by the authors.
+The datasets, figures, code and pages were produced with Claude (Anthropic) from the prompts listed in [PROMPTS.md](PROMPTS.md), then reviewed by the authors.
 
 ## How to cite
 
-Obermayer A, Shaw T (2026). *Twelve algorithms that built bioinformatics: an interactive, step-by-step tutorial.* GitHub repository.
+Obermayer A, Shaw T (2026). *A history of bioinformatics, one step at a time: an interactive tutorial in four tracks.* GitHub repository. https://github.com/shawlab-moffitt/History_of_Bioinformatics

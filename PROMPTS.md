@@ -152,6 +152,116 @@ Added the `citation` column. Built a tree from Crossref reference lists: each pa
 
 → this file
 
+## 9. Polishing the tutorial
+
+**9.1**
+> For the htmo page try to embed the figures from the power point slides to highlight the end output of the algorithm or the problem it is trying to solve
+
+→ a summary figure at the top of every algorithm section
+
+**9.2**
+> Include Alyssa Obermayer and Timothy Shaw as author in the html page
+
+**9.3**
+> generate a readme file to highlight a general description of the educational resource
+
+→ `README.md`
+
+## 10. Stories behind the algorithms
+
+**10.1**
+> for each of the author related to these major algorithm look for any interesting personal stories about the development of these algorithm?
+
+**10.2**
+> add some ai generated comic or pun associated with each story and include it into a slide deck
+
+**10.3**
+> avoid cursive and make the font easier to read
+
+**10.4**
+> add a story about while Timothy Shaw was a staff at St Jude, Jinghui Zhang the department head of computational biology at St Jude was hosting Heng Li for a seminar talk. The administrator decided to ask Timothy Shaw to pick up Heng Li from the hotel because it was on the way to work for him. Timothy Shaw totally forgot about the promise and was eating breakfast at the St Jude cafeteria and forgot about the initial promise. He had to sprint out in the middle of his breakfast realizing he ditched the departmental. He had to apologize profusely to Heng Li for forgetting about him.
+
+**10.5**
+> were there additional discussion that came about from 2010 or 2011 1000 genome project meeting?
+
+**10.6**
+> the 2010 and 2011 was the meeting on assemblathon
+
+**10.7**
+> any interesting story about BGI and SOAPdenovo?
+
+**10.8**
+> include the BGI young team story as a few slides
+
+**10.9**
+> any funny story about david lipman and gene myers and web miller
+
+**10.10**
+> was jinghui zhang part of any of the story?
+
+**10.11**
+> document these as accurately as possible in slides
+
+→ slide deck "Behind the algorithms: stories and puns"
+
+## 11. Story page and games
+
+**11.1**
+> generate an html page based on the slide deck. Is it possible to generate an interactive first person shooter game with these stories inside?
+
+→ `behind_the_algorithms.html`, `bug_hunt_game.html`
+
+**11.2**
+> looks like the blocks is making us not able to proceed. make the walls wider so I can pass through. make it so that there are software bugs to zap
+
+**11.3**
+> attach these two url in the original index.html with associated icons
+
+**11.4**
+> what other html based game is suitable for reviewing slides or tying in stories
+
+**11.5**
+> matching or memory pairs seems like a good one about matching the purpose of the algorithm with either the related publication or it's designed purpose
+
+→ `algorithm_match.html`
+
+## 12. Review and deep learning
+
+**12.1**
+> is there anything that is incorrect that should get corrected? likes facts that is wrong or algorithmic mistakes? https://shawlab-moffitt.github.io/History_of_Bioinformatics/
+
+→ several factual and algorithmic corrections
+
+**12.2**
+> Is there a way to create a stepwise tutorial on deep learning and generate within the HTML page?
+
+→ the deep-learning primer: forward pass, backpropagation and training of a small motif-finding network
+
+## 13. Documenting the search
+
+**13.1**
+> generate a short power point slide deck that describe how claude performed the search for representative manuscripts related to bioinformatics
+
+**13.2**
+> make it shorter with 3 slides
+
+→ `Claude_search_methods_3_slides.pptx`
+
+## 14. Links and the four-track site
+
+**14.1**
+> generate new downloadable file for me to update the github page https://github.com/shawlab-moffitt/History_of_Bioinformatics on the web page, add a link to Alyssa's shiny app https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/ and to my lab website https://shawlab-moffitt.github.io/LabWebsite/
+
+**14.2**
+> Can you import the history of single cell and spatial transcriptomics into this page. I would like to reorganize the history of bioinformatics to include different categories like history of bioinformatics algorithm, history of scRNAseq and spatial transcriptomics, history of genomic sequencing, and history of protein sequence and structure
+
+The single-cell and spatial history came from a separate conversation (995 papers). New Crossref searches, sorted by citation count, gathered candidates for the sequencing and protein tracks, and a shortlist of landmarks was checked DOI by DOI. → `data/single_cell_spatial_papers.csv`, `data/genomic_sequencing_candidates.csv`, `data/protein_sequence_structure_candidates.csv`, `data/landmark_shortlist_new_tracks.csv`
+
+**14.3**
+> generate the complete website
+
+→ `index.html` (landing page), `algorithms.html` (the original tutorial), `single_cell_spatial.html`, `genomic_sequencing.html`, `protein_structure.html`, each with 12 landmarks, figures, pseudocode and step-through benches
+
 ---
 
 ## Limitations to keep in mind
@@ -160,4 +270,5 @@ Added the `citation` column. Built a tree from Crossref reference lists: each pa
 - **Categories:** assigned by keyword rules plus manual fixes, not by expert curation.
 - **Tree parents:** chosen by a heuristic. Papers without an open reference list in Crossref (about 330) start their own lineages.
 - **PMIDs:** missing, because PubMed was not reachable from the sandbox.
+- **Teaching models:** the benches on the three new track pages are simplified models; each page says where.
 - **Algorithm summaries:** the slides and tutorial summarize the algorithms from standard accounts; the original papers were not re-read in full. DOIs were checked against Crossref.

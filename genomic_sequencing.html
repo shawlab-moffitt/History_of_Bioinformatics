@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Alyssa Obermayer, Timothy Shaw">
+<title>Genomic sequencing, step by step</title>
+<meta name="description" content="An interactive history of genomic sequencing: Sanger chain termination, PCR, whole-genome shotgun, Phred quality scores, the human genome, 454 pyrosequencing, ChIP-seq, Illumina, RNA-seq, PacBio, nanopore and Hi-C, each with a step-through bench.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient lab instructor; precise, unhurried, every number shown.
+   IDEA: a bench of instruments, one per algorithm, with the protocol (pseudocode) pinned beside it.
+   PICTURE: each live bench: the matrix, graph or index filling one step at a time, current line lit.
+   COLOUR and TYPE: oxford blue bands, white panels, magenta for the current step; Red Hat Display, Text and Mono; bases keep fixed colours.
+   LAYOUT: band header with a year rail; per algorithm a heading, a two-column bench (protocol | instrument), then what was new and the paper. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#070f26);--pan:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1f4b,#e6ebf7);--mut:light-dark(#566189,#9ba7c8);--line:light-dark(#d5dbe8,#24325c);--band:#0b1f4b;--acc:light-dark(#d10f57,#ff5c97);--accb:light-dark(#fde3ee,#4a1430);--hl:light-dark(#fff3c4,#3d3510);--bA:light-dark(#178a47,#4fd18a);--bC:light-dark(#1f5fa8,#6fa8ff);--bG:light-dark(#b37400,#f2b84b);--bT:light-dark(#c0392b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+code,pre,.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:16px}
+i.bA{color:var(--bA)}i.bC{color:var(--bC)}i.bG{color:var(--bG)}i.bT,i.bU{color:var(--bT)}i.gp{color:var(--mut)}i[class^=b],i.gp{font-style:normal;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.band{background:var(--band);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+header p{max-width:66ch;color:#c9d3ee;margin:14px 0 0}
+.rail{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.rail a{flex:none;text-decoration:none;border:1px solid #33497e;border-radius:10px;padding:8px 12px;color:#fff;background:#11295e;min-height:44px}
+.rail a b{display:block;font:600 13px "Red Hat Mono",monospace;color:#ff8db5}
+.rail a span{font-size:14px}
+.rail a:focus-visible{outline:3px solid #ff8db5}
+.how{font-size:14px;color:#9fb0dc}
+header p.by{font:500 17px "Red Hat Display",sans-serif;color:#fff;margin-top:12px}
+
+  .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px;max-width:1240px}
+  .more-h{margin:22px 0 0;font-family:"Red Hat Display",sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#c9d3ee}
+  .more a{display:flex;gap:14px;align-items:center;text-decoration:none;color:#fff;background:#11295e;border:1px solid #33497e;border-radius:12px;padding:12px 16px;min-height:44px}
+  .more a:hover{border-color:#ff8db5}.more a:focus-visible{outline:3px solid #ff8db5}
+  .more .ic{flex:none;width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#ff8db5;color:#0b1f4b}
+  .more b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}.more span span{font-size:14px;color:#c9d3ee}
+  
+main{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px) 40px}
+.algo{background:var(--pan);border:1px solid var(--line);border-radius:14px;margin:28px 0;padding:clamp(18px,3vw,32px)}
+.era{font:600 13px "Red Hat Mono",monospace;color:var(--acc)}
+.algo h2{font-size:clamp(24px,3vw,34px);margin:6px 0 10px}
+.txt{max-width:75ch}.txt p{margin:0 0 10px}
+.sub{font-size:20px;margin:22px 0 0}
+.dlfig svg text{font-family:Inter,Arial,sans-serif}
+.dlfig svg text.mono{font-family:"Red Hat Mono",monospace}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+@media(max-width:900px){.lead{grid-template-columns:minmax(0,1fr)}.figs{max-width:520px}}
+.figs{display:grid;gap:12px}
+.sfig{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:14px;line-height:1.45;color:#3a4257;margin-top:4px}
+.sfig figcaption b{color:#b4531a}
+
+.bench{border:1px solid var(--line);border-radius:12px;margin:16px 0;background:light-dark(#f8f9fc,#0a1531)}
+.bench:focus-within{border-color:var(--acc)}
+.inputs{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:end}
+.inputs label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.inputs input,.inputs textarea,.inputs select{font:16px "Red Hat Mono",monospace;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.inputs input[type=number]{width:80px}.inputs input.w{width:min(260px,80vw)}
+.inputs input[type=checkbox]{min-height:auto;width:20px;height:20px}
+.inputs .ck{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ctl button,.ctl select{font:500 15px "Red Hat Text",sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.ctl button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl button:focus-visible,.ctl select:focus-visible,.inputs :focus-visible,.rng:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.rng{flex:1 1 160px;accent-color:var(--acc);min-height:44px}
+.cnt{font:13px "Red Hat Mono",monospace;color:var(--mut);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.code{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;border-right:1px solid var(--line);background:var(--pan);border-bottom-left-radius:12px}
+@media(max-width:900px){.code{border-right:0;border-bottom:1px solid var(--line);border-radius:0}}
+.ln{display:block;padding:0 12px 0 2.6em;text-indent:-2.6em;white-space:pre-wrap;border-left:4px solid transparent}
+.ln b{display:inline-block;width:2.6em;text-align:right;padding-right:10px;color:var(--mut);font-weight:400}
+.ln.on{background:var(--accb);border-left-color:var(--acc)}.ln.on b{color:var(--acc);font-weight:600}
+.right{padding:14px}
+.say{margin:0 0 12px;min-height:3.2em;font-size:15px;background:var(--hl);border-radius:8px;padding:8px 12px}
+.say b{color:var(--acc)}
+.view{font-size:14px}
+.new{margin:8px 0 6px;max-width:80ch}
+.cite{font-size:14px;color:var(--mut);margin:6px 0 0;max-width:90ch}
+/* shared state views */
+table.mx{border-collapse:collapse;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.mx th,.mx td{border:1px solid var(--line);min-width:34px;height:30px;text-align:center;padding:0 3px}
+.mx th{background:light-dark(#eef1f8,#13214a);font-weight:600}
+.mx td.cur{background:var(--acc);color:#fff;font-weight:700}
+.mx td.nb{outline:2px solid var(--acc);outline-offset:-2px}
+.mx td.pth{background:var(--accb);font-weight:700}
+.mx td.bst{box-shadow:inset 0 0 0 3px var(--bG)}
+.mx td.dim{color:var(--mut);background:light-dark(#f2f3f7,#0c1736)}
+.mx td.in{background:var(--accb)}
+pre.aln{margin:10px 0 0;font-size:15px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.lab{font:600 12px "Red Hat Text",sans-serif;color:var(--mut);margin:10px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:13px "Red Hat Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--pan)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+svg text{font-family:"Red Hat Mono",monospace}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{height:16px;background:var(--acc);border-radius:3px}
+.brow{display:grid;grid-template-columns:3.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.brow span:last-child{text-align:right}
+
+.static{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:12px}
+.reuse{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.reuse div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.reuse b{display:block;font-family:"Red Hat Display",sans-serif}
+footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-width:90ch;margin:0 0 8px}
+.site{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.site a{font:500 14px "Red Hat Text",sans-serif;text-decoration:none;color:#c9d3ee;border:1px solid #33497e;border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}
+.site a:hover{border-color:#ff8db5;color:#fff}
+.site a[aria-current=page]{background:#ff8db5;border-color:#ff8db5;color:#0b1f4b;font-weight:700}
+.site a:focus-visible{outline:3px solid #ff8db5;outline-offset:2px}
+.view{overflow-x:auto}
+.sfig svg text{font-family:Inter,Arial,sans-serif}
+.sfig svg text[font-family*="Mono"]{font-family:"Red Hat Mono",monospace}
+.view svg{max-width:100%;height:auto}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;font:13px "Red Hat Mono",monospace;margin:6px 0}
+.kv b{color:var(--acc)}
+.pill{display:inline-block;font:12px "Red Hat Mono",monospace;border-radius:6px;padding:1px 6px;margin:1px;background:var(--pan);border:1px solid var(--line)}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill.ok{background:var(--accb)}
+</style>
+</head>
+<body>
+<header class="band">
+  <nav class="site" aria-label="Site sections"><a href="index.html">Home</a><a href="algorithms.html">Algorithms</a><a href="single_cell_spatial.html">Single-cell and spatial</a><a href="genomic_sequencing.html" aria-current=page>Genomic sequencing</a><a href="protein_structure.html">Protein sequence and structure</a></nav>
+  <h1>Twelve landmarks in reading DNA, one step at a time</h1>
+  <p class="by">By Alyssa Obermayer and Timothy Shaw</p>
+  <p>From the first gels read by eye to telomere-to-telomere human genomes, sequencing changed by orders of magnitude in cost and scale. Each section below names the landmark paper, shows the idea in a figure, and runs a small working model of it on the bench: a gel filling band by band, PCR doubling, reads landing on a genome, a flowgram, a contact map. Read the pseudocode on the left; the lines that run at the current step light up.</p>
+  <p class="how">Step with the buttons or the ← → keys (click a bench first), scrub with the slider, or press Play. Edit any input to rerun.</p>
+  <nav class="rail" aria-label="Landmarks"><a href="#sanger"><b>1977</b><span>Chain termination</span></a><a href="#pcr"><b>1988</b><span>PCR</span></a><a href="#shotgun"><b>1995</b><span>Shotgun coverage</span></a><a href="#phred"><b>1998</b><span>Phred quality</span></a><a href="#hg"><b>2001–22</b><span>Human genome, repeats</span></a><a href="#pyro"><b>2005</b><span>454 flowgrams</span></a><a href="#chip"><b>2007</b><span>ChIP-seq peaks</span></a><a href="#illumina"><b>2008</b><span>Illumina phasing</span></a><a href="#rnaseq"><b>2008</b><span>RNA-seq RPKM/TPM</span></a><a href="#smrt"><b>2009</b><span>PacBio consensus</span></a><a href="#nanopore"><b>2009–18</b><span>Nanopore decoding</span></a><a href="#hic"><b>2009</b><span>Hi-C compartments</span></a></nav>
+</header>
+<main>
+<!-- 1 sanger -->
+<section class="algo" id="sanger">
+  <span class="era">1977 · Chain termination</span>
+  <h2>Stopping copying at random spells out the sequence</h2>
+  <div class="lead"><div class="txt"><p>Sanger, Nicklen and Coulson let DNA polymerase copy a template in four reactions, each spiked with a little of one dideoxynucleotide (ddA, ddC, ddG or ddT). A dideoxy base has no 3′ hydroxyl, so once it is added the strand cannot grow. Each reaction therefore holds strands that stop at every position where that base occurs. Run side by side on a gel, shorter strands travel farther, and the sequence is read from the bottom band to the top. Maxam and Gilbert published a chemical-cleavage method the same year; chain termination won because it was simpler and later took fluorescent dyes, capillaries and automation, which sequenced the first human genome.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A four-lane sequencing gel; reading bands from the bottom up gives GATTCGA"><rect x="150" y="40" width="420" height="420" rx="8" fill="#F2F0EA" stroke="#C9C3B5" stroke-width="2"/><text x="230" y="30" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#178a47" font-weight="600">ddA</text><text x="330" y="30" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#1f5fa8" font-weight="600">ddC</text><text x="430" y="30" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#b37400" font-weight="600">ddG</text><text x="530" y="30" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#c0392b" font-weight="600">ddT</text><rect x="400" y="420" width="60" height="16" rx="4" fill="#b37400" opacity="1.00"/><text x="620" y="436" font-family="Red Hat Mono, monospace" font-size="24" fill="#b37400" font-weight="600">G</text><rect x="200" y="365" width="60" height="16" rx="4" fill="#178a47" opacity="0.92"/><text x="620" y="381" font-family="Red Hat Mono, monospace" font-size="24" fill="#178a47" font-weight="600">A</text><rect x="500" y="310" width="60" height="16" rx="4" fill="#c0392b" opacity="0.84"/><text x="620" y="326" font-family="Red Hat Mono, monospace" font-size="24" fill="#c0392b" font-weight="600">T</text><rect x="500" y="255" width="60" height="16" rx="4" fill="#c0392b" opacity="0.76"/><text x="620" y="271" font-family="Red Hat Mono, monospace" font-size="24" fill="#c0392b" font-weight="600">T</text><rect x="300" y="200" width="60" height="16" rx="4" fill="#1f5fa8" opacity="0.68"/><text x="620" y="216" font-family="Red Hat Mono, monospace" font-size="24" fill="#1f5fa8" font-weight="600">C</text><rect x="400" y="145" width="60" height="16" rx="4" fill="#b37400" opacity="0.60"/><text x="620" y="161" font-family="Red Hat Mono, monospace" font-size="24" fill="#b37400" font-weight="600">G</text><rect x="200" y="90" width="60" height="16" rx="4" fill="#178a47" opacity="0.52"/><text x="620" y="106" font-family="Red Hat Mono, monospace" font-size="24" fill="#178a47" font-weight="600">A</text><path d="M700 440 V70" stroke="#B4531A" stroke-width="4" marker-end="url(#ah)"/><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B4531A"/></marker></defs><text x="712" y="260" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257" transform="rotate(90 712 260)">read 5′ → 3′</text><text x="360" y="500" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Short fragments run farthest · read bottom to top</text></svg><figcaption><b>End result.</b> Four lanes, one per dideoxy base. Reading the bands from the shortest (bottom) up gives the newly made strand, here GATTCGA.</figcaption></figure></div></div>
+  <div class="bench" id="b-sanger" tabindex="-1"><div class="inputs"><label>New strand (5′→3′)<input class="in w" id="sg-s" value="GATTCGACTA" maxlength="16" autocomplete="off"></label><label>ddNTP fraction p<input class="in" id="sg-p" type="number" value="0.1" step="0.05" min="0.01" max="0.5"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Reading DNA directly, a few hundred bases per run, with chemistry that could be scaled. Fluorescent four-colour versions on capillary machines carried the Human Genome Project.</p>
+  <p class="cite">Sanger et al. (1977) DNA sequencing with chain-terminating inhibitors. <i>Proceedings of the National Academy of Sciences</i> 74:5463–5467. <a href="https://doi.org/10.1073/pnas.74.12.5463">doi:10.1073/pnas.74.12.5463</a> † · Maxam &amp; Gilbert (1977) A new method for sequencing DNA. <i>Proceedings of the National Academy of Sciences</i> 74:560–564. <a href="https://doi.org/10.1073/pnas.74.2.560">doi:10.1073/pnas.74.2.560</a> †</p>
+</section>
+<!-- 2 pcr -->
+<section class="algo" id="pcr">
+  <span class="era">1988 · Polymerase chain reaction</span>
+  <h2>A heat-stable polymerase makes copying exponential</h2>
+  <div class="lead"><div class="txt"><p>Each PCR cycle melts double-stranded DNA, lets two primers anneal on either side of a target, and extends them, so the number of copies can double every cycle. The 1988 paper by Saiki and colleagues, with Kary Mullis, replaced the polymerase that heat destroyed each cycle with one from the hot-spring bacterium <i>Thermus aquaticus</i> (Taq), which survives melting. The reaction could now run unattended in a thermal cycler. Growth is exponential only while primers and nucleotides are plentiful; it slows to a plateau. Quantitative PCR uses the cycle at which a signal crosses a threshold (Ct): one cycle earlier means about twice as much starting template.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="PCR amplification curve on a log scale: straight-line exponential growth then a plateau"><line x1="100" y1="450" x2="720" y2="450" stroke="#C9C3B5" stroke-width="2"/><line x1="100" y1="60" x2="100" y2="450" stroke="#C9C3B5" stroke-width="2"/><polyline points="110.0,450.0 127.0,440.8 144.0,431.6 161.0,422.4 178.0,413.3 195.0,404.1 212.0,394.9 229.0,385.7 246.0,376.5 263.0,367.3 280.0,358.2 297.0,349.0 314.0,339.8 331.0,330.6 348.0,321.4 365.0,312.2 382.0,303.0 399.0,293.9 416.0,284.7 433.0,275.5 450.0,266.3 467.0,257.1 484.0,247.9 501.0,238.8 518.0,229.6 535.0,220.4 552.0,211.2 569.0,202.0 586.0,192.8 603.0,183.7 620.0,174.5 637.0,165.3 654.0,156.1 671.0,146.9 688.0,137.8 705.0,128.6" fill="none" stroke="#B4531A" stroke-width="5"/><line x1="100" y1="165" x2="720" y2="165" stroke="#14213D" stroke-dasharray="8 6" stroke-width="2"/><text x="712" y="155" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="20" fill="#14213D">detection threshold</text><text x="410" y="490" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Cycle</text><text x="60" y="255" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257" transform="rotate(-90 60 255)">Copies (log scale)</text><text x="220" y="300" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">×2 per cycle</text><text x="560" y="110" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">plateau</text></svg><figcaption><b>End result.</b> On a log scale, copies rise in a straight line (doubling) until reagents run short. The threshold cycle Ct reads off how much template there was.</figcaption></figure></div></div>
+  <div class="bench" id="b-pcr" tabindex="-1"><div class="inputs"><label>Starting copies<input class="in" id="pc-n" type="number" value="10" min="1"></label><label>Efficiency (0–1)<input class="in" id="pc-e" type="number" value="0.9" step="0.05" min="0.1" max="1"></label><label>Cycles<input class="in" id="pc-c" type="number" value="35" min="5" max="45"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Any stretch of DNA flanked by known sequence could be amplified a billion-fold in hours. PCR feeds nearly every sequencing library made since.</p>
+  <p class="cite">Saiki et al. (1988) Primer-directed enzymatic amplification of DNA with a thermostable DNA polymerase. <i>Science</i> 239:487–491. <a href="https://doi.org/10.1126/science.239.4839.487">doi:10.1126/science.239.4839.487</a> †</p>
+</section>
+<!-- 3 shotgun -->
+<section class="algo" id="shotgun">
+  <span class="era">1995 · Whole-genome shotgun</span>
+  <h2>Random reads cover a genome, and coverage predicts the gaps</h2>
+  <div class="lead"><div class="txt"><p>Fleischmann and colleagues at TIGR sequenced the 1.83-megabase genome of <i>Haemophilus influenzae</i> by shattering it at random, sequencing tens of thousands of fragments and assembling them by overlap, with no map first. Whether this works is a question of coverage. If N reads of length L land at random on a genome of length G, the coverage is c = NL/G, the expected fraction of the genome no read touches is about e<sup>−c</sup>, and the expected number of contigs is about N·e<sup>−c</sup> (Lander and Waterman, 1988). The bench drops reads one at a time and compares what it sees with these formulas.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Random reads stacked over a genome; where no read lands, a gap splits the assembly into contigs"><rect x="60" y="430" width="680" height="16" rx="4" fill="#14213D"/><rect x="73" y="400" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="75" y="374" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="125" y="348" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="127" y="322" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="193" y="400" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="214" y="374" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="215" y="348" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="223" y="322" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="256" y="296" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="297" y="400" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="299" y="374" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="303" y="348" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="325" y="322" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="466" y="400" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="540" y="374" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="541" y="348" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="545" y="322" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="547" y="296" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="595" y="400" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="613" y="270" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="617" y="244" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="622" y="218" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="624" y="374" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="654" y="348" width="80" height="14" rx="3" fill="#B4531A" opacity=".85"/><rect x="392" y="420" width="70" height="36" fill="#fff" stroke="#B4531A" stroke-dasharray="6 4" stroke-width="2"/><text x="427" y="490" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#B4531A">gap</text><text x="400" y="40" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Reads land at random; coverage c = N·L/G</text></svg><figcaption><b>End result.</b> Reads pile up at random. Where none lands, the assembly breaks into separate contigs; more coverage makes gaps rare.</figcaption></figure></div></div>
+  <div class="bench" id="b-shotgun" tabindex="-1"><div class="inputs"><label>Genome length G<input class="in" id="sh-g" type="number" value="300" min="50" max="600"></label><label>Read length L<input class="in" id="sh-l" type="number" value="30" min="5" max="100"></label><label>Reads N<input class="in" id="sh-n" type="number" value="40" min="1" max="200"></label><label>Seed<input class="in" id="sh-s" type="number" value="1"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> The first free-living organism's genome, and proof that random shotgun plus a computer could replace slow clone-by-clone mapping for whole genomes.</p>
+  <p class="cite">Fleischmann et al. (1995) Whole-Genome Random Sequencing and Assembly of Haemophilus influenzae Rd. <i>Science</i> 269:496–512. <a href="https://doi.org/10.1126/science.7542800">doi:10.1126/science.7542800</a> †</p>
+</section>
+<!-- 4 phred -->
+<section class="algo" id="phred">
+  <span class="era">1998 · Base-calling quality</span>
+  <h2>Every base gets an honest error probability</h2>
+  <div class="lead"><div class="txt"><p>Ewing and Green's Phred read the four-colour traces from sequencing machines, called each base, and attached a quality score Q = −10·log<sub>10</sub>(P), where P is the estimated chance the call is wrong. Q20 means a 1-in-100 chance of error and Q30 1-in-1,000. Because the scores were calibrated against known sequence, assemblers such as Phrap could weigh evidence instead of trusting every base, and labs could agree on what a "finished" base meant. FASTQ files still carry Phred scores as one character per base. A common use is trimming the low-quality 3′ end of a read; the bench runs the running-sum trimmer used in BWA.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Phred quality: Q10 means 1 error in 10, Q20 1 in 100, Q30 1 in 1000, Q40 1 in 10,000"><rect x="200" y="90" width="90" height="50" rx="6" fill="#B4531A" opacity="0.40"/><text x="180" y="124" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="28" fill="#14213D" font-weight="600">Q10</text><text x="300" y="124" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">1 error in 10</text><rect x="200" y="185" width="180" height="50" rx="6" fill="#B4531A" opacity="0.58"/><text x="180" y="219" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="28" fill="#14213D" font-weight="600">Q20</text><text x="390" y="219" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">1 error in 100</text><rect x="200" y="280" width="270" height="50" rx="6" fill="#B4531A" opacity="0.76"/><text x="180" y="314" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="28" fill="#14213D" font-weight="600">Q30</text><text x="480" y="314" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">1 error in 1,000</text><rect x="200" y="375" width="360" height="50" rx="6" fill="#B4531A" opacity="0.94"/><text x="180" y="409" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="28" fill="#14213D" font-weight="600">Q40</text><text x="570" y="409" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">1 error in 10,000</text><text x="400" y="490" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#14213D">Q = −10 · log₁₀ P(error)</text></svg><figcaption><b>End result.</b> Each 10 points of Q is a ten-fold drop in error probability.</figcaption></figure></div></div>
+  <div class="bench" id="b-phred" tabindex="-1"><div class="inputs"><label>Quality scores (space-separated)<input class="in w" id="ph-q" value="38 38 37 36 35 33 30 28 22 18 14 25 12 8 6 3" autocomplete="off"></label><label>Trim threshold Q<input class="in" id="ph-t" type="number" value="20" min="2" max="40"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> A shared, calibrated language for base accuracy. Quality scores made automated assembly and finishing standards possible and still travel with every read.</p>
+  <p class="cite">Ewing &amp; Green (1998) Base-Calling of Automated Sequencer Traces Using Phred. II. Error Probabilities. <i>Genome Research</i> 8:186–194. <a href="https://doi.org/10.1101/gr.8.3.186">doi:10.1101/gr.8.3.186</a> †</p>
+</section>
+<!-- 5 hg -->
+<section class="algo" id="hg">
+  <span class="era">2001–2022 · The human genome</span>
+  <h2>Repeats longer than a read are why genomes stayed unfinished</h2>
+  <div class="lead"><div class="txt"><p>The public Human Genome Project (Lander et al., 2001) sequenced mapped clones; Celera (Venter et al., 2001) assembled whole-genome shotgun reads. Both drafts covered most euchromatin but left many gaps, most of them in repeats: segmental duplications, centromeric satellites and ribosomal DNA arrays. An assembler cannot place a read that matches two places equally well. Only reads longer than the repeat, anchored in unique sequence on both sides, resolve it. In 2022 the Telomere-to-Telomere consortium (Nurk et al.) used PacBio HiFi and ultra-long nanopore reads to finish the first gapless human genome, adding about 200 million bases. Population projects such as 1000 Genomes then catalogued variation against the reference.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Two copies of a repeat in a genome: short reads inside the repeat cannot tell the copies apart, long reads span it"><rect x="60" y="250" width="680" height="18" rx="4" fill="#14213D"/><rect x="200" y="246" width="120" height="26" fill="#B4531A"/><rect x="480" y="246" width="120" height="26" fill="#B4531A"/><text x="260" y="300" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#B4531A">repeat R</text><text x="540" y="300" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#B4531A">repeat R</text><rect x="215" y="200" width="70" height="14" rx="3" fill="#888"/><rect x="495" y="200" width="70" height="14" rx="3" fill="#888"/><text x="390" y="180" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">short reads inside R: which copy?</text><rect x="150" y="340" width="230" height="14" rx="3" fill="#178a47"/><rect x="430" y="370" width="230" height="14" rx="3" fill="#178a47"/><text x="400" y="430" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">long reads anchor in unique sequence on both sides</text><text x="400" y="70" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" fill="#14213D">2001 drafts: many gaps · 2022 T2T: none</text></svg><figcaption><b>The problem.</b> Reads that fall inside a repeat fit both copies. Reads that span it, from unique sequence to unique sequence, place it.</figcaption></figure></div></div>
+  <div class="bench" id="b-hg" tabindex="-1"><div class="inputs"><label>Genome (repeats in capitals help)<input class="in w" id="hg-g" value="acgtgGATTACAGATTACAtgcaatcgGATTACAGATTACAcgatt" maxlength="60" autocomplete="off"></label><label>Read length L<input class="in" id="hg-l" type="number" value="8" min="2" max="40"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> A reference for human biology and medicine in 2001, and in 2022 the first complete one, closing the gaps that short reads could not.</p>
+  <p class="cite">International Human Genome Sequencing Consortium et al. (2001) Initial sequencing and analysis of the human genome. <i>Nature</i> 409:860–921. <a href="https://doi.org/10.1038/35057062">doi:10.1038/35057062</a> † · Venter et al. (2001) The Sequence of the Human Genome. <i>Science</i> 291:1304–1351. <a href="https://doi.org/10.1126/science.1058040">doi:10.1126/science.1058040</a> † · Nurk et al. (2022) The complete sequence of a human genome. <i>Science</i> 376:44–53. <a href="https://doi.org/10.1126/science.abj6987">doi:10.1126/science.abj6987</a> † · The 1000 Genomes Project Consortium et al. (2015) A global reference for human genetic variation. <i>Nature</i> 526:68–74. <a href="https://doi.org/10.1038/nature15393">doi:10.1038/nature15393</a> †</p>
+</section>
+<!-- 6 pyro -->
+<section class="algo" id="pyro">
+  <span class="era">2005 · 454 pyrosequencing</span>
+  <h2>Light per flow counts the bases added, and long runs blur</h2>
+  <div class="lead"><div class="txt"><p>Margulies and colleagues at 454 Life Sciences amplified single DNA molecules on beads in emulsion droplets and loaded them into a plate of picolitre wells. Nucleotides then flowed over in a fixed order (T, A, C, G, repeated). When a nucleotide matched the next template base, its incorporation released pyrophosphate, which an enzyme cascade turned into light. Two identical bases in a row give about twice the light. The result is a flowgram, one intensity per flow. Noise grows with the length of a homopolymer run, so the commonest 454 error was miscounting runs such as AAAA versus AAA. The bench builds a flowgram from a template and calls it back.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A flowgram: bar height counts how many identical bases were added in each nucleotide flow"><line x1="80" y1="420" x2="740" y2="420" stroke="#C9C3B5" stroke-width="2"/><rect x="100" y="320" width="50" height="100" fill="#c0392b"/><text x="125" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#c0392b" font-weight="600">T</text><text x="125" y="310" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="20" fill="#3A4257">1</text><rect x="180" y="420" width="50" height="0" fill="#178a47"/><text x="205" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#178a47" font-weight="600">A</text><rect x="260" y="220" width="50" height="200" fill="#1f5fa8"/><text x="285" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#1f5fa8" font-weight="600">C</text><text x="285" y="210" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="20" fill="#3A4257">2</text><rect x="340" y="320" width="50" height="100" fill="#b37400"/><text x="365" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#b37400" font-weight="600">G</text><text x="365" y="310" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="20" fill="#3A4257">1</text><rect x="420" y="420" width="50" height="0" fill="#c0392b"/><text x="445" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#c0392b" font-weight="600">T</text><rect x="500" y="120" width="50" height="300" fill="#178a47"/><text x="525" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#178a47" font-weight="600">A</text><text x="525" y="110" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="20" fill="#3A4257">3</text><rect x="580" y="320" width="50" height="100" fill="#1f5fa8"/><text x="605" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#1f5fa8" font-weight="600">C</text><text x="605" y="310" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="20" fill="#3A4257">1</text><rect x="660" y="420" width="50" height="0" fill="#b37400"/><text x="685" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="26" fill="#b37400" font-weight="600">G</text><text x="400" y="495" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="24" fill="#14213D">reads T CC G AAA C</text><text x="400" y="60" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Light per flow ∝ homopolymer length</text></svg><figcaption><b>End result.</b> A flowgram. Bar height is the number of identical bases added in that flow; empty flows add nothing.</figcaption></figure></div></div>
+  <div class="bench" id="b-pyro" tabindex="-1"><div class="inputs"><label>Template read<input class="in w" id="py-s" value="TCCGAAACTTTTG" maxlength="20" autocomplete="off"></label><label>Flow order<input class="in" id="py-f" value="TACG" maxlength="4" autocomplete="off" style="width:90px"></label><label>Noise per base σ<input class="in" id="py-n" type="number" value="0.12" step="0.02" min="0" max="0.5"></label><label>Seed<input class="in" id="py-r" type="number" value="4"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> The first commercial massively parallel ("next-generation") sequencer: hundreds of thousands of reads in parallel, without cloning in bacteria.</p>
+  <p class="cite">Margulies et al. (2005) Genome sequencing in microfabricated high-density picolitre reactors. <i>Nature</i> 437:376–380. <a href="https://doi.org/10.1038/nature03959">doi:10.1038/nature03959</a> †</p>
+</section>
+<!-- 7 chip -->
+<section class="algo" id="chip">
+  <span class="era">2007 · ChIP-seq</span>
+  <h2>Counting reads against a background finds where proteins bind</h2>
+  <div class="lead"><div class="txt"><p>Chromatin immunoprecipitation (ChIP) pulls down DNA bound by one protein. Johnson, Mortazavi, Myers and Wold sequenced that DNA directly and mapped the reads, finding binding sites of the neural repressor NRSF across the human genome. A binding site shows up as a pile of reads well above what the control (input DNA) predicts. Peak callers such as MACS (2008) ask, bin by bin, how surprising the ChIP count is if reads arrived at the background rate λ: under a Poisson model the chance of k or more reads is P(X ≥ k). The bench scores each bin and keeps those below a p-value cut-off.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="ChIP read pile-up rises over a binding site well above the input control"><polyline points="80,390 88,390 96,390 104,390 112,390 120,390 128,390 136,390 144,390 152,390 160,390 168,390 176,390 184,390 192,390 200,390 208,390 216,390 224,390 232,390 240,390 248,390 256,390 264,390 272,390 280,390 288,389 296,389 304,387 312,384 320,379 328,370 336,356 344,335 352,307 360,272 368,233 376,194 384,161 392,138 400,130 408,138 416,161 424,194 432,233 440,272 448,307 456,335 464,356 472,370 480,379 488,384 496,387 504,389 512,389 520,390 528,390 536,389 544,388 552,385 560,380 568,371 576,358 584,345 592,334 600,330 608,334 616,345 624,358 632,371 640,380 648,385 656,388 664,389 672,390 680,390 688,390 696,390 704,390 712,390 720,390" fill="none" stroke="#B4531A" stroke-width="5"/><polyline points="80,383 88,384 96,386 104,387 112,389 120,391 128,393 136,394 144,395 152,397 160,397 168,398 176,398 184,398 192,397 200,396 208,395 216,393 224,392 232,390 240,388 248,387 256,385 264,384 272,383 280,382 288,382 296,382 304,383 312,383 320,384 328,386 336,387 344,389 352,391 360,392 368,394 376,395 384,397 392,397 400,398 408,398 416,398 424,397 432,396 440,395 448,394 456,392 464,390 472,388 480,387 488,385 496,384 504,383 512,382 520,382 528,382 536,382 544,383 552,384 560,386 568,387 576,389 584,391 592,392 600,394 608,395 616,396 624,397 632,398 640,398 648,398 656,397 664,396 672,395 680,394 688,392 696,390 704,389 712,387 720,385" fill="none" stroke="#14213D" stroke-width="3" stroke-dasharray="8 6"/><line x1="80" y1="420" x2="720" y2="420" stroke="#C9C3B5" stroke-width="2"/><text x="400" y="110" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#B4531A">peak: factor bound here</text><text x="160" y="370" font-family="Inter, Arial, sans-serif" font-size="20" fill="#14213D">input control</text><text x="400" y="470" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">genome position</text></svg><figcaption><b>End result.</b> ChIP reads (solid) pile up over a binding site, far above the input control (dashed).</figcaption></figure></div></div>
+  <div class="bench" id="b-chip" tabindex="-1"><div class="inputs"><label>ChIP reads per bin<input class="in w" id="ch-k" value="3 4 2 5 3 18 31 22 6 3 2 4 9 12 4 3" autocomplete="off"></label><label>Background λ per bin<input class="in" id="ch-l" type="number" value="4" step="0.5" min="0.5"></label><label>p-value cut-off<input class="in" id="ch-p" type="number" value="0.001" step="0.0005" min="0.00001" max="0.1"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Genome-wide maps of protein–DNA binding at high resolution from one sequencing run, replacing tiling microarrays. ENCODE and countless epigenomics studies followed.</p>
+  <p class="cite">Johnson et al. (2007) Genome-Wide Mapping of in Vivo Protein-DNA Interactions. <i>Science</i> 316:1497–1502. <a href="https://doi.org/10.1126/science.1141319">doi:10.1126/science.1141319</a> † · Zhang et al. (2008) Model-based Analysis of ChIP-Seq (MACS). <i>Genome Biology</i> 9:R137. <a href="https://doi.org/10.1186/gb-2008-9-9-r137">doi:10.1186/gb-2008-9-9-r137</a> †</p>
+</section>
+<!-- 8 illumina -->
+<section class="algo" id="illumina">
+  <span class="era">2008 · Illumina sequencing by synthesis</span>
+  <h2>One base per cycle, until the molecules fall out of step</h2>
+  <div class="lead"><div class="txt"><p>Bentley and colleagues sequenced a whole human genome on the Solexa (later Illumina) platform. Single molecules are copied in place into clusters of about a thousand identical strands on a flow cell. Each cycle adds one fluorescent nucleotide with a reversible terminator, images the four colours, then cleaves dye and terminator so the next base can be added. Reads are short because chemistry is imperfect: each cycle a few strands in a cluster fail to extend (phasing) or jump ahead (prephasing). The cluster's signal becomes a blend of neighbouring positions and quality falls with cycle number. The bench follows the fraction of strands at each position cycle by cycle.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Four-colour images of a flow cell over successive cycles; each cluster lights up in the colour of its next base"><rect x="40" y="120" width="170" height="170" rx="10" fill="#0b1f4b"/><circle cx="125" cy="231" r="11" fill="#b37400"/><circle cx="67" cy="259" r="11" fill="#c0392b"/><circle cx="123" cy="153" r="11" fill="#1f5fa8"/><circle cx="100" cy="168" r="11" fill="#178a47"/><circle cx="155" cy="260" r="11" fill="#1f5fa8"/><circle cx="123" cy="237" r="11" fill="#b37400"/><text x="125" y="320" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">cycle 1</text><rect x="225" y="120" width="170" height="170" rx="10" fill="#0b1f4b"/><circle cx="310" cy="231" r="11" fill="#178a47"/><circle cx="252" cy="259" r="11" fill="#c0392b"/><circle cx="308" cy="153" r="11" fill="#178a47"/><circle cx="285" cy="168" r="11" fill="#b37400"/><circle cx="340" cy="260" r="11" fill="#c0392b"/><circle cx="308" cy="237" r="11" fill="#1f5fa8"/><text x="310" y="320" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">cycle 2</text><rect x="410" y="120" width="170" height="170" rx="10" fill="#0b1f4b"/><circle cx="495" cy="231" r="11" fill="#c0392b"/><circle cx="437" cy="259" r="11" fill="#178a47"/><circle cx="493" cy="153" r="11" fill="#b37400"/><circle cx="470" cy="168" r="11" fill="#b37400"/><circle cx="525" cy="260" r="11" fill="#178a47"/><circle cx="493" cy="237" r="11" fill="#c0392b"/><text x="495" y="320" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">cycle 3</text><rect x="595" y="120" width="170" height="170" rx="10" fill="#0b1f4b"/><circle cx="680" cy="231" r="11" fill="#1f5fa8"/><circle cx="622" cy="259" r="11" fill="#b37400"/><circle cx="678" cy="153" r="11" fill="#c0392b"/><circle cx="655" cy="168" r="11" fill="#1f5fa8"/><circle cx="710" cy="260" r="11" fill="#178a47"/><circle cx="678" cy="237" r="11" fill="#c0392b"/><text x="680" y="320" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">cycle 4</text><text x="400" y="80" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">One base per cycle: add, image, cleave the terminator</text><text x="400" y="400" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="24" fill="#14213D">cluster 1 reads G A T C</text></svg><figcaption><b>End result.</b> Each cluster flashes the colour of its next base every cycle; stacking the images reads every cluster at once.</figcaption></figure></div></div>
+  <div class="bench" id="b-illumina" tabindex="-1"><div class="inputs"><label>Cluster sequence<input class="in w" id="il-s" value="GATCCATTGACGTAGC" maxlength="24" autocomplete="off"></label><label>Phasing (lag) per cycle<input class="in" id="il-p" type="number" value="0.04" step="0.01" min="0" max="0.3"></label><label>Prephasing (lead)<input class="in" id="il-q" type="number" value="0.02" step="0.01" min="0" max="0.3"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Billions of short, accurate reads per run; the cost of a human genome fell from millions of dollars toward hundreds within a decade.</p>
+  <p class="cite">Bentley et al. (2008) Accurate whole human genome sequencing using reversible terminator chemistry. <i>Nature</i> 456:53–59. <a href="https://doi.org/10.1038/nature07517">doi:10.1038/nature07517</a> †</p>
+</section>
+<!-- 9 rnaseq -->
+<section class="algo" id="rnaseq">
+  <span class="era">2008 · RNA-seq</span>
+  <h2>Dividing by length and depth makes read counts comparable</h2>
+  <div class="lead"><div class="txt"><p>Mortazavi and colleagues sequenced the RNA of mouse tissues and counted reads per gene. Two biases had to be removed before genes or samples could be compared: longer transcripts collect more reads, and deeper sequencing gives more reads overall. Their measure, reads per kilobase of transcript per million mapped reads (RPKM), divides by both. Transcripts per million (TPM) reverses the order, length first and then depth, so that the values in every sample sum to one million and proportions compare cleanly. The bench computes both from counts and lengths you can edit.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A long gene collects more reads than a short gene at the same expression; dividing by length corrects this"><rect x="100" y="150" width="560" height="20" rx="4" fill="#14213D"/><rect x="105" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="138" y="104" width="34" height="12" rx="3" fill="#B4531A"/><rect x="170" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="202" y="104" width="34" height="12" rx="3" fill="#B4531A"/><rect x="235" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="268" y="104" width="34" height="12" rx="3" fill="#B4531A"/><rect x="300" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="332" y="104" width="34" height="12" rx="3" fill="#B4531A"/><rect x="365" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="398" y="104" width="34" height="12" rx="3" fill="#B4531A"/><rect x="430" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="462" y="104" width="34" height="12" rx="3" fill="#B4531A"/><rect x="495" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="528" y="104" width="34" height="12" rx="3" fill="#B4531A"/><rect x="560" y="122" width="34" height="12" rx="3" fill="#B4531A"/><rect x="592" y="104" width="34" height="12" rx="3" fill="#B4531A"/><text x="100" y="202" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">long gene: 16 reads</text><rect x="100" y="320" width="200" height="20" rx="4" fill="#14213D"/><rect x="105" y="292" width="34" height="12" rx="3" fill="#B4531A"/><rect x="132" y="274" width="34" height="12" rx="3" fill="#B4531A"/><rect x="158" y="292" width="34" height="12" rx="3" fill="#B4531A"/><rect x="185" y="274" width="34" height="12" rx="3" fill="#B4531A"/><rect x="212" y="292" width="34" height="12" rx="3" fill="#B4531A"/><rect x="238" y="274" width="34" height="12" rx="3" fill="#B4531A"/><text x="100" y="372" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">short gene: 6 reads</text><text x="400" y="480" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Same reads per kilobase → same expression</text></svg><figcaption><b>The problem.</b> A long gene collects more reads than a short one at the same expression level; normalizing by length and depth fixes that.</figcaption></figure></div></div>
+  <div class="bench" id="b-rnaseq" tabindex="-1"><div class="inputs"><label>Gene lengths (bp)<input class="in w" id="rn-l" value="2000 4000 1000 500" autocomplete="off"></label><label>Read counts<input class="in w" id="rn-c" value="400 800 50 300" autocomplete="off"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Expression of every gene, and of new transcripts and splice forms, measured by counting rather than by hybridization to fixed probes.</p>
+  <p class="cite">Mortazavi et al. (2008) Mapping and quantifying mammalian transcriptomes by RNA-Seq. <i>Nature Methods</i> 5:621–628. <a href="https://doi.org/10.1038/nmeth.1226">doi:10.1038/nmeth.1226</a> † · Li &amp; Dewey (2011) RSEM: accurate transcript quantification from RNA-Seq data with or without a reference genome. <i>BMC Bioinformatics</i> 12:323. <a href="https://doi.org/10.1186/1471-2105-12-323">doi:10.1186/1471-2105-12-323</a> †</p>
+</section>
+<!-- 10 smrt -->
+<section class="algo" id="smrt">
+  <span class="era">2009 · PacBio single-molecule real-time sequencing</span>
+  <h2>Random errors vanish when the same molecule is read again</h2>
+  <div class="lead"><div class="txt"><p>Eid and colleagues at Pacific Biosciences watched a single polymerase copy DNA in real time inside a zero-mode waveguide, a well so small that only the nucleotide being incorporated glows. Reads ran to thousands of bases, but each pass was error-prone (roughly 10–15%, mostly insertions and deletions). Because those errors fall at random, reading a circular template many times and voting gives an accurate consensus; PacBio's later HiFi reads use this circular consensus to reach above 99.9%. This bench uses substitution errors only, so that passes line up base by base; real indels need alignment before voting.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A circular SMRTbell template read around several times; votes across passes give an accurate consensus"><ellipse cx="400" cy="240" rx="230" ry="110" fill="none" stroke="#14213D" stroke-width="16"/><circle cx="630" cy="240" r="26" fill="#B4531A"/><text x="680" y="248" font-family="Inter, Arial, sans-serif" font-size="20" fill="#B4531A">polymerase</text><text x="400" y="248" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">insert read on each pass</text><text x="400" y="440" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">~10–15% errors per pass, random → consensus &gt;99%</text></svg><figcaption><b>The idea.</b> A circular template passes the polymerase again and again; independent random errors are outvoted.</figcaption></figure></div></div>
+  <div class="bench" id="b-smrt" tabindex="-1"><div class="inputs"><label>True insert<input class="in w" id="sm-s" value="ACGTTGCAAGTCCTGA" maxlength="24" autocomplete="off"></label><label>Error rate per base<input class="in" id="sm-e" type="number" value="0.15" step="0.01" min="0" max="0.5"></label><label>Passes<input class="in" id="sm-n" type="number" value="7" min="1" max="15"></label><label>Seed<input class="in" id="sm-r" type="number" value="3"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Long single-molecule reads that span repeats; with circular consensus they became both long and accurate, a key input to the first complete human genome.</p>
+  <p class="cite">Eid et al. (2009) Real-Time DNA Sequencing from Single Polymerase Molecules. <i>Science</i> 323:133–138. <a href="https://doi.org/10.1126/science.1162986">doi:10.1126/science.1162986</a> †</p>
+</section>
+<!-- 11 nanopore -->
+<section class="algo" id="nanopore">
+  <span class="era">2009–2018 · Nanopore sequencing</span>
+  <h2>Decoding a current trace means finding the most likely path of k-mers</h2>
+  <div class="lead"><div class="txt"><p>As DNA is pulled through a protein pore, the ionic current depends on the few bases inside it at that moment. Clarke and colleagues (2009) showed that an engineered α-haemolysin pore could tell individual bases apart; Oxford Nanopore built this into portable sequencers, and Jain and colleagues (2018) assembled a human genome with reads over 100 kilobases. Each current level reflects a k-mer, and consecutive k-mers overlap by k−1 bases, so decoding is a hidden Markov model problem: Viterbi dynamic programming finds the k-mer path that best explains the levels. Modern basecallers use neural networks, but early ones worked this way. The bench uses k = 2 and 16 states.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Current through a nanopore steps between levels as DNA ratchets through; each level reflects the few bases in the pore"><rect x="340" y="40" width="40" height="140" fill="#14213D"/><rect x="420" y="40" width="40" height="140" fill="#14213D"/><path d="M400 20 V200" stroke="#B4531A" stroke-width="6"/><text x="480" y="120" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">a few bases sit in the pore</text><polyline points="80,340 160,340 160,290 237,290 237,320 317,320 317,260 394,260 394,350 445,350 445,280 497,280 497,310 549,310 549,330 610,330 610,270 686,270" fill="none" stroke="#B4531A" stroke-width="4"/><text x="400" y="500" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">current (pA) over time</text></svg><figcaption><b>The signal.</b> Current steps between levels as the strand ratchets through; each level reflects the bases in the pore.</figcaption></figure></div></div>
+  <div class="bench" id="b-nanopore" tabindex="-1"><div class="inputs"><label>True sequence<input class="in w" id="np-s" value="GATTACAGC" maxlength="14" autocomplete="off"></label><label>Noise σ (pA)<input class="in" id="np-n" type="number" value="2" step="1" min="0" max="20"></label><label>Seed<input class="in" id="np-r" type="number" value="2"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Very long reads from a pocket-sized device, read in real time, including base modifications such as methylation straight from the native DNA.</p>
+  <p class="cite">Clarke et al. (2009) Continuous base identification for single-molecule nanopore DNA sequencing. <i>Nature Nanotechnology</i> 4:265–270. <a href="https://doi.org/10.1038/nnano.2009.12">doi:10.1038/nnano.2009.12</a> † · Jain et al. (2018) Nanopore sequencing and assembly of a human genome with ultra-long reads. <i>Nature Biotechnology</i> 36:338–345. <a href="https://doi.org/10.1038/nbt.4060">doi:10.1038/nbt.4060</a> †</p>
+</section>
+<!-- 12 hic -->
+<section class="algo" id="hic">
+  <span class="era">2009 · Hi-C</span>
+  <h2>Contact maps reveal how the genome folds into compartments</h2>
+  <div class="lead"><div class="txt"><p>Hi-C cross-links DNA that is close in 3D space, cuts it, ligates the touching ends and sequences the junctions, so every read pair is a contact between two genomic loci. Lieberman-Aiden and colleagues binned these contacts into a genome-wide matrix. Contacts fall off with genomic distance, so they divided each cell by the average at that distance (observed/expected), correlated the rows, and took the first principal component. Its sign split the genome into two compartments: A, open and gene-rich, and B, closed and gene-poor. The bench simulates a map from a compartment pattern you choose and recovers it.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A Hi-C contact map: strongest near the diagonal, with a checkerboard where A compartments contact A and B contact B"><rect x="208" y="40" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="232" y="40" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="256" y="40" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="280" y="40" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="304" y="40" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="328" y="40" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="352" y="40" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="376" y="40" width="24" height="24" fill="#B4531A" opacity="0.07"/><rect x="400" y="40" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="424" y="40" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="448" y="40" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="472" y="40" width="24" height="24" fill="#B4531A" opacity="0.13"/><rect x="496" y="40" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="520" y="40" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="544" y="40" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="568" y="40" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="208" y="64" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="232" y="64" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="256" y="64" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="280" y="64" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="304" y="64" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="328" y="64" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="352" y="64" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="376" y="64" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="400" y="64" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="424" y="64" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="448" y="64" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="472" y="64" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="496" y="64" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="520" y="64" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="544" y="64" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="568" y="64" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="208" y="88" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="232" y="88" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="256" y="88" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="280" y="88" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="304" y="88" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="328" y="88" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="352" y="88" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="376" y="88" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="400" y="88" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="424" y="88" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="448" y="88" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="472" y="88" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="496" y="88" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="520" y="88" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="544" y="88" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="568" y="88" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="208" y="112" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="232" y="112" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="256" y="112" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="280" y="112" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="304" y="112" width="24" height="24" fill="#B4531A" opacity="0.30"/><rect x="328" y="112" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="352" y="112" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="376" y="112" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="400" y="112" width="24" height="24" fill="#B4531A" opacity="0.27"/><rect x="424" y="112" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="448" y="112" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="472" y="112" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="496" y="112" width="24" height="24" fill="#B4531A" opacity="0.06"/><rect x="520" y="112" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="544" y="112" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="568" y="112" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="208" y="136" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="232" y="136" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="256" y="136" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="280" y="136" width="24" height="24" fill="#B4531A" opacity="0.30"/><rect x="304" y="136" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="328" y="136" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="352" y="136" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="376" y="136" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="400" y="136" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="424" y="136" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="448" y="136" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="472" y="136" width="24" height="24" fill="#B4531A" opacity="0.07"/><rect x="496" y="136" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="520" y="136" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="544" y="136" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="568" y="136" width="24" height="24" fill="#B4531A" opacity="0.13"/><rect x="208" y="160" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="232" y="160" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="256" y="160" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="280" y="160" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="304" y="160" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="328" y="160" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="352" y="160" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="376" y="160" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="400" y="160" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="424" y="160" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="448" y="160" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="472" y="160" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="496" y="160" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="520" y="160" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="544" y="160" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="568" y="160" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="208" y="184" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="232" y="184" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="256" y="184" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="280" y="184" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="304" y="184" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="328" y="184" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="352" y="184" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="376" y="184" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="400" y="184" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="424" y="184" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="448" y="184" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="472" y="184" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="496" y="184" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="520" y="184" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="544" y="184" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="568" y="184" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="208" y="208" width="24" height="24" fill="#B4531A" opacity="0.07"/><rect x="232" y="208" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="256" y="208" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="280" y="208" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="304" y="208" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="328" y="208" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="352" y="208" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="376" y="208" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="400" y="208" width="24" height="24" fill="#B4531A" opacity="0.30"/><rect x="424" y="208" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="448" y="208" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="472" y="208" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="496" y="208" width="24" height="24" fill="#B4531A" opacity="0.27"/><rect x="520" y="208" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="544" y="208" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="568" y="208" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="208" y="232" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="232" y="232" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="256" y="232" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="280" y="232" width="24" height="24" fill="#B4531A" opacity="0.27"/><rect x="304" y="232" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="328" y="232" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="352" y="232" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="376" y="232" width="24" height="24" fill="#B4531A" opacity="0.30"/><rect x="400" y="232" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="424" y="232" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="448" y="232" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="472" y="232" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="496" y="232" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="520" y="232" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="544" y="232" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="568" y="232" width="24" height="24" fill="#B4531A" opacity="0.07"/><rect x="208" y="256" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="232" y="256" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="256" y="256" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="280" y="256" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="304" y="256" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="328" y="256" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="352" y="256" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="376" y="256" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="400" y="256" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="424" y="256" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="448" y="256" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="472" y="256" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="496" y="256" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="520" y="256" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="544" y="256" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="568" y="256" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="208" y="280" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="232" y="280" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="256" y="280" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="280" y="280" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="304" y="280" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="328" y="280" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="352" y="280" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="376" y="280" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="400" y="280" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="424" y="280" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="448" y="280" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="472" y="280" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="496" y="280" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="520" y="280" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="544" y="280" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="568" y="280" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="208" y="304" width="24" height="24" fill="#B4531A" opacity="0.13"/><rect x="232" y="304" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="256" y="304" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="280" y="304" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="304" y="304" width="24" height="24" fill="#B4531A" opacity="0.07"/><rect x="328" y="304" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="352" y="304" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="376" y="304" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="400" y="304" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="424" y="304" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="448" y="304" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="472" y="304" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="496" y="304" width="24" height="24" fill="#B4531A" opacity="0.30"/><rect x="520" y="304" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="544" y="304" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="568" y="304" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="208" y="328" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="232" y="328" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="256" y="328" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="280" y="328" width="24" height="24" fill="#B4531A" opacity="0.06"/><rect x="304" y="328" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="328" y="328" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="352" y="328" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="376" y="328" width="24" height="24" fill="#B4531A" opacity="0.27"/><rect x="400" y="328" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="424" y="328" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="448" y="328" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="472" y="328" width="24" height="24" fill="#B4531A" opacity="0.30"/><rect x="496" y="328" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="520" y="328" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="544" y="328" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="568" y="328" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="208" y="352" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="232" y="352" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="256" y="352" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="280" y="352" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="304" y="352" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="328" y="352" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="352" y="352" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="376" y="352" width="24" height="24" fill="#B4531A" opacity="0.23"/><rect x="400" y="352" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="424" y="352" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="448" y="352" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="472" y="352" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="496" y="352" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="520" y="352" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="544" y="352" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="568" y="352" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="208" y="376" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="232" y="376" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="256" y="376" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="280" y="376" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="304" y="376" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="328" y="376" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="352" y="376" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="376" y="376" width="24" height="24" fill="#B4531A" opacity="0.20"/><rect x="400" y="376" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="424" y="376" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="448" y="376" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="472" y="376" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="496" y="376" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="520" y="376" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="544" y="376" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="568" y="376" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="208" y="400" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="232" y="400" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="256" y="400" width="24" height="24" fill="#B4531A" opacity="0.04"/><rect x="280" y="400" width="24" height="24" fill="#B4531A" opacity="0.05"/><rect x="304" y="400" width="24" height="24" fill="#B4531A" opacity="0.13"/><rect x="328" y="400" width="24" height="24" fill="#B4531A" opacity="0.15"/><rect x="352" y="400" width="24" height="24" fill="#B4531A" opacity="0.16"/><rect x="376" y="400" width="24" height="24" fill="#B4531A" opacity="0.18"/><rect x="400" y="400" width="24" height="24" fill="#B4531A" opacity="0.07"/><rect x="424" y="400" width="24" height="24" fill="#B4531A" opacity="0.09"/><rect x="448" y="400" width="24" height="24" fill="#B4531A" opacity="0.10"/><rect x="472" y="400" width="24" height="24" fill="#B4531A" opacity="0.12"/><rect x="496" y="400" width="24" height="24" fill="#B4531A" opacity="0.40"/><rect x="520" y="400" width="24" height="24" fill="#B4531A" opacity="0.53"/><rect x="544" y="400" width="24" height="24" fill="#B4531A" opacity="0.80"/><rect x="568" y="400" width="24" height="24" fill="#B4531A" opacity="1.00"/><rect x="208" y="440" width="24" height="14" fill="#B4531A"/><rect x="232" y="440" width="24" height="14" fill="#B4531A"/><rect x="256" y="440" width="24" height="14" fill="#B4531A"/><rect x="280" y="440" width="24" height="14" fill="#B4531A"/><rect x="304" y="440" width="24" height="14" fill="#14213D"/><rect x="328" y="440" width="24" height="14" fill="#14213D"/><rect x="352" y="440" width="24" height="14" fill="#14213D"/><rect x="376" y="440" width="24" height="14" fill="#14213D"/><rect x="400" y="440" width="24" height="14" fill="#B4531A"/><rect x="424" y="440" width="24" height="14" fill="#B4531A"/><rect x="448" y="440" width="24" height="14" fill="#B4531A"/><rect x="472" y="440" width="24" height="14" fill="#B4531A"/><rect x="496" y="440" width="24" height="14" fill="#14213D"/><rect x="520" y="440" width="24" height="14" fill="#14213D"/><rect x="544" y="440" width="24" height="14" fill="#14213D"/><rect x="568" y="440" width="24" height="14" fill="#14213D"/><text x="400" y="490" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">compartments: A (open) and B (closed)</text></svg><figcaption><b>End result.</b> Contacts are strongest along the diagonal; the checkerboard shows A regions touching A and B touching B.</figcaption></figure></div></div>
+  <div class="bench" id="b-hic" tabindex="-1"><div class="inputs"><label>Compartments (A/B per bin)<input class="in w" id="hc-c" value="AAABBBAAABBBBAAA" maxlength="24" autocomplete="off"></label><label>Compartment strength<input class="in" id="hc-s" type="number" value="0.5" step="0.1" min="0" max="0.9"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Genome-wide 3D structure from sequencing: compartments, and later topological domains and loops, became measurable and comparable between cell types.</p>
+  <p class="cite">Lieberman-Aiden et al. (2009) Comprehensive Mapping of Long-Range Interactions Reveals Folding Principles of the Human Genome. <i>Science</i> 326:289–293. <a href="https://doi.org/10.1126/science.1181369">doi:10.1126/science.1181369</a> †</p>
+</section>
+</main>
+<footer class="band">
+  <p>Authors: Alyssa Obermayer and Timothy Shaw · <a href="https://shawlab-moffitt.github.io/LabWebsite/">Shaw Lab at Moffitt</a> · <a href="https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/">Bioinformatics History Timeline</a></p>
+  <p>† The method is summarized from standard accounts; the paper was not re-read in full for this page. DOIs were checked against Crossref.</p>
+  <p>All inputs and parameters are small teaching examples. Every number on the benches is computed live in your browser by the code that runs the steps.</p>
+</footer>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,al,mx)=>String(s).toUpperCase().replace(new RegExp('[^'+al+']','g'),'').slice(0,mx);
+const B=s=>[...s].map(c=>c==='-'?'<i class="gp">-</i>':`<i class="b${c}">${c}</i>`).join('');
+const n0=v=>(v<0?'−':'')+Math.abs(v);
+const f2=v=>v===-Infinity?'−∞':(v<0?'−':'')+Math.abs(v).toFixed(2);
+const fv=v=>v===null||v===undefined?'':(Number.isInteger(v)?n0(v):f2(v));
+const sg=v=>v<0?'−'+Math.abs(v):'+'+v;
+const num=(el,id,d,lo,hi)=>{let v=parseFloat($(id,el).value);if(!isFinite(v))v=d;return Math.min(hi,Math.max(lo,v));};
+
+document.querySelectorAll('.ctl').forEach(c=>c.innerHTML='<button data-a="first" aria-label="First step">⏮</button><button data-a="prev">◀ Back</button><button data-a="play" class="pri">Play</button><button data-a="next">Step ▶</button><button data-a="last" aria-label="Last step">⏭</button><input class="rng" type="range" min="0" value="0" aria-label="Scrub through steps"><span class="cnt"></span><select class="spd" aria-label="Playback speed"><option value="900">Slow</option><option value="400" selected>Normal</option><option value="120">Fast</option></select>');
+
+function stepper(id,code,build,render){
+  const el=document.getElementById(id),pre=$('.code',el),view=$('.view',el),say=$('.say',el),rng=$('.rng',el),cnt=$('.cnt',el),play=$('[data-a=play]',el);
+  pre.innerHTML=code.map((l,i)=>`<span class="ln" data-i="${i+1}"><b>${i+1}</b>${esc(l)}</span>`).join('');
+  let F=[],k=0,t=null;
+  const show=()=>{const f=F[k]||{msg:'',lines:[]};
+    pre.querySelectorAll('.ln').forEach(s=>s.classList.toggle('on',(f.lines||[]).includes(+s.dataset.i)));
+    try{view.innerHTML=f.err?'':render(f,k,F);}catch(e){view.textContent='Could not draw this step.';console.error(e);}
+    say.innerHTML=f.msg;rng.max=Math.max(0,F.length-1);rng.value=k;cnt.textContent=`Step ${k+1} / ${F.length}`;};
+  const stop=()=>{clearInterval(t);t=null;play.textContent='Play';};
+  const go=d=>{k=Math.max(0,Math.min(F.length-1,k+d));show();};
+  const rebuild=()=>{stop();try{F=build(el);if(!F.length)throw Error('Nothing to show for this input.');}catch(e){F=[{msg:esc(e.message),lines:[],err:1}];console.error(e);}k=0;show();};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;el.focus({preventScroll:true});
+    if(a==='next'){stop();go(1)}else if(a==='prev'){stop();go(-1)}else if(a==='first'){stop();k=0;show()}else if(a==='last'){stop();k=F.length-1;show()}
+    else if(a==='play'){if(t){stop();return}if(k>=F.length-1)k=0;play.textContent='Pause';t=setInterval(()=>{if(k>=F.length-1){stop();return}go(1)},+$('.spd',el).value||400)}});
+  rng.addEventListener('input',()=>{stop();k=+rng.value;show()});
+  el.querySelectorAll('.in').forEach(i=>i.addEventListener('change',rebuild));
+  el.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'){stop();go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){stop();go(-1);e.preventDefault()}});
+  rebuild();
+}
+
+
+/* ===== shared helpers for this page ===== */
+const rng=seed=>{let a=(seed|0)+0x6D2B79F5;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+const gauss=r=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const nums=s=>String(s).split(/[\s,;]+/).filter(x=>x!=='').map(Number).filter(v=>isFinite(v));
+const COLS={A:'var(--bA)',C:'var(--bC)',G:'var(--bG)',T:'var(--bT)'};
+const fx=(v,d=2)=>(+v).toFixed(d);
+const sci=v=>v===0?'0':(Math.abs(v)<1e-3||Math.abs(v)>=1e6)?v.toExponential(2).replace('e','×10^'):fx(v,v<1?4:1);
+
+
+/* ---------- 1 Sanger ---------- */
+stepper('b-sanger',[
+'function SangerRead(newStrand, p)',
+'  for i ← 1 to length(newStrand)',
+'    X ← newStrand[i]          // the base added at i',
+'    lane X gets a band of length i',
+'    intensity ∝ p · (1 − p)^(i − 1)',
+'  run the gel: short fragments travel farthest',
+'  for each band from shortest to longest',
+'    append its lane letter to the read',
+'  return read'],
+el=>{const s=clean($('#sg-s',el).value,'ACGT',16),p=num(el,'#sg-p',0.1,0.01,0.5);if(s.length<2)throw Error('Enter at least two bases (A, C, G, T).');
+ const fr=[],bands=[];
+ fr.push({s,bands:[],read:'',lines:[1],msg:`Four reactions, each with a fraction p = ${p} of one dideoxy base. Every time the polymerase reaches a position, a fraction p of strands stop there.`});
+ for(let i=0;i<s.length;i++){const w=p*Math.pow(1-p,i);bands.push({i,b:s[i],w});
+  fr.push({s,bands:bands.slice(),read:'',cur:i,lines:[2,3,4,5],msg:`Position ${i+1} is <b>${s[i]}</b>, so lane dd${s[i]} gains a band of length ${i+1}. Its relative intensity is p(1−p)^${i} = <b>${fx(w,3)}</b>: fewer strands survive to longer lengths.`});}
+ let read='';
+ fr.push({s,bands,read,lines:[6],msg:'Electrophoresis sorts the fragments by length. The shortest band is at the bottom.'});
+ for(let i=0;i<s.length;i++){read+=s[i];fr.push({s,bands,read,cur:i,reading:1,lines:[7,8],msg:`Band ${i+1} from the bottom sits in lane <b>${s[i]}</b>. Read so far: ${B(read)}`});}
+ fr.push({s,bands,read,lines:[9],msg:`The read is ${B(read)}, the same as the strand the polymerase made: the complement of the template.`});return fr;},
+f=>{const n=f.s.length,H=Math.max(260,n*22+60),mx=Math.max(...f.bands.map(b=>b.w),1e-9);let g=`<svg viewBox="0 0 360 ${H}" role="img" aria-label="Sequencing gel">`;
+ g+=`<rect x="40" y="26" width="250" height="${H-40}" rx="6" fill="var(--pan)" stroke="var(--line)"/>`;
+ [...'ACGT'].forEach((b,k)=>g+=`<text x="${75+k*60}" y="18" text-anchor="middle" font-size="14" font-weight="600" fill="${COLS[b]}">dd${b}</text>`);
+ f.bands.forEach(bd=>{const y=H-30-bd.i*((H-70)/Math.max(1,n-1)),x=50+'ACGT'.indexOf(bd.b)*60,on=f.cur===bd.i;
+  g+=`<rect x="${x}" y="${y-6}" width="50" height="11" rx="3" fill="${COLS[bd.b]}" opacity="${(0.25+0.75*bd.w/mx).toFixed(2)}" ${on?'stroke="var(--acc)" stroke-width="3"':''}/>`;
+  g+=`<text x="300" y="${y+4}" font-size="12" fill="var(--mut)">${bd.i+1}</text>`;});
+ g+='</svg>';return `<div class="two"><div>${g}</div><div><div class="lab">Read (bottom → top)</div><pre class="aln">${B(f.read)||'&nbsp;'}</pre><div class="lab">Strand made</div><pre class="aln">${B(f.s)}</pre></div></div>`;});
+
+/* ---------- 2 PCR ---------- */
+stepper('b-pcr',[
+'function PCR(N0, E, cycles, K)',
+'  N ← N0',
+'  for c ← 1 to cycles',
+'    melt, anneal primers, extend with Taq',
+'    E_c ← E · (1 − N / K)     // reagents run out',
+'    N ← N · (1 + E_c)',
+'    if N first passes threshold: Ct ← c',
+'  return N, Ct'],
+el=>{const N0=num(el,'#pc-n',10,1,1e9),E=num(el,'#pc-e',0.9,0.1,1),C=Math.round(num(el,'#pc-c',35,5,45)),K=1e12,T=1e9;let N=N0,ct=null;const fr=[],H=[N];
+ fr.push({H:H.slice(),ct,lines:[1,2],msg:`Start with ${N0} template copies. Efficiency ${E} means each copy is duplicated with probability ${E} per cycle; the plateau is set at 10^12 copies.`});
+ for(let c=1;c<=C;c++){const Ec=E*(1-N/K),old=N;N=N*(1+Ec);H.push(N);let hit=false;if(ct===null&&N>=T){ct=c;hit=true;}
+  fr.push({H:H.slice(),ct,c,lines:hit?[3,4,5,6,7]:[3,4,5,6],msg:`Cycle ${c}: effective efficiency ${fx(Ec,3)}, copies ${sci(old)} → <b>${sci(N)}</b>.${hit?` Signal crosses the threshold (10^9): <b>Ct = ${c}</b>.`:''}`});}
+ fr.push({H,ct,lines:[8],msg:ct?`Ct = ${ct}. With ten times more template the curve would cross about log₂(10)/log₂(1+E) ≈ ${fx(Math.log(10)/Math.log(1+E),1)} cycles earlier.`:'The signal never reached the threshold: add cycles or template.'});return fr;},
+f=>{const W=420,Hh=220,C=f.H.length-1,X=i=>40+(W-60)*i/Math.max(1,(+$('#pc-c').value||35)),Y=v=>Hh-25-(Hh-45)*Math.log10(Math.max(1,v))/12;
+ const pts=f.H.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+ let g=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Copies by cycle"><line x1="40" x2="${W-20}" y1="${Hh-25}" y2="${Hh-25}" stroke="var(--line)"/><line x1="40" x2="40" y1="15" y2="${Hh-25}" stroke="var(--line)"/>`;
+ [0,3,6,9,12].forEach(e=>g+=`<text x="34" y="${Y(10**e)+4}" font-size="11" text-anchor="end" fill="var(--mut)">10^${e}</text>`);
+ g+=`<line x1="40" x2="${W-20}" y1="${Y(1e9)}" y2="${Y(1e9)}" stroke="var(--ink)" stroke-dasharray="5 4"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+ if(f.ct)g+=`<line x1="${X(f.ct)}" x2="${X(f.ct)}" y1="${Y(1e9)}" y2="${Hh-25}" stroke="var(--acc)" stroke-dasharray="3 3"/><text x="${X(f.ct)}" y="${Hh-8}" font-size="12" text-anchor="middle" fill="var(--acc)">Ct ${f.ct}</text>`;
+ return g+'</svg>';});
+
+/* ---------- 3 shotgun ---------- */
+stepper('b-shotgun',[
+'function Shotgun(G, L, N)',
+'  coverage[1..G] ← 0',
+'  repeat N times',
+'    start ← random position',
+'    coverage[start .. start+L−1] += 1',
+'  contigs ← runs of covered positions',
+'  compare: c = N·L/G, uncovered ≈ e^(−c),',
+'           contigs ≈ N·e^(−c)'],
+el=>{const G=Math.round(num(el,'#sh-g',300,50,600)),L=Math.round(num(el,'#sh-l',30,5,Math.min(100,G))),N=Math.round(num(el,'#sh-n',40,1,200)),r=rng(num(el,'#sh-s',1,-1e9,1e9));
+ const cov=Array(G).fill(0),reads=[],fr=[];const stat=()=>{let unc=0,ctg=0,inr=false;for(const v of cov){if(v>0){if(!inr){ctg++;inr=true}}else{unc++;inr=false}}return{unc,ctg};};
+ fr.push({cov:cov.slice(),reads:[],G,L,lines:[1,2],msg:`A genome of ${G} bases and reads of ${L} bases. Final coverage will be c = ${N}×${L}/${G} = <b>${fx(N*L/G)}</b>.`});
+ for(let k=0;k<N;k++){const st=Math.floor(r()*(G-L+1));reads.push(st);for(let i=st;i<st+L;i++)cov[i]++;const s=stat(),c=(k+1)*L/G;
+  fr.push({cov:cov.slice(),reads:reads.slice(),G,L,cur:k,lines:[3,4,5,6],msg:`Read ${k+1} lands at ${st+1}. Coverage so far ${fx(c)}×: ${s.unc} bases (${fx(100*s.unc/G,1)}%) uncovered, ${s.ctg} contig${s.ctg===1?'':'s'}. Theory: ${fx(100*Math.exp(-c),1)}% uncovered, about ${fx(Math.max(1,(k+1)*Math.exp(-c)),1)} contigs.`});}
+ const s=stat(),c=N*L/G;fr.push({cov,reads,G,L,lines:[7,8],msg:`Final: ${s.ctg} contigs and ${fx(100*s.unc/G,1)}% uncovered, against theory ${fx(Math.max(1,N*Math.exp(-c)),1)} contigs and ${fx(100*Math.exp(-c),1)}%. Real projects aimed for 8–10× coverage, where gaps become rare.`});return fr;},
+f=>{const W=440,mx=Math.max(1,...f.cov),sx=(W-20)/f.G;let lv=[],rows=[];f.reads.forEach((st,k)=>{let l=lv.findIndex(e=>e<st);if(l<0){lv.push(0);l=lv.length-1}lv[l]=st+f.L+1;rows.push([st,l,k]);});
+ const nl=Math.min(lv.length,14),H=60+nl*9+70;let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Reads and coverage">`;
+ rows.forEach(([st,l,k])=>{if(l<14)g+=`<rect x="${10+st*sx}" y="${10+l*9}" width="${f.L*sx}" height="6" rx="2" fill="${k===f.cur?'var(--acc)':'var(--bC)'}" opacity="${k===f.cur?1:.6}"/>`;});
+ const y0=H-20;f.cov.forEach((v,i)=>g+=`<rect x="${10+i*sx}" y="${y0-40*v/mx}" width="${Math.max(sx,0.6)}" height="${40*v/mx}" fill="${v?'var(--ink)':'none'}"/>`);
+ f.cov.forEach((v,i)=>{if(!v)g+=`<rect x="${10+i*sx}" y="${y0+2}" width="${Math.max(sx,0.6)}" height="6" fill="var(--acc)"/>`;});
+ return g+`<text x="10" y="${H-2}" font-size="11" fill="var(--mut)">depth (max ${mx}); pink = uncovered</text></svg>`;});
+
+/* ---------- 4 Phred ---------- */
+stepper('b-phred',[
+'function QualityTrim(Q[1..n], threshold)',
+'  for each base i: P_i ← 10^(−Q_i / 10)',
+'  expected errors ← Σ P_i',
+'  s ← 0, best ← 0, cut ← n',
+'  for i ← n down to 1           // from the 3′ end',
+'    s ← s + (threshold − Q_i)',
+'    if s < 0: stop',
+'    if s > best: best ← s, cut ← i − 1',
+'  return read[1..cut]'],
+el=>{const Q=nums($('#ph-q',el).value).map(v=>Math.max(0,Math.min(60,Math.round(v)))).slice(0,30),T=num(el,'#ph-t',20,2,40);if(!Q.length)throw Error('Enter quality scores.');
+ const P=Q.map(q=>10**(-q/10)),n=Q.length,fr=[];const EE=P.reduce((a,b)=>a+b,0);
+ fr.push({Q,P,cut:n,lines:[1,2],msg:`Each score converts to an error probability: Q${Q[0]} → ${sci(P[0])}, Q${Q[n-1]} → ${sci(P[n-1])}.`});
+ fr.push({Q,P,cut:n,lines:[3],msg:`Expected number of wrong bases in this read: Σ P = <b>${fx(EE,3)}</b>.`});
+ let s=0,best=0,cut=n;fr.push({Q,P,cut,s,lines:[4],msg:'Scan from the 3′ end, adding (threshold − Q) for each base. Low-quality bases push the sum up.'});
+ for(let i=n-1;i>=0;i--){s+=T-Q[i];if(s<0){fr.push({Q,P,cut,s,cur:i,lines:[5,6,7],msg:`Base ${i+1} (Q${Q[i]}): sum ${fx(s,0)} < 0, so the read is good from here on. Stop.`});break;}
+  let nb=false;if(s>best){best=s;cut=i;nb=true;}
+  fr.push({Q,P,cut,s,cur:i,lines:nb?[5,6,8]:[5,6],msg:`Base ${i+1} (Q${Q[i]}): sum = ${fx(s,0)}.${nb?` New maximum: cut after base ${i}.`:''}`});}
+ fr.push({Q,P,cut,lines:[9],msg:`Keep the first <b>${cut}</b> of ${n} bases. Expected errors drop from ${fx(EE,3)} to ${fx(P.slice(0,cut).reduce((a,b)=>a+b,0),3)}.`});return fr;},
+f=>{const n=f.Q.length,W=440,bw=(W-20)/n;let g=`<svg viewBox="0 0 ${W} 190" role="img" aria-label="Quality per base">`;
+ const T=+$('#ph-t').value||20,Y=q=>160-q*3;g+=`<line x1="10" x2="${W-10}" y1="${Y(T)}" y2="${Y(T)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${W-10}" y="${Y(T)-4}" font-size="11" text-anchor="end" fill="var(--mut)">Q${T}</text>`;
+ f.Q.forEach((q,i)=>{const kept=i<f.cut;g+=`<rect x="${10+i*bw+1}" y="${Y(q)}" width="${bw-2}" height="${160-Y(q)}" fill="${kept?'var(--bC)':'var(--line)'}" ${i===f.cur?'stroke="var(--acc)" stroke-width="3"':''}/><text x="${10+i*bw+bw/2}" y="178" font-size="10" text-anchor="middle" fill="var(--mut)">${q}</text>`;});
+ return g+`</svg><div class="kv"><span>kept</span><b>${f.cut} bases</b>${f.s!==undefined?`<span>running sum</span><b>${fx(f.s,0)}</b>`:''}</div>`;});
+
+/* ---------- 5 human genome repeats ---------- */
+stepper('b-hg',[
+'function Placeable(genome, L)',
+'  for i ← 1 to |genome| − L + 1',
+'    read ← genome[i .. i+L−1]',
+'    if read occurs once: place it (unique)',
+'    else: ambiguous, it fits ≥ 2 places',
+'  contigs break wherever no unique read covers',
+'  return number of unplaced stretches'],
+el=>{const g=$('#hg-g',el).value.toUpperCase().replace(/[^ACGT]/g,'').slice(0,60),L=Math.round(num(el,'#hg-l',8,2,40));if(g.length<L+1)throw Error('The genome must be longer than the read length.');
+ const cnt={};for(let i=0;i+L<=g.length;i++){const r=g.slice(i,i+L);cnt[r]=(cnt[r]||0)+1;}
+ const st=[],fr=[];fr.push({g,L,st:[],lines:[1],msg:`Every read of length ${L} from a ${g.length}-base genome, error-free. Can each one be placed?`});
+ for(let i=0;i+L<=g.length;i++){const r=g.slice(i,i+L),u=cnt[r]===1;st.push(u);fr.push({g,L,st:st.slice(),cur:i,lines:u?[2,3,4]:[2,3,5],msg:`Read at ${i+1}: ${B(r)} ${u?'occurs once: <b>placed</b>.':`occurs <b>${cnt[r]}</b> times: ambiguous.`}`});}
+ const cov=Array(g.length).fill(false);st.forEach((u,i)=>{if(u)for(let k=i;k<i+L;k++)cov[k]=true;});let br=0,inb=false;cov.forEach(c=>{if(!c){if(!inb){br++;inb=true}}else inb=false;});
+ const amb=st.filter(u=>!u).length;
+ fr.push({g,L,st,cov,lines:[6,7],msg:amb?`${amb} reads are ambiguous; ${br?`<b>${br}</b> stretch${br>1?'es':''} cannot be covered by any unique read`:'every base is still covered by some unique read, though the copies may be confused'}. Raise L past the repeat length and every read becomes unique.`:'Every read is unique: reads longer than the repeat resolve it, as long reads did for the T2T genome.'});return fr;},
+f=>{const n=f.g.length;let s=`<div class="lab">Genome</div><div style="font:15px 'Red Hat Mono',monospace;word-break:break-all;line-height:1.9">`;
+ for(let i=0;i<n;i++){const inr=f.cur!==undefined&&i>=f.cur&&i<f.cur+f.L;const bad=f.cov&&!f.cov[i];s+=`<span style="${inr?'background:var(--accb);outline:1px solid var(--acc);':''}${bad?'text-decoration:underline wavy var(--acc);':''}"><i class="b${f.g[i]}">${f.g[i]}</i></span>`;}
+ s+='</div><div class="lab">Reads by start position: placed (blue) or ambiguous (pink)</div><div>';
+ f.st.forEach((u,i)=>s+=`<span class="pill ${u?'':'on'}" title="start ${i+1}">${i+1}</span>`);return s+'</div>';});
+
+/* ---------- 6 454 pyrosequencing ---------- */
+stepper('b-pyro',[
+'function Flowgram(template, flowOrder, σ)',
+'  pos ← 1',
+'  for each flow X in flowOrder, repeated',
+'    h ← length of the run of X at pos',
+'    light ← h + noise(σ · √h)',
+'    pos ← pos + h',
+'  call each flow: round(light) copies of X',
+'  return the called read'],
+el=>{const s=clean($('#py-s',el).value,'ACGT',20),fo=clean($('#py-f',el).value,'ACGT',4),sg=num(el,'#py-n',0.12,0,0.5),r=rng(num(el,'#py-r',4,-1e9,1e9));
+ if(new Set(fo).size!==4)throw Error('Flow order must use each of A, C, G, T once.');if(!s)throw Error('Enter a template.');
+ let pos=0,k=0;const F=[],fr=[];fr.push({F:[],s,pos,lines:[1,2],msg:`Nucleotides flow in the order ${B(fo)}, repeated. A flow lights up only if it matches the next template base.`});
+ while(pos<s.length&&k<80){const X=fo[k%4];let h=0;while(pos+h<s.length&&s[pos+h]===X)h++;const light=Math.max(0,h+(h?gauss(r)*sg*Math.sqrt(h):gauss(r)*sg*0.5));F.push({X,h,light,call:Math.round(light)});pos+=h;k++;
+  fr.push({F:F.slice(),s,pos,lines:[3,4,5,6],msg:`Flow ${k} (${X}): ${h?`${h} base${h>1?'s':''} added`:'no match'}, light ${fx(light)}.`});}
+ const read=F.map(f=>f.X.repeat(f.call)).join(''),errs=F.filter(f=>f.call!==f.h).length;
+ fr.push({F,s,pos,read,lines:[7,8],msg:`Called read ${B(read)} ${read===s?'matches the template.':`differs from the template: ${errs} flow${errs>1?'s were':' was'} miscounted, the classic homopolymer error. Raise σ to see more.`}`});return fr;},
+f=>{const W=Math.max(300,f.F.length*24+40),Hh=170;let g=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Flowgram">`;
+ [1,2,3,4].forEach(v=>g+=`<line x1="20" x2="${W-5}" y1="${140-v*28}" y2="${140-v*28}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="16" y="${144-v*28}" font-size="10" text-anchor="end" fill="var(--mut)">${v}</text>`);
+ f.F.forEach((q,i)=>{const x=24+i*24;g+=`<rect x="${x}" y="${140-q.light*28}" width="18" height="${q.light*28}" fill="${COLS[q.X]}" ${q.call!==q.h?'stroke="var(--acc)" stroke-width="2"':''}/><text x="${x+9}" y="156" font-size="11" text-anchor="middle" fill="${COLS[q.X]}">${q.X}</text>`;});
+ return g+`</svg><div class="lab">Template</div><pre class="aln">${B(f.s)}</pre>${f.read!==undefined?`<div class="lab">Called</div><pre class="aln">${B(f.read)}</pre>`:''}`;});
+
+/* ---------- 7 ChIP-seq ---------- */
+const poisTail=(k,l)=>{if(k<=0)return 1;let t=Math.exp(-l),c=t;for(let i=1;i<k;i++){t*=l/i;c+=t;}return Math.max(0,1-c);};
+stepper('b-chip',[
+'function CallPeaks(counts, λ, cutoff)',
+'  for each bin b',
+'    p ← P(X ≥ counts[b]) with X ~ Poisson(λ)',
+'    if p < cutoff: mark b as enriched',
+'  merge adjacent enriched bins into peaks',
+'  return peaks'],
+el=>{const K=nums($('#ch-k',el).value).map(v=>Math.max(0,Math.round(v))).slice(0,30),l=num(el,'#ch-l',4,0.5,1e4),pc=num(el,'#ch-p',0.001,1e-5,0.1);if(!K.length)throw Error('Enter read counts.');
+ const P=[],fr=[];fr.push({K,P:[],l,pc,lines:[1],msg:`Background rate λ = ${l} reads per bin, from the input control. A bin is enriched if so many reads would rarely arise by chance.`});
+ K.forEach((k,b)=>{const p=poisTail(k,l);P.push(p);fr.push({K,P:P.slice(),l,pc,cur:b,lines:p<pc?[2,3,4]:[2,3],msg:`Bin ${b+1}: ${k} reads, P(X ≥ ${k}) = ${sci(p)}${p<pc?` < ${pc}: <b>enriched</b>.`:'.'}`});});
+ const pk=[];let st=-1;P.forEach((p,b)=>{if(p<pc){if(st<0)st=b}else if(st>=0){pk.push([st,b-1]);st=-1}});if(st>=0)pk.push([st,P.length-1]);
+ fr.push({K,P,l,pc,pk,lines:[5,6],msg:pk.length?`<b>${pk.length}</b> peak${pk.length>1?'s':''}: ${pk.map(([a,b])=>a===b?`bin ${a+1}`:`bins ${a+1}–${b+1}`).join(', ')}.`:'No bin passed the cut-off.'});return fr;},
+f=>{const n=f.K.length,W=440,bw=(W-30)/n,mx=Math.max(...f.K,f.l*2),Y=v=>150-130*v/mx;let g=`<svg viewBox="0 0 ${W} 180" role="img" aria-label="Reads per bin">`;
+ g+=`<line x1="20" x2="${W-5}" y1="${Y(f.l)}" y2="${Y(f.l)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${W-6}" y="${Y(f.l)-4}" font-size="11" text-anchor="end" fill="var(--mut)">λ</text>`;
+ f.K.forEach((k,b)=>{const done=b<f.P.length,en=done&&f.P[b]<f.pc;g+=`<rect x="${22+b*bw}" y="${Y(k)}" width="${bw-3}" height="${150-Y(k)}" fill="${en?'var(--acc)':done?'var(--bC)':'var(--line)'}" ${b===f.cur?'stroke="var(--ink)" stroke-width="2"':''}/><text x="${22+b*bw+bw/2-1.5}" y="166" font-size="10" text-anchor="middle" fill="var(--mut)">${b+1}</text>`;});
+ return g+'</svg>';});
+
+/* ---------- 8 Illumina phasing ---------- */
+stepper('b-illumina',[
+'function Cycle(fractions, p, q)',
+'  for each strand fraction at position j',
+'    (1 − p − q) moves to j + 1     // in step',
+'    p stays at j                  // phasing',
+'    q jumps to j + 2              // prephasing',
+'  signal[X] ← Σ fractions at positions whose base is X',
+'  call ← argmax signal; purity ← max / total',
+'  quality falls as purity falls'],
+el=>{const s=clean($('#il-s',el).value,'ACGT',24),p=num(el,'#il-p',0.04,0,0.3),q=num(el,'#il-q',0.02,0,0.3);if(s.length<3)throw Error('Enter at least 3 bases.');if(p+q>=1)throw Error('Phasing plus prephasing must be below 1.');
+ const n=s.length,fr=[];let fv=Array(n+2).fill(0);fv[0]=1;const calls=[];
+ fr.push({s,fv:fv.slice(),calls:[],lines:[1],msg:`All strands in the cluster start together, before base 1. Each cycle ${fx(100*p,0)}% lag and ${fx(100*q,0)}% jump ahead.`});
+ for(let c=0;c<n;c++){const nf=Array(n+2).fill(0);for(let j=0;j<n+2;j++){if(!fv[j])continue;nf[Math.min(n+1,j+1)]+=fv[j]*(1-p-q);nf[j]+=fv[j]*p;nf[Math.min(n+1,j+2)]+=fv[j]*q;}fv=nf;
+  const sig={A:0,C:0,G:0,T:0};for(let j=1;j<=n;j++)sig[s[j-1]]+=fv[j];const tot=Object.values(sig).reduce((a,b)=>a+b,0);const call=Object.keys(sig).reduce((a,b)=>sig[a]>=sig[b]?a:b);const pur=sig[call]/tot;calls.push({call,pur,ok:call===s[c]});
+  fr.push({s,fv:fv.slice(),calls:calls.slice(),sig,c,lines:[2,3,4,5,6,7],msg:`Cycle ${c+1}: ${fx(100*fv[c+1],1)}% of strands sit at base ${c+1} (${s[c]}). Signal ${['A','C','G','T'].map(b=>`${b} ${fx(sig[b],2)}`).join(', ')}. Call <b>${call}</b>${call===s[c]?'':' (wrong)'}, purity ${fx(pur,2)}.`});}
+ fr.push({s,fv,calls,lines:[8],msg:`Purity fell from ${fx(calls[0].pur,2)} to ${fx(calls[n-1].pur,2)}. This is why Illumina reads were 36 bases in 2008 and are still capped at a few hundred.`});return fr;},
+f=>{const n=f.s.length;let t='<div class="lab">Fraction of strands at each position</div><table class="mx"><tr>';for(let j=1;j<=n;j++)t+=`<th><i class="b${f.s[j-1]}">${f.s[j-1]}</i></th>`;t+='</tr><tr>';
+ for(let j=1;j<=n;j++){const v=f.fv[j];t+=`<td style="background:color-mix(in srgb,var(--acc) ${Math.round(100*v)}%,transparent);${f.c===j-1?'outline:2px solid var(--ink)':''}">${v>0.005?fx(v,2):''}</td>`;}
+ t+='</tr></table><div class="lab">Calls and purity</div><div>';f.calls.forEach(c=>t+=`<span class="pill ${c.ok?'ok':'on'}">${c.call} ${fx(c.pur,2)}</span>`);return t+'</div>';});
+
+/* ---------- 9 RNA-seq ---------- */
+stepper('b-rnaseq',[
+'function Normalize(counts, lengths)',
+'  total ← Σ counts',
+'  RPKM_g ← counts_g · 10^9 / (length_g · total)',
+'  RPK_g ← counts_g / (length_g / 1000)',
+'  TPM_g ← RPK_g / Σ RPK · 10^6',
+'  return RPKM, TPM'],
+el=>{const L=nums($('#rn-l',el).value),C=nums($('#rn-c',el).value);const n=Math.min(L.length,C.length,8);if(!n)throw Error('Enter matching lengths and counts.');if(L.slice(0,n).some(v=>v<=0))throw Error('Lengths must be positive.');
+ const g=[...Array(n)].map((_,i)=>({L:L[i],C:C[i]})),tot=g.reduce((a,x)=>a+x.C,0),fr=[];
+ fr.push({g,lines:[1,2],msg:`${n} genes, <b>${tot}</b> mapped reads in total.`});
+ g.forEach((x,i)=>{x.rpkm=x.C*1e9/(x.L*tot);fr.push({g:g.map(y=>({...y})),cur:i,col:'rpkm',lines:[3],msg:`Gene ${i+1}: ${x.C} × 10^9 / (${x.L} × ${tot}) = RPKM <b>${fx(x.rpkm,1)}</b>.`});});
+ g.forEach((x,i)=>{x.rpk=x.C/(x.L/1000);fr.push({g:g.map(y=>({...y})),cur:i,col:'rpk',lines:[4],msg:`Gene ${i+1}: ${x.C} / ${x.L/1000} kb = <b>${fx(x.rpk,1)}</b> reads per kilobase.`});});
+ const S=g.reduce((a,x)=>a+x.rpk,0);g.forEach((x,i)=>{x.tpm=x.rpk/S*1e6;fr.push({g:g.map(y=>({...y})),cur:i,col:'tpm',lines:[5],msg:`Gene ${i+1}: ${fx(x.rpk,1)} / ${fx(S,1)} × 10^6 = TPM <b>${fx(x.tpm,0)}</b>.`});});
+ fr.push({g,lines:[6],msg:`TPM sums to ${fx(g.reduce((a,x)=>a+x.tpm,0),0)} in every sample, so a gene's TPM is its share of transcripts. RPKM totals vary between samples.`});return fr;},
+f=>{let t='<table class="mx"><tr><th>gene</th><th>length</th><th>reads</th><th>RPKM</th><th>RPK</th><th>TPM</th></tr>';
+ f.g.forEach((x,i)=>{const c=k=>i===f.cur&&f.col===k?' class="cur"':'';t+=`<tr><th>${i+1}</th><td>${x.L}</td><td>${x.C}</td><td${c('rpkm')}>${x.rpkm!==undefined?fx(x.rpkm,1):''}</td><td${c('rpk')}>${x.rpk!==undefined?fx(x.rpk,1):''}</td><td${c('tpm')}>${x.tpm!==undefined?fx(x.tpm,0):''}</td></tr>`;});return t+'</table>';});
+
+/* ---------- 10 PacBio consensus ---------- */
+stepper('b-smrt',[
+'function CircularConsensus(insert, e, passes)',
+'  for k ← 1 to passes',
+'    read_k ← insert with each base wrong',
+'             with probability e',
+'  for each position i',
+'    consensus[i] ← most common base among passes',
+'  return consensus'],
+el=>{const s=clean($('#sm-s',el).value,'ACGT',24),e=num(el,'#sm-e',0.15,0,0.5),P=Math.round(num(el,'#sm-n',7,1,15)),r=rng(num(el,'#sm-r',3,-1e9,1e9));if(!s)throw Error('Enter an insert.');
+ const reads=[],fr=[];const cons=()=>[...s].map((_,i)=>{const c={};reads.forEach(rd=>c[rd[i]]=(c[rd[i]]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a]||(a===s[i]?-1:1))[0];}).join('');
+ fr.push({s,reads:[],lines:[1],msg:`The polymerase circles the insert ${P} times. Each base is misread with probability ${e}.`});
+ for(let k=0;k<P;k++){const rd=[...s].map(b=>r()<e?'ACGT'.replace(b,'')[Math.floor(r()*3)]:b).join('');reads.push(rd);const c=cons(),ok=[...c].filter((b,i)=>b===s[i]).length;
+  fr.push({s,reads:reads.slice(),c,lines:[2,3,4,5,6],msg:`Pass ${k+1}: ${[...rd].filter((b,i)=>b!==s[i]).length} errors in this pass. Consensus of ${k+1} pass${k?'es':''} is right at <b>${ok}/${s.length}</b> positions.`});}
+ const c=cons(),ok=[...c].filter((b,i)=>b===s[i]).length;fr.push({s,reads,c,lines:[7],msg:`Final consensus ${ok}/${s.length} correct (${fx(100*ok/s.length,0)}%) from passes that were each about ${fx(100*(1-e),0)}% correct.`});return fr;},
+f=>{const mark=rd=>[...rd].map((b,i)=>b===f.s[i]?`<i class="b${b}">${b}</i>`:`<i class="b${b}" style="background:var(--accb);outline:1px solid var(--acc)">${b}</i>`).join('');
+ return `<div class="lab">Passes (errors boxed)</div><pre class="aln">${f.reads.map(mark).join('\n')||'&nbsp;'}</pre>${f.c?`<div class="lab">Consensus</div><pre class="aln">${mark(f.c)}</pre>`:''}<div class="lab">True insert</div><pre class="aln">${B(f.s)}</pre>`;});
+
+/* ---------- 11 nanopore Viterbi ---------- */
+const KM=[];'ACGT'.split('').forEach(a=>'ACGT'.split('').forEach(b=>KM.push(a+b)));
+const LEV=Object.fromEntries(KM.map((k,i)=>[k,60+((i*37)%16)*5]));  // 16 distinct mean currents, 60–135 pA
+stepper('b-nanopore',[
+'function Basecall(levels, model, σ)',
+'  states ← all 2-mers; mean current μ(s) from model',
+'  V[1][s] ← log N(levels[1]; μ(s), σ)',
+'  for t ← 2 to T',
+'    for each state s = xy',
+'      V[t][s] ← log N(levels[t]; μ(s), σ)',
+'                + max over prev = ?x of V[t−1][prev]',
+'  trace back from the best final state',
+'  read ← first state + last base of each next state'],
+el=>{const s=clean($('#np-s',el).value,'ACGT',14),sg=Math.max(0.5,num(el,'#np-n',4,0,20)),r=rng(num(el,'#np-r',2,-1e9,1e9));if(s.length<3)throw Error('Enter at least 3 bases.');
+ const tr=[];for(let i=0;i+2<=s.length;i++)tr.push(s.slice(i,i+2));const lv=tr.map(k=>LEV[k]+gauss(r)*sg);
+ const ll=(x,k)=>-((x-LEV[k])**2)/(2*sg*sg);const T=lv.length,V=[],Bk=[],fr=[];
+ fr.push({lv,tr,lines:[1,2],msg:`The strand moves one base at a time, so ${s.length} bases give ${T} current levels, one per 2-mer in the pore. Each 2-mer has its own mean current (table).`});
+ V.push(Object.fromEntries(KM.map(k=>[k,ll(lv[0],k)])));Bk.push({});
+ const top=v=>KM.slice().sort((a,b)=>v[b]-v[a]).slice(0,3);
+ fr.push({lv,tr,t:0,V:V.slice(),lines:[3],msg:`Level 1 = ${fx(lv[0],1)} pA. Best-fitting 2-mers: ${top(V[0]).map(k=>`${k} (μ ${LEV[k]})`).join(', ')}.`});
+ for(let t=1;t<T;t++){const v={},b={};KM.forEach(k=>{let best=-Infinity,arg=null;'ACGT'.split('').forEach(x=>{const pv=x+k[0];if(V[t-1][pv]>best){best=V[t-1][pv];arg=pv;}});v[k]=ll(lv[t],k)+best;b[k]=arg;});V.push(v);Bk.push(b);
+  fr.push({lv,tr,t,V:V.slice(),lines:[4,5,6,7],msg:`Level ${t+1} = ${fx(lv[t],1)} pA. A state xy can only follow a state ending in x. Best paths now end in ${top(v).join(', ')}.`});}
+ let k=KM.reduce((a,b)=>V[T-1][a]>=V[T-1][b]?a:b);const path=[k];for(let t=T-1;t>0;t--){k=Bk[t][k];path.unshift(k);}
+ const read=path[0]+path.slice(1).map(p=>p[1]).join('');
+ fr.push({lv,tr,t:T-1,V,path,lines:[8],msg:`Trace back from the best final state ${path[T-1]}: ${path.join(' → ')}.`});
+ fr.push({lv,tr,V,path,read,lines:[9],msg:`Called ${B(read)}; true ${B(s)}. ${read===s?'Exact.':`${[...read].filter((c,i)=>c!==s[i]).length} base(s) differ: neighbouring 2-mers with similar currents get confused as σ grows.`}`});return fr;},
+f=>{const T=f.lv.length,W=Math.max(320,T*36+40),Y=v=>150-(v-50)*1.3;let g=`<svg viewBox="0 0 ${W} 190" role="img" aria-label="Current levels">`;
+ f.lv.forEach((v,t)=>{const x=20+t*36;g+=`<line x1="${x}" x2="${x+30}" y1="${Y(v)}" y2="${Y(v)}" stroke="${t===f.t?'var(--acc)':'var(--ink)'}" stroke-width="4"/><text x="${x+15}" y="178" font-size="11" text-anchor="middle" fill="var(--mut)">${f.path?f.path[t]:''}</text>`;if(t)g+=`<line x1="${x-6}" x2="${x}" y1="${Y(f.lv[t-1])}" y2="${Y(v)}" stroke="var(--ink)"/>`;});
+ g+='</svg>';let tb='<div class="lab">Model: mean current (pA) of each 2-mer</div><div>';KM.forEach(k=>tb+=`<span class="pill ${f.path&&f.path.includes(k)?'on':''}">${k} ${LEV[k]}</span>`);tb+='</div>';
+ return g+tb+(f.read?`<div class="lab">Called read</div><pre class="aln">${B(f.read)}</pre>`:'');});
+
+/* ---------- 12 Hi-C ---------- */
+stepper('b-hic',[
+'function Compartments(contacts)',
+'  expected[d] ← mean contact at distance d',
+'  OE[i][j] ← contacts[i][j] / expected[|i − j|]',
+'  R ← Pearson correlation between rows of OE',
+'  v ← first eigenvector of R (power iteration)',
+'  compartment[i] ← A if v[i] > 0 else B',
+'  // flip sign so A is the gene-rich side'],
+el=>{const c=$('#hc-c',el).value.toUpperCase().replace(/[^AB]/g,'').slice(0,24),st=num(el,'#hc-s',0.5,0,0.9);const n=c.length;if(n<4)throw Error('Enter at least 4 bins of A or B.');if(!c.includes('A')||!c.includes('B'))throw Error('Use both A and B.');
+ const M=[...Array(n)].map((_,i)=>[...Array(n)].map((_,j)=>(1/(Math.abs(i-j)+1))*(c[i]===c[j]?1+st:1-st)));const fr=[];
+ fr.push({M,n,c,kind:'raw',lines:[1],msg:`A simulated map: contact ∝ 1/(distance + 1), raised ${fx(100*st,0)}% within a compartment and lowered between. The diagonal dominates.`});
+ const E=[...Array(n)].map((_,d)=>{let s=0;for(let i=0;i+d<n;i++)s+=M[i][i+d];return s/(n-d);});
+ const OE=M.map((r,i)=>r.map((v,j)=>v/E[Math.abs(i-j)]));
+ fr.push({M:OE,n,c,kind:'oe',lines:[2,3],msg:'Divide each cell by the average contact at its distance. The distance decay disappears and the checkerboard stands out.'});
+ const mean=r=>r.reduce((a,b)=>a+b,0)/r.length,R=OE.map(a=>OE.map(b=>{const ma=mean(a),mb=mean(b);let s=0,sa=0,sb=0;for(let k=0;k<n;k++){s+=(a[k]-ma)*(b[k]-mb);sa+=(a[k]-ma)**2;sb+=(b[k]-mb)**2;}return s/Math.sqrt(sa*sb||1);}));
+ fr.push({M:R,n,c,kind:'cor',lines:[4],msg:'Correlate every pair of rows: bins in the same compartment have similar contact profiles (positive), different compartments opposite (negative).'});
+ let v=[...Array(n)].map((_,i)=>1+0.01*i);for(let it=0;it<60;it++){const w=R.map(r=>r.reduce((a,x,k)=>a+x*v[k],0));const nr=Math.hypot(...w);v=w.map(x=>x/nr);}
+ const aIdx=[...c].map((x,i)=>x==='A'?i:-1).filter(i=>i>=0);if(mean(aIdx.map(i=>v[i]))<0)v=v.map(x=>-x);
+ const call=v.map(x=>x>0?'A':'B').join(''),ok=[...call].filter((x,i)=>x===c[i]).length;
+ fr.push({M:R,n,c,kind:'cor',v,call,lines:[5,6,7],msg:`First eigenvector by power iteration; positive → A, negative → B. Recovered ${call} (${ok}/${n} bins match the pattern).`});return fr;},
+f=>{const n=f.n,cs=Math.min(18,300/n),W=n*cs+40;let mn=Infinity,mx=-Infinity;f.M.forEach(r=>r.forEach(x=>{mn=Math.min(mn,x);mx=Math.max(mx,x);}));
+ let g=`<svg viewBox="0 0 ${W} ${n*cs+(f.v?80:30)}" role="img" aria-label="Contact matrix">`;
+ f.M.forEach((r,i)=>r.forEach((x,j)=>{let col,op;if(f.kind==='cor'){col=x>=0?'var(--acc)':'var(--bC)';op=Math.abs(x);}else{col='var(--acc)';op=f.kind==='raw'?Math.min(1,x/(mx*0.6)):Math.min(1,(x-mn)/(mx-mn));}g+=`<rect x="${30+j*cs}" y="${i*cs}" width="${cs}" height="${cs}" fill="${col}" opacity="${op.toFixed(2)}"/>`;}));
+ [...f.c].forEach((x,i)=>g+=`<rect x="${30+i*cs}" y="${n*cs+4}" width="${cs-1}" height="8" fill="${x==='A'?'var(--acc)':'var(--ink)'}"/>`);
+ g+=`<text x="2" y="${n*cs+12}" font-size="10" fill="var(--mut)">set</text>`;
+ if(f.v){const mv=Math.max(...f.v.map(Math.abs));f.v.forEach((x,i)=>{const h=28*Math.abs(x)/mv;g+=`<rect x="${30+i*cs+1}" y="${x>0?n*cs+48-h:n*cs+48}" width="${cs-2}" height="${h}" fill="${x>0?'var(--acc)':'var(--ink)'}"/>`;});g+=`<text x="2" y="${n*cs+52}" font-size="10" fill="var(--mut)">PC1</text>`;}
+ return g+'</svg>';});
+
+}
+</script>
+</body>
+</html>

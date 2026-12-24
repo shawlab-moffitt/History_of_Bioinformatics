@@ -22,7 +22,7 @@ button,select{font:600 15px "Space Grotesk",sans-serif;min-height:44px;border-ra
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body><a href="index.html" style="position:fixed;top:10px;left:10px;z-index:9999;font:600 14px system-ui,sans-serif;background:#0b1f4b;color:#fff;border:1px solid #ff8db5;border-radius:999px;padding:8px 14px;text-decoration:none">← All tracks</a>
 <style>
 .top{max-width:1200px;margin:0 auto;padding:20px max(3vw,12px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 .top h1{font-size:clamp(28px,4vw,42px)}.top p{margin:6px 0 0;color:var(--soft);max-width:60ch}
@@ -154,7 +154,7 @@ $('board').addEventListener('click',e=>{const el=e.target.closest('.card');if(!e
 function revItem(d,i){const li=$('rev').querySelector(`[data-id="${i}"]`);if(li){li.classList.add('got');li.innerHTML=`<b>${d.a} (${d.y})</b><br>${d.p}, ${jn(d.j)} · <a href="${doiUrl(d.doi)}">doi:${d.doi}</a><br>${d.u}`;}}
 const jn=j=>j.replace(/\.$/,'');
 function showLast(d){const story=d.story?` <a href="behind_the_algorithms.html#${d.story}">The story behind it</a>`:'';
- $('last').innerHTML=`<div class="name">${d.a} <span style="font-weight:500;color:var(--soft)">(${d.y})</span></div><p><b>Paper:</b> ${d.p} (${d.y}), ${jn(d.j)}. <a href="${doiUrl(d.doi)}">doi:${d.doi}</a></p><p><b>Designed to:</b> ${d.u}</p><div class="links"><a href="index.html#${d.tut}">Step through it in the tutorial</a>${story}</div>`;}
+ $('last').innerHTML=`<div class="name">${d.a} <span style="font-weight:500;color:var(--soft)">(${d.y})</span></div><p><b>Paper:</b> ${d.p} (${d.y}), ${jn(d.j)}. <a href="${doiUrl(d.doi)}">doi:${d.doi}</a></p><p><b>Designed to:</b> ${d.u}</p><div class="links"><a href="algorithms.html#${d.tut}">Step through it in the tutorial</a>${story}</div>`;}
 function finish(){clearInterval(tick);const s=Math.floor((Date.now()-t0)/1000);saveBest(key(),moves);showBest();
  $('wP').textContent=`You matched ${total} pairs in ${moves} moves and ${fmt(s)}. A perfect game takes ${total} moves.`;$('win').style.display='flex';$('again').focus();}
 $('again').addEventListener('click',()=>{$('win').style.display='none';deal();});
