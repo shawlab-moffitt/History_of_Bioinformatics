@@ -150,14 +150,14 @@ footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-wid
 .cards .ic{flex:none;width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#ff8db5;color:#0b1f4b}
 .cards b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}.cards span span{font-size:14px;color:var(--mut)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.stat{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
-.stat b{display:block;font:700 34px "Red Hat Display",sans-serif;color:var(--acc)}.stat span{font-size:14px;color:var(--mut)}
+.stat{display:block;text-decoration:none;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat:hover{border-color:var(--acc)}.stat:focus-visible{outline:3px solid var(--acc)}.stat b{display:block;font:700 34px "Red Hat Display",sans-serif;color:var(--acc)}.stat span{font-size:14px;color:var(--mut)}
 .home-foot{margin-top:48px}
 </style>
 </head>
 <body>
 <header class="band" style="padding-bottom:70px">
-  <nav class="site" aria-label="Site sections"><a href="index.html" aria-current=page>Home</a><a href="algorithms.html">Algorithms</a><a href="single_cell_spatial.html">Single-cell and spatial</a><a href="genomic_sequencing.html">Genomic sequencing</a><a href="protein_structure.html">Protein sequence and structure</a></nav>
+  <nav class="site" aria-label="Site sections"><a href="index.html" aria-current=page>Home</a><a href="algorithms.html">Algorithms</a><a href="single_cell_spatial.html">Single-cell and spatial</a><a href="genomic_sequencing.html">Genomic sequencing</a><a href="protein_structure.html">Protein sequence and structure</a><a href="papers.html">All papers</a></nav>
   <div class="hero">
     <h1>A history of bioinformatics, one step at a time</h1>
     <p class="by">By Alyssa Obermayer and Timothy Shaw</p>
@@ -178,12 +178,13 @@ footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-wid
 
 <section class="sect" aria-labelledby="h-data">
   <h2 id="h-data">Built from the literature</h2>
-  <p>The landmarks were chosen from curated lists of highly cited papers. Citation counts come from Crossref; every DOI on the site was checked against Crossref.</p>
+  <p>The landmarks were chosen from curated lists of highly cited papers. Citation counts come from Crossref, and every DOI cited on the site was checked against Crossref. <a href="papers.html" style="color:var(--acc);font-weight:700">Browse and search every paper →</a></p>
+  <p style="color:var(--mut);margin:-6px 0 14px">Literature searched 7–24 December 2026 · site last updated 24 December 2026 · <a href="papers.html#method" style="color:var(--acc)">How the lists were made</a></p>
   <div class="stats">
-    <div class="stat"><b>2,715</b><span>bioinformatics papers with more than 300 citations</span></div>
-    <div class="stat"><b>995</b><span>single-cell and spatial papers</span></div>
-    <div class="stat"><b>48</b><span>landmarks across the four tracks</span></div>
-    <div class="stat"><b>4</b><span>tracks, 1951 to 2024</span></div>
+    <a class="stat" href="papers.html#track=alg"><b>2,715</b><span>bioinformatics papers with more than 300 citations</span></a>
+    <a class="stat" href="papers.html#track=sc"><b>995</b><span>single-cell and spatial papers</span></a>
+    <a class="stat" href="papers.html#track=seq"><b>1,038</b><span>genomic sequencing papers</span></a>
+    <a class="stat" href="papers.html#track=prot"><b>746</b><span>protein sequence and structure papers</span></a>
   </div>
 </section>
 
@@ -198,6 +199,7 @@ footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-wid
 <div class="home-foot"><footer class="band">
   <p>Authors: Alyssa Obermayer and Timothy Shaw · <a href="https://shawlab-moffitt.github.io/LabWebsite/">Shaw Lab at Moffitt</a> · <a href="https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/">Bioinformatics History Timeline</a></p>
   <p>Every bench runs a small teaching model in your browser; the pages explain where it simplifies the real method.</p>
+  <p>Literature searched 7–24 December 2026 · last updated 24 December 2026 · <a href="papers.html#method">How the paper lists were made</a></p>
   <p>All inputs and parameters are small teaching examples. Every number on the benches is computed live in your browser by the code that runs the steps.</p>
 </footer></div>
 </body>

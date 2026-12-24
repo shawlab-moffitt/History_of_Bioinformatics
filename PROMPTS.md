@@ -262,6 +262,27 @@ The single-cell and spatial history came from a separate conversation (995 paper
 
 → `index.html` (landing page), `algorithms.html` (the original tutorial), `single_cell_spatial.html`, `genomic_sequencing.html`, `protein_structure.html`, each with 12 landmarks, figures, pseudocode and step-through benches
 
+## 15. The full paper list
+
+**15.1**
+> did we not perform a literature on the protein sequence and structure?
+
+**15.2**
+> can you update the folder in "/Users/jeniferchang/Documents/GitHub/History_of_Bioinformatics"
+
+**15.3**
+> in the built from the literature, provide a website that provide the comprehensive list of papers
+
+The sequencing and protein lists were filtered by title keywords to remove off-topic papers and grouped into categories. → `papers.html`, `data/genomic_sequencing_papers.csv`, `data/protein_sequence_structure_papers.csv`
+
+**15.4**
+> you can delete the two old files and continue the rest of the steps
+
+**15.5**
+> include the date of the search and update. add a description of the method of how the literature was searched and put together.
+
+→ search dates and a method section on `papers.html#method`, dates on the landing page and page footers, and a method summary in `README.md`
+
 ---
 
 ## Limitations to keep in mind
