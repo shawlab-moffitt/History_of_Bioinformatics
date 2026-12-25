@@ -283,6 +283,18 @@ The sequencing and protein lists were filtered by title keywords to remove off-t
 
 → search dates and a method section on `papers.html#method`, dates on the landing page and page footers, and a method summary in `README.md`
 
+## 16. Alternative splicing track
+
+**16.1**
+> perform a similar thorough literature search in the field of alternative splicing, isoform quantification, long read RNA seq, and junction-based analysis. It can be algorithm or landmark analysis. We can be more lenient in citation requirement to 100.
+
+→ `data/alternative_splicing_isoform_papers.csv` (829 papers), `data/alternative_splicing_landmark_shortlist.csv` (32 landmarks)
+
+**16.2**
+> Yes generate a fifth track
+
+→ `alternative_splicing.html` with 12 landmarks and benches; the landing page, navigation, papers page and method section updated for five tracks
+
 ---
 
 ## Limitations to keep in mind

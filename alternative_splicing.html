@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Alyssa Obermayer, Timothy Shaw">
+<title>Alternative splicing, isoforms and long reads, step by step</title>
+<meta name="description" content="An interactive history of alternative splicing, isoform quantification, long-read RNA-seq and junction-based analysis: split genes, tissue splicing, TopHat, MISO, Cufflinks, the splicing code and SpliceAI, circular RNA, rMATS, LeafCutter, long-read isoforms, SQANTI and LRGASP, each with a step-through bench.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient lab instructor; precise, unhurried, every number shown.
+   IDEA: a bench of instruments, one per algorithm, with the protocol (pseudocode) pinned beside it.
+   PICTURE: each live bench: the matrix, graph or index filling one step at a time, current line lit.
+   COLOUR and TYPE: oxford blue bands, white panels, magenta for the current step; Red Hat Display, Text and Mono; bases keep fixed colours.
+   LAYOUT: band header with a year rail; per algorithm a heading, a two-column bench (protocol | instrument), then what was new and the paper. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#070f26);--pan:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1f4b,#e6ebf7);--mut:light-dark(#566189,#9ba7c8);--line:light-dark(#d5dbe8,#24325c);--band:#0b1f4b;--acc:light-dark(#d10f57,#ff5c97);--accb:light-dark(#fde3ee,#4a1430);--hl:light-dark(#fff3c4,#3d3510);--bA:light-dark(#178a47,#4fd18a);--bC:light-dark(#1f5fa8,#6fa8ff);--bG:light-dark(#b37400,#f2b84b);--bT:light-dark(#c0392b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+code,pre,.mono{font-family:"Red Hat Mono",ui-monospace,monospace}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:16px}
+i.bA{color:var(--bA)}i.bC{color:var(--bC)}i.bG{color:var(--bG)}i.bT,i.bU{color:var(--bT)}i.gp{color:var(--mut)}i[class^=b],i.gp{font-style:normal;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.band{background:var(--band);color:#fff}
+header h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+header p{max-width:66ch;color:#c9d3ee;margin:14px 0 0}
+.rail{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.rail a{flex:none;text-decoration:none;border:1px solid #33497e;border-radius:10px;padding:8px 12px;color:#fff;background:#11295e;min-height:44px}
+.rail a b{display:block;font:600 13px "Red Hat Mono",monospace;color:#ff8db5}
+.rail a span{font-size:14px}
+.rail a:focus-visible{outline:3px solid #ff8db5}
+.how{font-size:14px;color:#9fb0dc}
+header p.by{font:500 17px "Red Hat Display",sans-serif;color:#fff;margin-top:12px}
+
+  .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px;max-width:1240px}
+  .more-h{margin:22px 0 0;font-family:"Red Hat Display",sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#c9d3ee}
+  .more a{display:flex;gap:14px;align-items:center;text-decoration:none;color:#fff;background:#11295e;border:1px solid #33497e;border-radius:12px;padding:12px 16px;min-height:44px}
+  .more a:hover{border-color:#ff8db5}.more a:focus-visible{outline:3px solid #ff8db5}
+  .more .ic{flex:none;width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:#ff8db5;color:#0b1f4b}
+  .more b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px}.more span span{font-size:14px;color:#c9d3ee}
+  
+main{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px) 40px}
+.algo{background:var(--pan);border:1px solid var(--line);border-radius:14px;margin:28px 0;padding:clamp(18px,3vw,32px)}
+.era{font:600 13px "Red Hat Mono",monospace;color:var(--acc)}
+.algo h2{font-size:clamp(24px,3vw,34px);margin:6px 0 10px}
+.txt{max-width:75ch}.txt p{margin:0 0 10px}
+.sub{font-size:20px;margin:22px 0 0}
+.dlfig svg text{font-family:Inter,Arial,sans-serif}
+.dlfig svg text.mono{font-family:"Red Hat Mono",monospace}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:24px;align-items:start}
+@media(max-width:900px){.lead{grid-template-columns:minmax(0,1fr)}.figs{max-width:520px}}
+.figs{display:grid;gap:12px}
+.sfig{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:14px;line-height:1.45;color:#3a4257;margin-top:4px}
+.sfig figcaption b{color:#b4531a}
+
+.bench{border:1px solid var(--line);border-radius:12px;margin:16px 0;background:light-dark(#f8f9fc,#0a1531)}
+.bench:focus-within{border-color:var(--acc)}
+.inputs{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:end}
+.inputs label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.inputs input,.inputs textarea,.inputs select{font:16px "Red Hat Mono",monospace;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.inputs input[type=number]{width:80px}.inputs input.w{width:min(260px,80vw)}
+.inputs input[type=checkbox]{min-height:auto;width:20px;height:20px}
+.inputs .ck{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ctl button,.ctl select{font:500 15px "Red Hat Text",sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.ctl button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl button:focus-visible,.ctl select:focus-visible,.inputs :focus-visible,.rng:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.rng{flex:1 1 160px;accent-color:var(--acc);min-height:44px}
+.cnt{font:13px "Red Hat Mono",monospace;color:var(--mut);white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.code{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;border-right:1px solid var(--line);background:var(--pan);border-bottom-left-radius:12px}
+@media(max-width:900px){.code{border-right:0;border-bottom:1px solid var(--line);border-radius:0}}
+.ln{display:block;padding:0 12px 0 2.6em;text-indent:-2.6em;white-space:pre-wrap;border-left:4px solid transparent}
+.ln b{display:inline-block;width:2.6em;text-align:right;padding-right:10px;color:var(--mut);font-weight:400}
+.ln.on{background:var(--accb);border-left-color:var(--acc)}.ln.on b{color:var(--acc);font-weight:600}
+.right{padding:14px}
+.say{margin:0 0 12px;min-height:3.2em;font-size:15px;background:var(--hl);border-radius:8px;padding:8px 12px}
+.say b{color:var(--acc)}
+.view{font-size:14px}
+.new{margin:8px 0 6px;max-width:80ch}
+.cite{font-size:14px;color:var(--mut);margin:6px 0 0;max-width:90ch}
+/* shared state views */
+table.mx{border-collapse:collapse;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.mx th,.mx td{border:1px solid var(--line);min-width:34px;height:30px;text-align:center;padding:0 3px}
+.mx th{background:light-dark(#eef1f8,#13214a);font-weight:600}
+.mx td.cur{background:var(--acc);color:#fff;font-weight:700}
+.mx td.nb{outline:2px solid var(--acc);outline-offset:-2px}
+.mx td.pth{background:var(--accb);font-weight:700}
+.mx td.bst{box-shadow:inset 0 0 0 3px var(--bG)}
+.mx td.dim{color:var(--mut);background:light-dark(#f2f3f7,#0c1736)}
+.mx td.in{background:var(--accb)}
+pre.aln{margin:10px 0 0;font-size:15px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.lab{font:600 12px "Red Hat Text",sans-serif;color:var(--mut);margin:10px 0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:13px "Red Hat Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--pan)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+svg text{font-family:"Red Hat Mono",monospace}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{height:16px;background:var(--acc);border-radius:3px}
+.brow{display:grid;grid-template-columns:3.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font:13px "Red Hat Mono",monospace;margin:4px 0}
+.brow span:last-child{text-align:right}
+
+.static{margin:0;padding:12px 0;font-size:13.5px;line-height:1.5;background:var(--pan);border:1px solid var(--line);border-radius:12px}
+.reuse{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.reuse div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.reuse b{display:block;font-family:"Red Hat Display",sans-serif}
+footer.band{background:var(--band);color:#c9d3ee;font-size:14px}footer p{max-width:90ch;margin:0 0 8px}
+.site{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.site a{font:500 14px "Red Hat Text",sans-serif;text-decoration:none;color:#c9d3ee;border:1px solid #33497e;border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}
+.site a:hover{border-color:#ff8db5;color:#fff}
+.site a[aria-current=page]{background:#ff8db5;border-color:#ff8db5;color:#0b1f4b;font-weight:700}
+.site a:focus-visible{outline:3px solid #ff8db5;outline-offset:2px}
+.view{overflow-x:auto}
+.sfig svg text{font-family:Inter,Arial,sans-serif}
+.sfig svg text[font-family*="Mono"]{font-family:"Red Hat Mono",monospace}
+.view svg{max-width:100%;height:auto}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;font:13px "Red Hat Mono",monospace;margin:6px 0}
+.kv b{color:var(--acc)}
+.pill{display:inline-block;font:12px "Red Hat Mono",monospace;border-radius:6px;padding:1px 6px;margin:1px;background:var(--pan);border:1px solid var(--line)}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill.ok{background:var(--accb)}
+</style>
+</head>
+<body>
+<header class="band">
+  <nav class="site" aria-label="Site sections"><a href="index.html">Home</a><a href="algorithms.html">Algorithms</a><a href="single_cell_spatial.html">Single-cell and spatial</a><a href="genomic_sequencing.html">Genomic sequencing</a><a href="protein_structure.html">Protein sequence and structure</a><a href="alternative_splicing.html" aria-current=page>Splicing and isoforms</a><a href="papers.html">All papers</a></nav>
+  <h1>Twelve landmarks in splicing, isoforms and long-read RNA, one step at a time</h1>
+  <p class="by">By Alyssa Obermayer and Timothy Shaw</p>
+  <p>One gene can make many messages. Since split genes were found in 1977, the field has moved from proving that splicing happens, to measuring it with short reads, to reading whole isoforms end to end with long reads. The landmarks below come from a list of 829 papers with 100 or more citations (searched 25 December 2026). Each section runs a small working model of its idea: cutting introns at GT–AG, junction reads and percent spliced in, split-read alignment, Bayesian PSI, transcript assembly, splice-site scoring, back-splice detection, differential splicing, intron clustering, collapsing long reads, classifying isoforms and benchmarking them.</p>
+  <p class="how">Step with the buttons or the ← → keys (click a bench first), scrub with the slider, or press Play. Edit any input to rerun.</p>
+  <nav class="rail" aria-label="Landmarks"><a href="#split"><b>1977</b><span>Split genes</span></a><a href="#tissue"><b>2008</b><span>Splicing across tissues</span></a><a href="#tophat"><b>2009</b><span>Junction discovery</span></a><a href="#miso"><b>2010</b><span>Bayesian PSI</span></a><a href="#cufflinks"><b>2010</b><span>Transcript assembly</span></a><a href="#code"><b>2010–19</b><span>Splicing code, SpliceAI</span></a><a href="#circ"><b>2013</b><span>Circular RNA</span></a><a href="#rmats"><b>2012–14</b><span>Differential splicing</span></a><a href="#leafcutter"><b>2018</b><span>Intron clusters</span></a><a href="#longread"><b>2013–20</b><span>Full-length isoforms</span></a><a href="#sqanti"><b>2018</b><span>Classifying isoforms</span></a><a href="#lrgasp"><b>2024</b><span>Benchmarking</span></a></nav>
+</header>
+<main>
+<!-- 1 split -->
+<section class="algo" id="split">
+  <span class="era">1977–1978 · Split genes</span>
+  <h2>Messenger RNA is stitched together from separate pieces of DNA</h2>
+  <div class="lead"><div class="txt"><p>In 1977 Susan Berget, Claire Moore and Phillip Sharp, and independently Louise Chow, Richard Gelinas, Tom Broker and Richard Roberts, hybridized adenovirus mRNA to its DNA and saw in the electron microscope that the message's 5′ end came from several separate segments: the intervening DNA looped out. Walter Gilbert named the pieces exons and introns in 1978 and proposed that shuffling exons could create new proteins. Introns almost always begin with GU and end with AG in the RNA (GT…AG in DNA), and the spliceosome recognizes these ends together with nearby sequence. Choosing different splice sites gives different messages from one gene: alternative splicing. The bench finds introns in a gene by their GT…AG ends and joins the exons.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A gene with three exons and two introns; splicing removes the introns and joins the exons into mRNA"><text x="400" y="50" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Gene: exons interrupted by introns</text><line x1="80" x2="720" y1="120" y2="120" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="103.0" width="140" height="34" rx="4" fill="#14213D"/><rect x="360" y="103.0" width="110" height="34" rx="4" fill="#14213D"/><rect x="620" y="103.0" width="100" height="34" rx="4" fill="#14213D"/><text x="290" y="170" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="20" fill="#9AA0AD">GU …… AG</text><text x="545" y="170" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="20" fill="#9AA0AD">GU …… AG</text><path d="M400 200 v60" stroke="#B4531A" stroke-width="4"/><path d="M400 272 l-10 -14 h20z" fill="#B4531A"/><text x="420" y="240" font-family="Inter, Arial, sans-serif" font-size="20" fill="#B4531A">splicing removes introns</text><line x1="205" x2="555" y1="330" y2="330" stroke="#9AA0AD" stroke-width="3"/><rect x="205" y="313.0" width="140" height="34" rx="4" fill="#14213D"/><rect x="345" y="313.0" width="110" height="34" rx="4" fill="#14213D"/><rect x="455" y="313.0" width="100" height="34" rx="4" fill="#14213D"/><text x="400" y="400" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">mRNA: exons joined</text><text x="400" y="470" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">1977: adenovirus mRNA maps to separate pieces of DNA</text></svg><figcaption><b>The idea.</b> Introns are cut out of the primary transcript and the exons are joined into mRNA.</figcaption></figure></div></div>
+  <div class="bench" id="b-split" tabindex="-1"><div class="inputs"><label>Gene (introns in lower case)<input class="in w" id="sp-g" value="ATGGCTGAAgtaagtcttactcatttcagGTCCTGAAAgtgagtacctaacttgcagATGCTTTGA" autocomplete="off"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Genes are not continuous. Splicing, and with it alternative splicing, became a core layer of gene regulation; the 1993 Nobel Prize went to Sharp and Roberts.</p>
+  <p class="cite">Berget et al. (1977) Spliced segments at the 5′ terminus of adenovirus 2 late mRNA. <i>Proceedings of the National Academy of Sciences</i> 74:3171–3175. <a href="https://doi.org/10.1073/pnas.74.8.3171">doi:10.1073/pnas.74.8.3171</a> † · Chow et al. (1977) An amazing sequence arrangement at the 5′ ends of adenovirus 2 messenger RNA. <i>Cell</i> 12:1–8. <a href="https://doi.org/10.1016/0092-8674%2877%2990180-5">doi:10.1016/0092-8674(77)90180-5</a> † · Gilbert (1978) Why genes in pieces?. <i>Nature</i> 271:501–501. <a href="https://doi.org/10.1038/271501a0">doi:10.1038/271501a0</a> †</p>
+</section>
+<!-- 2 tissue -->
+<section class="algo" id="tissue">
+  <span class="era">2008 · Splicing across tissues</span>
+  <h2>Junction reads show that nearly every multi-exon gene is alternatively spliced</h2>
+  <div class="lead"><div class="txt"><p>Two 2008 RNA-seq studies changed the estimate of how common alternative splicing is. Pan, Shai, Lee, Frey and Blencowe counted reads spanning exon–exon junctions and estimated that about 95% of human multi-exon genes are alternatively spliced. Wang, Sandberg, Burge and colleagues sequenced ten tissues and five cell lines and found that most alternative events vary between tissues. The key measure is percent spliced in (PSI, Ψ): the fraction of a gene's transcripts that include an exon, estimated from reads that support inclusion (the two junctions into and out of the exon) and reads that support skipping (the junction that jumps over it). Because inclusion has two junctions to skipping's one, counts are normalized before taking the ratio. The bench computes PSI per tissue.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Inclusion and skipping junction reads give percent spliced in (PSI), which differs between tissues"><line x1="80" x2="720" y1="90" y2="90" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="73.0" width="120" height="34" rx="4" fill="#14213D"/><rect x="340" y="73.0" width="100" height="34" rx="4" fill="#14213D"/><rect x="600" y="73.0" width="120" height="34" rx="4" fill="#14213D"/><path d="M200 70 Q270 20 340 70" stroke="#B4531A" stroke-width="5" fill="none"/><path d="M440 70 Q520 20 600 70" stroke="#B4531A" stroke-width="5" fill="none"/><path d="M200 110 Q400 190 600 110" stroke="#1f5fa8" stroke-width="5" fill="none"/><text x="270" y="40" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#B4531A">inclusion reads</text><text x="400" y="180" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#1f5fa8">skipping reads</text><rect x="140" y="277" width="80" height="153" fill="#B4531A"/><text x="180" y="460" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">brain</text><text x="180" y="267" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#14213D">0.85</text><rect x="290" y="322" width="80" height="108" fill="#B4531A"/><text x="330" y="460" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">heart</text><text x="330" y="312" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#14213D">0.60</text><rect x="440" y="394" width="80" height="36" fill="#B4531A"/><text x="480" y="460" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">liver</text><text x="480" y="384" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#14213D">0.20</text><rect x="590" y="412" width="80" height="18" fill="#B4531A"/><text x="630" y="460" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">muscle</text><text x="630" y="402" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#14213D">0.10</text><text x="400" y="230" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">PSI = share of transcripts that include the exon</text></svg><figcaption><b>The idea.</b> Reads across the exon's two junctions support inclusion; reads that jump over it support skipping. PSI differs between tissues.</figcaption></figure></div></div>
+  <div class="bench" id="b-tissue" tabindex="-1"><div class="inputs"><label>Tissues<input class="in w" id="ts-t" value="brain heart liver muscle testis" autocomplete="off"></label><label>Inclusion junction reads<input class="in w" id="ts-i" value="180 96 22 8 60" autocomplete="off"></label><label>Skipping junction reads<input class="in w" id="ts-s" value="12 30 48 40 31" autocomplete="off"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Alternative splicing went from an exception to the rule, and tissue-specific splicing became measurable genome-wide.</p>
+  <p class="cite">Pan et al. (2008) Deep surveying of alternative splicing complexity in the human transcriptome by high-throughput sequencing. <i>Nature Genetics</i> 40:1413–1415. <a href="https://doi.org/10.1038/ng.259">doi:10.1038/ng.259</a> † · Wang et al. (2008) Alternative isoform regulation in human tissue transcriptomes. <i>Nature</i> 456:470–476. <a href="https://doi.org/10.1038/nature07509">doi:10.1038/nature07509</a> †</p>
+</section>
+<!-- 3 tophat -->
+<section class="algo" id="tophat">
+  <span class="era">2009 · TopHat and spliced alignment</span>
+  <h2>Splitting a read finds the intron it jumps over</h2>
+  <div class="lead"><div class="txt"><p>Short-read aligners built for DNA could not place reads that cross an exon–exon junction, because the two halves lie far apart in the genome. Trapnell, Pachter and Salzberg's TopHat first mapped reads with Bowtie, built candidate exons from the pile-ups, and then searched for reads whose pieces aligned on either side of a GT…AG intron, discovering junctions without an annotation. Later spliced aligners, STAR (2013) with maximal mappable prefixes and HISAT (2015) with hierarchical indexes, made this fast enough for any dataset. The bench takes reads that do not align end to end, splits them, and looks for a prefix ending before a GT and a suffix starting after an AG.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A read whose two halves align to two exons reveals the intron between them"><line x1="80" x2="720" y1="300" y2="300" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="283.0" width="220" height="34" rx="4" fill="#14213D"/><rect x="500" y="283.0" width="220" height="34" rx="4" fill="#14213D"/><rect x="230" y="200" width="70" height="20" fill="#B4531A"/><rect x="500" y="200" width="70" height="20" fill="#B4531A"/><path d="M300 210 Q400 150 500 210" stroke="#B4531A" stroke-width="3" stroke-dasharray="6 5" fill="none"/><text x="400" y="140" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#B4531A">one read, split across the junction</text><text x="310" y="350" font-family="Red Hat Mono, monospace" font-size="20" fill="#9AA0AD">GT</text><text x="460" y="350" font-family="Red Hat Mono, monospace" font-size="20" fill="#9AA0AD">AG</text><text x="400" y="440" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Spliced reads reveal introns, known or new</text></svg><figcaption><b>The idea.</b> A read that crosses a junction aligns in two pieces; the gap between them, bounded by GT…AG, is an intron.</figcaption></figure></div></div>
+  <div class="bench" id="b-tophat" tabindex="-1"><div class="inputs"><label>Genome (exons in capitals)<input class="in w" id="th-g" value="CCATGGCTGAAgtaagtcttactcatttcagGTCCTGAAAgtgagtaccttgcagATGCTTTGACC" autocomplete="off"></label><label>Reads<input class="in w" id="th-r" value="GGCTGAAGTCCTG TGAAAATGCTTTG ATGGCTGAAGTA CCTGAAAATGCT" autocomplete="off"></label><label>Minimum anchor<input class="in" id="th-a" type="number" value="4" min="2" max="8"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> RNA-seq reads aligned across splice junctions without an annotation, so new junctions and isoforms could be found in any sample.</p>
+  <p class="cite">Trapnell et al. (2009) TopHat: discovering splice junctions with RNA-Seq. <i>Bioinformatics</i> 25:1105–1111. <a href="https://doi.org/10.1093/bioinformatics/btp120">doi:10.1093/bioinformatics/btp120</a> † · Dobin et al. (2012) STAR: ultrafast universal RNA-seq aligner. <i>Bioinformatics</i> 29:15–21. <a href="https://doi.org/10.1093/bioinformatics/bts635">doi:10.1093/bioinformatics/bts635</a> † · Kim et al. (2015) HISAT: a fast spliced aligner with low memory requirements. <i>Nature Methods</i> 12:357–360. <a href="https://doi.org/10.1038/nmeth.3317">doi:10.1038/nmeth.3317</a> †</p>
+</section>
+<!-- 4 miso -->
+<section class="algo" id="miso">
+  <span class="era">2010 · MISO and Bayesian PSI</span>
+  <h2>A posterior distribution says how sure we are about PSI</h2>
+  <div class="lead"><div class="txt"><p>A PSI of 0.5 from 4 reads and a PSI of 0.5 from 400 reads are not the same claim. Katz, Wang, Airoldi and Burge's MISO treated PSI as a parameter of a probabilistic model of where reads fall: reads in the alternative exon or its junctions can only come from the inclusion isoform, the skipping junction only from the skipping isoform, and reads in shared exons from either, in proportion to each isoform's effective length. Sampling the posterior gives PSI with a credible interval, and Bayes factors compare samples. The bench computes the posterior on a grid from the three kinds of reads, with a uniform prior.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A posterior distribution over percent spliced in, with its credible interval shaded"><polyline points="100,420 106,420 112,420 118,420 124,420 130,420 136,420 142,420 148,420 154,420 160,420 166,420 172,420 178,420 184,420 190,420 196,420 202,420 208,420 214,420 220,420 226,420 232,420 238,420 244,420 250,420 256,420 262,420 268,420 274,420 280,420 286,420 292,419 298,419 304,419 310,418 316,417 322,417 328,415 334,414 340,412 346,410 352,408 358,405 364,401 370,397 376,391 382,385 388,379 394,371 400,362 406,352 412,342 418,330 424,317 430,303 436,289 442,273 448,258 454,241 460,225 466,209 472,193 478,178 484,165 490,152 496,141 502,132 508,126 514,121 520,120 526,121 532,126 538,133 544,143 550,156 556,171 562,189 568,208 574,228 580,249 586,271 592,292 598,312 604,331 610,349 616,365 622,378 628,390 634,399 640,406 646,411 652,415 658,417 664,419 670,420 676,420 682,420 688,420 694,420 700,420" fill="none" stroke="#B4531A" stroke-width="5"/><line x1="100" x2="700" y1="420" y2="420" stroke="#C9C3B5" stroke-width="2"/><text x="100" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#3A4257">0</text><text x="400.0" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#3A4257">0.5</text><text x="700" y="450" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#3A4257">1</text><rect x="418.0" y="110" width="180.0" height="310" fill="#B4531A" opacity=".12"/><text x="400" y="80" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Posterior distribution of PSI, with a 95% interval</text><text x="400" y="490" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">PSI</text></svg><figcaption><b>End result.</b> The posterior distribution of PSI; its spread shrinks as reads accumulate.</figcaption></figure></div></div>
+  <div class="bench" id="b-miso" tabindex="-1"><div class="inputs"><label>Inclusion-only reads<input class="in" id="mi-i" type="number" value="14" min="0"></label><label>Skipping-only reads<input class="in" id="mi-s" type="number" value="6" min="0"></label><label>Shared reads<input class="in" id="mi-b" type="number" value="40" min="0"></label><label>Inclusion length / skipping length<input class="in" id="mi-r" type="number" value="1.5" step="0.1" min="1" max="4"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Uncertainty-aware splicing estimates. Statistical models of read assignment became standard in splicing and isoform quantification.</p>
+  <p class="cite">Katz et al. (2010) Analysis and design of RNA sequencing experiments for identifying isoform regulation. <i>Nature Methods</i> 7:1009–1015. <a href="https://doi.org/10.1038/nmeth.1528">doi:10.1038/nmeth.1528</a> †</p>
+</section>
+<!-- 5 cufflinks -->
+<section class="algo" id="cufflinks">
+  <span class="era">2010 · Cufflinks transcript assembly</span>
+  <h2>The fewest isoforms that explain every fragment</h2>
+  <div class="lead"><div class="txt"><p>Trapnell and colleagues' Cufflinks assembled transcripts from aligned RNA-seq fragments. Two fragments are compatible if they could come from the same transcript, meaning their exon chains agree where they overlap. Cufflinks built a graph of fragments ordered along the gene and found a minimum set of paths covering every fragment (by Dilworth's theorem, a minimum path cover, solved with bipartite matching), then estimated each isoform's abundance by maximum likelihood. StringTie (2015) later used network flow to assemble and quantify at once, and RSEM, kallisto and Salmon quantify known isoforms (see the EM and pseudoalignment sections of the algorithms track). The bench finds a minimum path cover for fragments you can edit.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Read fragments are grouped into the smallest set of isoforms that explains them"><rect x="80" y="100" width="180" height="18" rx="4" fill="#B4531A" opacity=".8"/><rect x="200" y="136" width="220" height="18" rx="4" fill="#1f5fa8" opacity=".8"/><rect x="380" y="172" width="220" height="18" rx="4" fill="#B4531A" opacity=".8"/><rect x="380" y="208" width="220" height="18" rx="4" fill="#178a47" opacity=".8"/><rect x="520" y="244" width="200" height="18" rx="4" fill="#1f5fa8" opacity=".8"/><line x1="80" x2="720" y1="380" y2="380" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="367.0" width="120" height="26" rx="4" fill="#B4531A"/><rect x="300" y="367.0" width="120" height="26" rx="4" fill="#B4531A"/><rect x="520" y="367.0" width="200" height="26" rx="4" fill="#B4531A"/><line x1="80" x2="720" y1="440" y2="440" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="427.0" width="120" height="26" rx="4" fill="#1f5fa8"/><rect x="380" y="427.0" width="90" height="26" rx="4" fill="#1f5fa8"/><rect x="520" y="427.0" width="200" height="26" rx="4" fill="#1f5fa8"/><text x="400" y="70" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">Fragments that cannot come from one transcript</text><text x="400" y="500" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">fewest isoforms that explain them all</text></svg><figcaption><b>The idea.</b> Fragments that disagree about an exon must come from different isoforms; the assembler finds the fewest isoforms that explain them all.</figcaption></figure></div></div>
+  <div class="bench" id="b-cufflinks" tabindex="-1"><div class="inputs"><label>Fragments (exon chains, one per line)<textarea class="in" id="cf-f" rows="7" cols="16">E1-E2
+E2-E3
+E3-E5
+E2-E4
+E4-E5
+E1-E2-E4
+E5</textarea></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Isoform-level transcriptomes without annotation, including new isoforms and their abundances, from short reads.</p>
+  <p class="cite">Trapnell et al. (2010) Transcript assembly and quantification by RNA-Seq reveals unannotated transcripts and isoform switching during cell differentiation. <i>Nature Biotechnology</i> 28:511–515. <a href="https://doi.org/10.1038/nbt.1621">doi:10.1038/nbt.1621</a> † · Pertea et al. (2015) StringTie enables improved reconstruction of a transcriptome from RNA-seq reads. <i>Nature Biotechnology</i> 33:290–295. <a href="https://doi.org/10.1038/nbt.3122">doi:10.1038/nbt.3122</a> † · Li &amp; Dewey (2011) RSEM: accurate transcript quantification from RNA-Seq data with or without a reference genome. <i>BMC Bioinformatics</i> 12:323. <a href="https://doi.org/10.1186/1471-2105-12-323">doi:10.1186/1471-2105-12-323</a> † · Bray et al. (2016) Near-optimal probabilistic RNA-seq quantification. <i>Nature Biotechnology</i> 34:525–527. <a href="https://doi.org/10.1038/nbt.3519">doi:10.1038/nbt.3519</a> † · Patro et al. (2017) Salmon provides fast and bias-aware quantification of transcript expression. <i>Nature Methods</i> 14:417–419. <a href="https://doi.org/10.1038/nmeth.4197">doi:10.1038/nmeth.4197</a> †</p>
+</section>
+<!-- 6 code -->
+<section class="algo" id="code">
+  <span class="era">2010–2019 · The splicing code and SpliceAI</span>
+  <h2>Splice-site strength can be scored from sequence, and so can a variant's effect</h2>
+  <div class="lead"><div class="txt"><p>Barash, Frey, Blencowe and colleagues (2010) learned a "splicing code" that predicted tissue-dependent splicing from hundreds of sequence features; Xiong and colleagues (2015) used deep learning to score how variants change splicing and linked many to disease. SpliceAI (Jaganathan et al., 2019), a 32-layer residual network reading 10,000 bases of context, predicts each base's chance of being a donor or acceptor and reports a variant's "delta score", the change in that chance; it is widely used to flag splice-altering variants in rare disease. The simplest predictor is a position weight matrix over the 9 bases around the 5′ splice site (CAG|GTRAGT), as in MaxEntScan's precursors. The bench scans a sequence with such a matrix and scores a variant as the change in the best site's score.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Sequence logo of the 5-prime splice site, CAG|GTAAGT, with the exon-intron boundary marked"><text x="160" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="78" fill="#1f5fa8" font-weight="700" transform="scale(1,0.81)" transform-origin="160 330">C</text><text x="215" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="106" fill="#178a47" font-weight="700" transform="scale(1,0.96)" transform-origin="215 330">A</text><text x="270" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="128" fill="#b37400" font-weight="700" transform="scale(1,1.08)" transform-origin="270 330">G</text><text x="325" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="150" fill="#b37400" font-weight="700" transform="scale(1,1.20)" transform-origin="325 330">G</text><text x="380" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="150" fill="#c0392b" font-weight="700" transform="scale(1,1.20)" transform-origin="380 330">T</text><text x="435" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="106" fill="#178a47" font-weight="700" transform="scale(1,0.96)" transform-origin="435 330">A</text><text x="490" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="117" fill="#178a47" font-weight="700" transform="scale(1,1.02)" transform-origin="490 330">A</text><text x="545" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="128" fill="#b37400" font-weight="700" transform="scale(1,1.08)" transform-origin="545 330">G</text><text x="600" y="330" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="95" fill="#c0392b" font-weight="700" transform="scale(1,0.90)" transform-origin="600 330">T</text><line x1="297.5" x2="297.5" y1="120" y2="360" stroke="#14213D" stroke-width="3" stroke-dasharray="6 5"/><text x="297.5" y="110" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#14213D">exon | intron</text><text x="400" y="430" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">The 5′ splice site: an invariant GT inside a weaker consensus</text><text x="400" y="470" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">a variant that breaks it can skip an exon</text></svg><figcaption><b>The idea.</b> The 5′ splice site is a GT within a weaker consensus; a variant that weakens it can make the spliceosome skip the exon.</figcaption></figure></div></div>
+  <div class="bench" id="b-code" tabindex="-1"><div class="inputs"><label>Sequence (exon then intron)<input class="in w" id="cd-s" value="TTCCAGCAGGTAAGTATCTGG" autocomplete="off"></label><label>Variant (position:base)<input class="in" id="cd-v" value="11:C" autocomplete="off" style="width:110px"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Splicing predicted from sequence alone, from interpretable models to deep networks that now help diagnose genetic disease.</p>
+  <p class="cite">Barash et al. (2010) Deciphering the splicing code. <i>Nature</i> 465:53–59. <a href="https://doi.org/10.1038/nature09000">doi:10.1038/nature09000</a> † · Xiong et al. (2015) The human splicing code reveals new insights into the genetic determinants of disease. <i>Science</i> 347:1254806. <a href="https://doi.org/10.1126/science.1254806">doi:10.1126/science.1254806</a> † · Jaganathan et al. (2019) Predicting Splicing from Primary Sequence with Deep Learning. <i>Cell</i> 176:535–548.e24. <a href="https://doi.org/10.1016/j.cell.2018.12.015">doi:10.1016/j.cell.2018.12.015</a> †</p>
+</section>
+<!-- 7 circ -->
+<section class="algo" id="circ">
+  <span class="era">2013 · Circular RNA</span>
+  <h2>Reads that join an exon's end to its own start reveal circles</h2>
+  <div class="lead"><div class="txt"><p>Back-splicing joins a downstream 5′ splice site to an upstream 3′ splice site, closing an exon or exons into a covalently closed circle with no free ends. Such RNAs had been seen for decades as rare curiosities. Memczak, Rajewsky and colleagues (and, independently, Hansen, Kjems and colleagues) showed in 2013 that thousands are expressed in animals and that some, such as CDR1as/ciRS-7, bind microRNAs. RNA-seq reveals a circle through chimeric reads: the first part of the read maps downstream of the second part, the reverse of linear order. Detection tools (find_circ, CIRI, CIRCexplorer) search unmapped reads for these back-splice junctions. The bench classifies reads as linear or back-spliced.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A circular RNA and a read spanning its back-splice junction, which joins an exon's end to its start"><circle cx="250" cy="260" r="110" fill="none" stroke="#B4531A" stroke-width="16"/><text x="250" y="268" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#14213D">circRNA</text><rect x="430" y="200" width="120" height="22" fill="#1f5fa8"/><rect x="550" y="200" width="120" height="22" fill="#B4531A"/><text x="490" y="250" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#1f5fa8">end of exon</text><text x="610" y="250" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" fill="#B4531A">start of exon</text><text x="550" y="320" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">a read joins the exon's end to its own start</text><text x="400" y="470" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Back-splice junctions are out of order in the genome</text></svg><figcaption><b>The signal.</b> A read across a back-splice junction joins the end of an exon to its own start, out of genomic order.</figcaption></figure></div></div>
+  <div class="bench" id="b-circ" tabindex="-1"><div class="inputs"><label>Exons (one per line)<textarea class="in" id="ci-e" rows="3" cols="22">ATGGCTGAATCC
+GTCCTGAAAGGT
+ATGCTTTGACCA</textarea></label><label>Reads<input class="in w" id="ci-r" value="GAATCCGTCCTG AAAGGTGTCCTG CCAATGGCTGAA TTGACCAATGCT GGTATGCTTT" autocomplete="off"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> A large class of RNAs found by re-reading RNA-seq for out-of-order junctions, now studied as regulators and biomarkers.</p>
+  <p class="cite">Memczak et al. (2013) Circular RNAs are a large class of animal RNAs with regulatory potency. <i>Nature</i> 495:333–338. <a href="https://doi.org/10.1038/nature11928">doi:10.1038/nature11928</a> †</p>
+</section>
+<!-- 8 rmats -->
+<section class="algo" id="rmats">
+  <span class="era">2012–2014 · DEXSeq and rMATS</span>
+  <h2>Differential splicing asks whether PSI changes beyond replicate noise</h2>
+  <div class="lead"><div class="txt"><p>Comparing conditions needs replicates, because PSI varies from sample to sample. DEXSeq (Anders, Reyes and Huber, 2012) tests whether an exon's share of its gene's reads changes, using negative binomial models of exon counts. rMATS (Shen and colleagues, 2014) works on events such as skipped exons: it models each replicate's inclusion and skipping counts, estimates PSI per sample, and tests with a likelihood ratio whether the difference between groups exceeds a chosen threshold, accounting for variation between replicates. The bench computes PSI per replicate with junction-length normalization, the mean ΔPSI, and a simple pooled likelihood-ratio test; rMATS's full model also includes replicate variance.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Replicate PSI values in two conditions; differential splicing asks whether the difference exceeds replicate noise"><rect x="160" y="174" width="50" height="246" fill="#B4531A"/><rect x="230" y="186" width="50" height="234" fill="#B4531A"/><rect x="300" y="165" width="50" height="255" fill="#B4531A"/><text x="230" y="460" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">condition A</text><rect x="460" y="327" width="50" height="93" fill="#1f5fa8"/><rect x="530" y="300" width="50" height="120" fill="#1f5fa8"/><rect x="600" y="315" width="50" height="105" fill="#1f5fa8"/><text x="530" y="460" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">condition B</text><text x="400" y="80" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">PSI in three replicates per condition</text><text x="400" y="500" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="22" fill="#14213D">ΔPSI ≈ 0.46 · is it beyond chance?</text></svg><figcaption><b>The question.</b> Replicates in each condition give a spread of PSI; the test asks if the groups differ more than replicates do.</figcaption></figure></div></div>
+  <div class="bench" id="b-rmats" tabindex="-1"><div class="inputs"><label>Group A inclusion reads<input class="in w" id="rm-ai" value="82 75 90" autocomplete="off"></label><label>Group A skipping reads<input class="in w" id="rm-as" value="9 11 8" autocomplete="off"></label><label>Group B inclusion reads<input class="in w" id="rm-bi" value="30 41 35" autocomplete="off"></label><label>Group B skipping reads<input class="in w" id="rm-bs" value="34 30 33" autocomplete="off"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Replicate-aware tests for differential splicing that are now routine in RNA-seq studies of development and disease.</p>
+  <p class="cite">Anders et al. (2012) Detecting differential usage of exons from RNA-seq data. <i>Genome Research</i> 22:2008–2017. <a href="https://doi.org/10.1101/gr.133744.111">doi:10.1101/gr.133744.111</a> † · Shen et al. (2014) rMATS: Robust and flexible detection of differential alternative splicing from replicate RNA-Seq data. <i>Proceedings of the National Academy of Sciences</i> 111. <a href="https://doi.org/10.1073/pnas.1419161111">doi:10.1073/pnas.1419161111</a> †</p>
+</section>
+<!-- 9 leafcutter -->
+<section class="algo" id="leafcutter">
+  <span class="era">2018 · LeafCutter</span>
+  <h2>Clustering introns by shared splice sites avoids needing an annotation</h2>
+  <div class="lead"><div class="txt"><p>Many splicing changes are not simple skipped exons, and annotations miss many introns. Li, Knowles, Pritchard and colleagues' LeafCutter works only from junction reads: it groups introns that share a splice site into clusters, measures each intron's share of its cluster's reads, and tests whether those shares differ between groups with a Dirichlet-multinomial model. Because it needs no isoform annotation, it scales to thousands of samples and found splicing QTLs in GTEx; MAJIQ (2016) similarly works on "local splicing variations". The bench clusters introns by shared ends and compares intron usage between two groups.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Three introns sharing splice sites form a cluster; usage is each intron's share of reads"><line x1="80" x2="720" y1="250" y2="250" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="233.0" width="120" height="34" rx="4" fill="#14213D"/><rect x="330" y="233.0" width="100" height="34" rx="4" fill="#14213D"/><rect x="560" y="233.0" width="160" height="34" rx="4" fill="#14213D"/><path d="M200 230 Q265 170 330 230" stroke="#B4531A" stroke-width="5" fill="none"/><path d="M430 230 Q495 170 560 230" stroke="#B4531A" stroke-width="5" fill="none"/><path d="M200 270 Q380 360 560 270" stroke="#1f5fa8" stroke-width="5" fill="none"/><text x="265" y="160" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#B4531A">intron 1</text><text x="495" y="160" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#B4531A">intron 2</text><text x="380" y="370" text-anchor="middle" font-family="Red Hat Mono, monospace" font-size="18" fill="#1f5fa8">intron 3</text><text x="400" y="440" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Introns that share a splice site form one cluster;</text><text x="400" y="472" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">compare each intron's share of the cluster's reads</text></svg><figcaption><b>The idea.</b> Introns that share a 5′ or 3′ splice site compete; their shares of the cluster's reads describe the splicing choice.</figcaption></figure></div></div>
+  <div class="bench" id="b-leafcutter" tabindex="-1"><div class="inputs"><label>Introns: start-end group A reads, group B reads (one per line)<textarea class="in" id="lc-i" rows="6" cols="30">100-200 60 20
+300-400 58 22
+100-400 12 70
+600-700 40 42
+650-700 10 9
+900-980 30 31</textarea></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Annotation-free splicing quantification at population scale, which made splicing QTL mapping and disease association routine.</p>
+  <p class="cite">Li et al. (2017) Annotation-free quantification of RNA splicing using LeafCutter. <i>Nature Genetics</i> 50:151–158. <a href="https://doi.org/10.1038/s41588-017-0004-9">doi:10.1038/s41588-017-0004-9</a> † · Vaquero-Garcia et al. (2016) A new view of transcriptome complexity and regulation through the lens of local splicing variations. <i>eLife</i> 5:e11752. <a href="https://doi.org/10.7554/eLife.11752">doi:10.7554/eLife.11752</a> †</p>
+</section>
+<!-- 10 longread -->
+<section class="algo" id="longread">
+  <span class="era">2013–2020 · Full-length isoforms from long reads</span>
+  <h2>When each read covers a whole transcript, isoforms are counted, not inferred</h2>
+  <div class="lead"><div class="txt"><p>Short reads must infer which exons travel together. Sharon, Tilgner, Snyder and colleagues (2013) used PacBio reads to sequence full-length human transcripts, and Oxford Nanopore's direct RNA sequencing (Garalde et al., 2018; Workman et al., 2019) read native RNA strands without copying them, including poly(A) tails and modifications. Each long read gives an exon chain directly. Tools such as minimap2 (spliced alignment), FLAIR (Tang et al., 2020) and StringTie2 group reads by their intron chain, correct splice sites against short-read or annotated junctions, and count reads per isoform. Long-read GTEx (Glinos et al., 2022) catalogued tissue isoforms this way. The bench collapses long reads into isoforms by intron chain, with a tolerance for noisy splice sites.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Long reads each covering a full transcript collapse into two isoforms by their intron chains"><line x1="80" x2="720" y1="90" y2="90" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="81.0" width="120" height="18" rx="4" fill="#B4531A"/><rect x="300" y="81.0" width="120" height="18" rx="4" fill="#B4531A"/><rect x="560" y="81.0" width="160" height="18" rx="4" fill="#B4531A"/><line x1="80" x2="720" y1="135" y2="135" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="126.0" width="120" height="18" rx="4" fill="#1f5fa8"/><rect x="560" y="126.0" width="160" height="18" rx="4" fill="#1f5fa8"/><line x1="80" x2="720" y1="180" y2="180" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="171.0" width="120" height="18" rx="4" fill="#B4531A"/><rect x="300" y="171.0" width="120" height="18" rx="4" fill="#B4531A"/><rect x="560" y="171.0" width="160" height="18" rx="4" fill="#B4531A"/><line x1="80" x2="720" y1="225" y2="225" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="216.0" width="120" height="18" rx="4" fill="#1f5fa8"/><rect x="560" y="216.0" width="160" height="18" rx="4" fill="#1f5fa8"/><line x1="80" x2="720" y1="270" y2="270" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="261.0" width="120" height="18" rx="4" fill="#B4531A"/><rect x="300" y="261.0" width="120" height="18" rx="4" fill="#B4531A"/><rect x="560" y="261.0" width="160" height="18" rx="4" fill="#B4531A"/><path d="M400 320 v40" stroke="#14213D" stroke-width="4"/><path d="M400 370 l-10 -14 h20z" fill="#14213D"/><line x1="80" x2="720" y1="410" y2="410" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="397.0" width="120" height="26" rx="4" fill="#B4531A"/><rect x="300" y="397.0" width="120" height="26" rx="4" fill="#B4531A"/><rect x="560" y="397.0" width="160" height="26" rx="4" fill="#B4531A"/><line x1="80" x2="720" y1="460" y2="460" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="447.0" width="120" height="26" rx="4" fill="#1f5fa8"/><rect x="560" y="447.0" width="160" height="26" rx="4" fill="#1f5fa8"/><text x="728" y="416" font-family="Inter, Arial, sans-serif" font-size="16" fill="#B4531A">×3</text><text x="728" y="466" font-family="Inter, Arial, sans-serif" font-size="16" fill="#1f5fa8">×2</text><text x="400" y="40" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Each long read spans a whole transcript</text></svg><figcaption><b>The idea.</b> Each long read spans a full transcript; reads with the same intron chain collapse into one isoform.</figcaption></figure></div></div>
+  <div class="bench" id="b-longread" tabindex="-1"><div class="inputs"><label>Long reads: exon coordinates start-end (one read per line)<textarea class="in" id="lr-r" rows="7" cols="34">100-200 300-420 560-720
+102-200 300-421 560-700
+100-199 301-420 560-720
+120-200 560-718
+100-200 562-720
+100-200 330-420 560-720
+310-420 560-720</textarea></label><label>Splice-site tolerance (bp)<input class="in" id="lr-t" type="number" value="3" min="0" max="20"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> Isoforms read end to end, revealing combinations of exons that short reads could not link, and RNA modifications directly.</p>
+  <p class="cite">Sharon et al. (2013) A single-molecule long-read survey of the human transcriptome. <i>Nature Biotechnology</i> 31:1009–1014. <a href="https://doi.org/10.1038/nbt.2705">doi:10.1038/nbt.2705</a> † · Garalde et al. (2018) Highly parallel direct RNA sequencing on an array of nanopores. <i>Nature Methods</i> 15:201–206. <a href="https://doi.org/10.1038/nmeth.4577">doi:10.1038/nmeth.4577</a> † · Workman et al. (2019) Nanopore native RNA sequencing of a human poly(A) transcriptome. <i>Nature Methods</i> 16:1297–1305. <a href="https://doi.org/10.1038/s41592-019-0617-2">doi:10.1038/s41592-019-0617-2</a> † · Li (2018) Minimap2: pairwise alignment for nucleotide sequences. <i>Bioinformatics</i> 34:3094–3100. <a href="https://doi.org/10.1093/bioinformatics/bty191">doi:10.1093/bioinformatics/bty191</a> † · Tang et al. (2020) Full-length transcript characterization of SF3B1 mutation in chronic lymphocytic leukemia reveals downregulation of retained introns. <i>Nature Communications</i> 11:1438. <a href="https://doi.org/10.1038/s41467-020-15171-6">doi:10.1038/s41467-020-15171-6</a> † · Glinos et al. (2022) Transcriptome variation in human tissues revealed by long-read sequencing. <i>Nature</i> 608:353–359. <a href="https://doi.org/10.1038/s41586-022-05035-y">doi:10.1038/s41586-022-05035-y</a> †</p>
+</section>
+<!-- 11 sqanti -->
+<section class="algo" id="sqanti">
+  <span class="era">2018 · SQANTI</span>
+  <h2>Comparing intron chains with the annotation classifies each isoform</h2>
+  <div class="lead"><div class="txt"><p>A long-read experiment can report tens of thousands of isoforms, many of them artefacts of degradation, priming or alignment. Tardaguila, Conesa and colleagues' SQANTI classifies each isoform against the reference annotation by its splice junctions: full-splice match (FSM, every junction matches a known transcript), incomplete-splice match (ISM, a consecutive subset of a known transcript's junctions, often a fragment), novel in catalog (NIC, known splice sites in a new combination) and novel not in catalog (NNC, at least one new splice site), with further classes for genic, intergenic and fusion transcripts. Quality features then filter likely artefacts. The bench classifies isoforms against a small annotation.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="Long-read isoforms classified against the reference as full-splice match, incomplete splice match, novel in catalog or novel not in catalog"><text x="70" y="97" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="20" fill="#14213D">ref</text><line x1="80" x2="720" y1="90" y2="90" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="78.0" width="120" height="24" rx="4" fill="#14213D"/><rect x="300" y="78.0" width="120" height="24" rx="4" fill="#14213D"/><rect x="560" y="78.0" width="160" height="24" rx="4" fill="#14213D"/><text x="70" y="177" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="20" fill="#178a47">FSM</text><line x1="80" x2="720" y1="170" y2="170" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="158.0" width="120" height="24" rx="4" fill="#178a47"/><rect x="300" y="158.0" width="120" height="24" rx="4" fill="#178a47"/><rect x="560" y="158.0" width="160" height="24" rx="4" fill="#178a47"/><text x="70" y="257" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="20" fill="#1f5fa8">ISM</text><line x1="300" x2="720" y1="250" y2="250" stroke="#9AA0AD" stroke-width="3"/><rect x="300" y="238.0" width="120" height="24" rx="4" fill="#1f5fa8"/><rect x="560" y="238.0" width="160" height="24" rx="4" fill="#1f5fa8"/><text x="70" y="337" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="20" fill="#B4531A">NIC</text><line x1="80" x2="720" y1="330" y2="330" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="318.0" width="120" height="24" rx="4" fill="#B4531A"/><rect x="560" y="318.0" width="160" height="24" rx="4" fill="#B4531A"/><text x="70" y="417" text-anchor="end" font-family="Red Hat Mono, monospace" font-size="20" fill="#c0392b">NNC</text><line x1="80" x2="720" y1="410" y2="410" stroke="#9AA0AD" stroke-width="3"/><rect x="80" y="398.0" width="120" height="24" rx="4" fill="#c0392b"/><rect x="330" y="398.0" width="90" height="24" rx="4" fill="#c0392b"/><rect x="560" y="398.0" width="160" height="24" rx="4" fill="#c0392b"/><text x="400" y="500" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#3A4257">full-splice match · incomplete · novel in catalog · novel not in catalog</text></svg><figcaption><b>End result.</b> Isoforms classified against the reference by their splice junctions.</figcaption></figure></div></div>
+  <div class="bench" id="b-sqanti" tabindex="-1"><div class="inputs"><label>Reference transcripts: introns as donor-acceptor (one per line)<textarea class="in" id="sq-ref" rows="3" cols="30">200-300 420-560
+200-560
+200-300 420-500 600-650</textarea></label><label>Query isoforms (one per line)<textarea class="in" id="sq-q" rows="5" cols="30">200-300 420-560
+420-560
+200-300 420-650
+200-330 420-560
+200-560</textarea></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> A shared vocabulary and quality control for long-read isoforms, now standard in long-read transcriptomics.</p>
+  <p class="cite">Tardaguila et al. (2018) SQANTI: extensive characterization of long-read transcript sequences for quality control in full-length transcriptome identification and quantification. <i>Genome Research</i> 28:396–411. <a href="https://doi.org/10.1101/gr.222976.117">doi:10.1101/gr.222976.117</a> †</p>
+</section>
+<!-- 12 lrgasp -->
+<section class="algo" id="lrgasp">
+  <span class="era">2024 · LRGASP benchmark</span>
+  <h2>Benchmarks count how many true isoforms a method finds, and how many false</h2>
+  <div class="lead"><div class="txt"><p>The Long-read RNA-Seq Genome Annotation Assessment Project (LRGASP; Pardo-Palacios and colleagues, 2024) had developers run their tools on the same human, mouse and manatee datasets from several platforms and library preparations, then evaluated against spike-ins, simulations and orthogonal data. Among its findings: longer, more accurate reads gave more reliable isoforms than more reads, tools disagreed considerably on rare and novel isoforms, and reference-based tools performed best for well-annotated genomes. The basic scores are sensitivity (share of true isoforms recovered), precision (share of reported isoforms that are true) and their harmonic mean, F1. The bench scores three made-up tools against a truth set.</p></div><div class="figs"><figure class="sfig"><svg viewBox="0 0 800 520" role="img" aria-label="A precision versus sensitivity plot for three isoform-detection tools"><line x1="120" y1="420" x2="700" y2="420" stroke="#C9C3B5" stroke-width="2"/><line x1="120" y1="420" x2="120" y2="80" stroke="#C9C3B5" stroke-width="2"/><circle cx="624.0" cy="222.0" r="16" fill="#B4531A"/><text x="646.0" y="228.0" font-family="Inter, Arial, sans-serif" font-size="20" fill="#14213D">tool A</text><circle cx="512.0" cy="156.0" r="16" fill="#B4531A"/><text x="534.0" y="162.0" font-family="Inter, Arial, sans-serif" font-size="20" fill="#14213D">tool B</text><circle cx="400.0" cy="106.5" r="16" fill="#B4531A"/><text x="422.0" y="112.5" font-family="Inter, Arial, sans-serif" font-size="20" fill="#14213D">tool C</text><text x="410" y="465" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">sensitivity (true isoforms found)</text><text x="70" y="250" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257" transform="rotate(-90 70 250)">precision</text><text x="410" y="60" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" fill="#3A4257">Tools trade finding more isoforms against false ones</text></svg><figcaption><b>The trade-off.</b> A method can report more isoforms and find more true ones, at the cost of more false ones.</figcaption></figure></div></div>
+  <div class="bench" id="b-lrgasp" tabindex="-1"><div class="inputs"><label>True isoforms<input class="in w" id="lg-t" value="A B C D E F G H" autocomplete="off"></label><label>Tool 1 reports<input class="in w" id="lg-1" value="A B C D E F X Y Z" autocomplete="off"></label><label>Tool 2 reports<input class="in w" id="lg-2" value="A B C D" autocomplete="off"></label><label>Tool 3 reports<input class="in w" id="lg-3" value="A B C D E G H W" autocomplete="off"></label></div><div class="ctl"></div><div class="grid"><pre class="code"></pre><div class="right"><p class="say" aria-live="polite"></p><div class="view"></div></div></div></div>
+  <p class="new"><b>What was new.</b> A community-wide, multi-platform assessment that set standards for long-read transcript identification and quantification.</p>
+  <p class="cite">Pardo-Palacios et al. (2024) Systematic assessment of long-read RNA-seq methods for transcript identification and quantification. <i>Nature Methods</i> 21:1349–1363. <a href="https://doi.org/10.1038/s41592-024-02298-3">doi:10.1038/s41592-024-02298-3</a> †</p>
+</section>
+</main>
+<footer class="band">
+  <p>Authors: Alyssa Obermayer and Timothy Shaw · <a href="https://shawlab-moffitt.github.io/LabWebsite/">Shaw Lab at Moffitt</a> · <a href="https://shawlab-moffitt.shinyapps.io/Bioinformatics_History_Timeline/">Bioinformatics History Timeline</a></p>
+  <p>† The method is summarized from standard accounts; the paper was not re-read in full for this page. DOIs were checked against Crossref.</p>
+  <p>Literature searched 7–25 December 2026 · last updated 25 December 2026 · <a href="papers.html#method">How the paper lists were made</a></p>
+  <p>All inputs and parameters are small teaching examples. Every number on the benches is computed live in your browser by the code that runs the steps.</p>
+</footer>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(s,al,mx)=>String(s).toUpperCase().replace(new RegExp('[^'+al+']','g'),'').slice(0,mx);
+const B=s=>[...s].map(c=>c==='-'?'<i class="gp">-</i>':`<i class="b${c}">${c}</i>`).join('');
+const n0=v=>(v<0?'−':'')+Math.abs(v);
+const f2=v=>v===-Infinity?'−∞':(v<0?'−':'')+Math.abs(v).toFixed(2);
+const fv=v=>v===null||v===undefined?'':(Number.isInteger(v)?n0(v):f2(v));
+const sg=v=>v<0?'−'+Math.abs(v):'+'+v;
+const num=(el,id,d,lo,hi)=>{let v=parseFloat($(id,el).value);if(!isFinite(v))v=d;return Math.min(hi,Math.max(lo,v));};
+
+document.querySelectorAll('.ctl').forEach(c=>c.innerHTML='<button data-a="first" aria-label="First step">⏮</button><button data-a="prev">◀ Back</button><button data-a="play" class="pri">Play</button><button data-a="next">Step ▶</button><button data-a="last" aria-label="Last step">⏭</button><input class="rng" type="range" min="0" value="0" aria-label="Scrub through steps"><span class="cnt"></span><select class="spd" aria-label="Playback speed"><option value="900">Slow</option><option value="400" selected>Normal</option><option value="120">Fast</option></select>');
+
+function stepper(id,code,build,render){
+  const el=document.getElementById(id),pre=$('.code',el),view=$('.view',el),say=$('.say',el),rng=$('.rng',el),cnt=$('.cnt',el),play=$('[data-a=play]',el);
+  pre.innerHTML=code.map((l,i)=>`<span class="ln" data-i="${i+1}"><b>${i+1}</b>${esc(l)}</span>`).join('');
+  let F=[],k=0,t=null;
+  const show=()=>{const f=F[k]||{msg:'',lines:[]};
+    pre.querySelectorAll('.ln').forEach(s=>s.classList.toggle('on',(f.lines||[]).includes(+s.dataset.i)));
+    try{view.innerHTML=f.err?'':render(f,k,F);}catch(e){view.textContent='Could not draw this step.';console.error(e);}
+    say.innerHTML=f.msg;rng.max=Math.max(0,F.length-1);rng.value=k;cnt.textContent=`Step ${k+1} / ${F.length}`;};
+  const stop=()=>{clearInterval(t);t=null;play.textContent='Play';};
+  const go=d=>{k=Math.max(0,Math.min(F.length-1,k+d));show();};
+  const rebuild=()=>{stop();try{F=build(el);if(!F.length)throw Error('Nothing to show for this input.');}catch(e){F=[{msg:esc(e.message),lines:[],err:1}];console.error(e);}k=0;show();};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;el.focus({preventScroll:true});
+    if(a==='next'){stop();go(1)}else if(a==='prev'){stop();go(-1)}else if(a==='first'){stop();k=0;show()}else if(a==='last'){stop();k=F.length-1;show()}
+    else if(a==='play'){if(t){stop();return}if(k>=F.length-1)k=0;play.textContent='Pause';t=setInterval(()=>{if(k>=F.length-1){stop();return}go(1)},+$('.spd',el).value||400)}});
+  rng.addEventListener('input',()=>{stop();k=+rng.value;show()});
+  el.querySelectorAll('.in').forEach(i=>i.addEventListener('change',rebuild));
+  el.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight'){stop();go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){stop();go(-1);e.preventDefault()}});
+  rebuild();
+}
+
+
+/* ===== shared helpers for this page ===== */
+const rng=seed=>{let a=(seed|0)+0x6D2B79F5;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+const gauss=r=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const nums=s=>String(s).split(/[\s,;]+/).filter(x=>x!=='').map(Number).filter(v=>isFinite(v));
+const COLS={A:'var(--bA)',C:'var(--bC)',G:'var(--bG)',T:'var(--bT)'};
+const fx=(v,d=2)=>(+v).toFixed(d);
+const sci=v=>v===0?'0':(Math.abs(v)<1e-3||Math.abs(v)>=1e6)?v.toExponential(2).replace('e','×10^'):fx(v,v<1?4:1);
+
+
+const CT5=['var(--acc)','var(--bC)','var(--bA)','var(--bG)','var(--bT)'];
+const exonBar=(chains,{W=420,lab=null,cols=null,hi=-1}={})=>{const all=chains.flat(2);const mn=Math.min(...all),mx=Math.max(...all),R=lab?80:20,X=v=>20+(W-20-R)*(v-mn)/((mx-mn)||1);let g=`<svg viewBox="0 0 ${W} ${chains.length*30+20}" role="img" aria-label="Exon structures">`;
+ chains.forEach((c,i)=>{const y=20+i*30;if(!c.length)return;g+=`<line x1="${X(c[0][0])}" x2="${X(c[c.length-1][1])}" y1="${y}" y2="${y}" stroke="var(--mut)" stroke-width="1.5"/>`;c.forEach(([a,b])=>g+=`<rect x="${X(a)}" y="${y-8}" width="${Math.max(2,X(b)-X(a))}" height="16" rx="3" fill="${cols?cols[i]:'var(--bC)'}" ${i===hi?'stroke="var(--ink)" stroke-width="2"':''}/>`);if(lab)g+=`<text x="${W-4}" y="${y+4}" font-size="10" text-anchor="end" fill="var(--mut)">${lab[i]}</text>`;});return g+'</svg>';};
+const parseChain=l=>l.trim().split(/\s+/).map(p=>p.split('-').map(Number)).filter(p=>p.length===2&&p.every(isFinite));
+const lines=s=>String(s).split(/\n/).map(x=>x.trim()).filter(Boolean);
+
+/* ---------- 1 split genes ---------- */
+stepper('b-split',[
+'function Splice(gene)',
+'  for each intron (lower-case run)',
+'    check donor: starts with GT',
+'    check acceptor: ends with AG',
+'    if both: remove the intron',
+'  mRNA ← exons joined in order',
+'  return mRNA'],
+el=>{const g=$('#sp-g',el).value.replace(/[^ACGTacgt]/g,'').slice(0,120);if(!/[acgt]/.test(g))throw Error('Mark introns in lower case.');
+ const parts=g.match(/[ACGT]+|[acgt]+/g),fr=[];let mrna='',nI=0;
+ fr.push({parts,done:[],lines:[1],msg:`${parts.filter(p=>/[ACGT]/.test(p)).length} exons (capitals) and ${parts.filter(p=>/[acgt]/.test(p)).length} introns (lower case).`});
+ const done=[];parts.forEach((p,i)=>{if(/[ACGT]/.test(p)){mrna+=p;done.push('E');return;}nI++;const d=p.slice(0,2).toUpperCase()==='GT',a=p.slice(-2).toUpperCase()==='AG';
+  fr.push({parts,done:done.slice(),cur:i,lines:[2,3,4],msg:`Intron ${nI} (${p.length} nt) starts with <b>${p.slice(0,2).toUpperCase()}</b> ${d?'✓':'✗'} and ends with <b>${p.slice(-2).toUpperCase()}</b> ${a?'✓':'✗'}.`});
+  if(d&&a){done.push('X');fr.push({parts,done:done.slice(),cur:i,lines:[5],msg:`GT…AG: the spliceosome removes intron ${nI}.`});}else{done.push('K');mrna+=p.toUpperCase();fr.push({parts,done:done.slice(),cur:i,lines:[5],msg:`Not a canonical GT…AG intron, so in this model it stays in (intron retention). Rare GC–AG and AT–AC introns exist too.`});}});
+ fr.push({parts,done,mrna,lines:[6,7],msg:`mRNA: ${B(mrna)} (${mrna.length} nt from ${g.length} nt of gene).`});return fr;},
+f=>{let s='<div class="lab">Gene</div><div style="font:14px \'Red Hat Mono\',monospace;word-break:break-all;line-height:1.9">';
+ f.parts.forEach((p,i)=>{const st=f.done[i];const ex=/[ACGT]/.test(p);s+=`<span style="${ex?'background:var(--accb);':''}${st==='X'?'text-decoration:line-through;opacity:.4;':''}${i===f.cur?'outline:2px solid var(--acc);':''}">${esc(p)}</span>`;});
+ return s+'</div>'+(f.mrna?`<div class="lab">mRNA</div><pre class="aln">${B(f.mrna)}</pre>`:'');});
+
+/* ---------- 2 PSI across tissues ---------- */
+stepper('b-tissue',[
+'function PSI(inclusionReads I, skippingReads S)',
+'  // inclusion has 2 junctions, skipping has 1',
+'  I_norm ← I / 2',
+'  PSI ← I_norm / (I_norm + S)',
+'  for each pair of tissues: ΔPSI ← PSI_a − PSI_b',
+'  switch-like if max ΔPSI > 0.5'],
+el=>{const T=$('#ts-t',el).value.split(/[\s,]+/).filter(Boolean).slice(0,8),I=nums($('#ts-i',el).value),S=nums($('#ts-s',el).value);const n=Math.min(T.length,I.length,S.length);if(!n)throw Error('Enter matching tissues and counts.');
+ const P=[],fr=[];fr.push({T:T.slice(0,n),P:[],lines:[1,2],msg:'Inclusion reads cover two junctions (into and out of the exon); skipping reads cover one. Halve inclusion counts before comparing.'});
+ for(let i=0;i<n;i++){const In=I[i]/2,p=In+S[i]>0?In/(In+S[i]):NaN;P.push(p);fr.push({T:T.slice(0,n),P:P.slice(),cur:i,lines:[3,4],msg:`${esc(T[i])}: ${I[i]}/2 = ${fx(In,1)} inclusion vs ${S[i]} skipping → PSI = <b>${isNaN(p)?'no reads':fx(p,2)}</b>.`});}
+ const v=P.filter(x=>!isNaN(x)),d=Math.max(...v)-Math.min(...v);
+ fr.push({T:T.slice(0,n),P,lines:[5,6],msg:`Largest difference: ΔPSI = <b>${fx(d,2)}</b> between ${esc(T[P.indexOf(Math.max(...v))])} and ${esc(T[P.indexOf(Math.min(...v))])}. ${d>0.5?'A switch-like, tissue-regulated exon.':'Tissue-biased but not switch-like.'}`});return fr;},
+f=>{const W=420,bw=(W-40)/f.T.length;let g=`<svg viewBox="0 0 ${W} 190" role="img" aria-label="PSI per tissue"><line x1="20" x2="${W-10}" y1="160" y2="160" stroke="var(--line)"/>`;
+ f.T.forEach((t,i)=>{const p=f.P[i];if(p!==undefined&&!isNaN(p))g+=`<rect x="${24+i*bw}" y="${160-140*p}" width="${bw-10}" height="${140*p}" fill="var(--acc)" ${i===f.cur?'stroke="var(--ink)" stroke-width="2"':''}/><text x="${24+i*bw+bw/2-5}" y="${152-140*p}" font-size="11" text-anchor="middle" fill="var(--ink)">${fx(p,2)}</text>`;g+=`<text x="${24+i*bw+bw/2-5}" y="176" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(t)}</text>`;});return g+'</svg>';});
+
+/* ---------- 3 TopHat split reads ---------- */
+stepper('b-tophat',[
+'function FindJunctions(reads, genome, anchor)',
+'  for each read',
+'    if it matches the genome end to end: unspliced',
+'    else for each split point k (anchor ≤ k ≤ len − anchor)',
+'      left ← read[1..k] matches genome at i, followed by GT',
+'      right ← read[k+1..] matches at j, preceded by AG',
+'      if found: junction (i + k, j − 1)',
+'  return junctions with read support'],
+el=>{const G=$('#th-g',el).value.replace(/[^ACGTacgt]/g,''),g=G.toUpperCase(),R=$('#th-r',el).value.toUpperCase().split(/[\s,]+/).map(x=>x.replace(/[^ACGT]/g,'')).filter(Boolean).slice(0,10),an=Math.round(num(el,'#th-a',4,2,8));if(!g)throw Error('Enter a genome.');
+ const J={},res=[],fr=[];fr.push({G,res:[],J:{},lines:[1],msg:`${R.length} reads against a ${g.length}-base genome. A junction must have at least ${an} bases on each side.`});
+ const all=(s)=>{const o=[];let i=g.indexOf(s);while(i>=0){o.push(i);i=g.indexOf(s,i+1);}return o;};
+ R.forEach((r,ri)=>{const p=g.indexOf(r);if(p>=0){res.push({r,type:'unspliced',pos:p});fr.push({G,res:res.slice(),J:{...J},cur:ri,lines:[2,3],msg:`Read ${ri+1} ${B(r)} aligns end to end at ${p+1}: unspliced.`});return;}
+  let hit=null;for(let k=an;k<=r.length-an&&!hit;k++){const L=r.slice(0,k),Rr=r.slice(k);for(const i of all(L)){if(g.slice(i+k,i+k+2)!=='GT')continue;for(const j of all(Rr)){if(j>i+k+4&&g.slice(j-2,j)==='AG'){hit={k,i,j};break;}}if(hit)break;}}
+  if(hit){const key=`${hit.i+hit.k+1}-${hit.j}`;J[key]=(J[key]||0)+1;res.push({r,type:'spliced',hit,key});fr.push({G,res:res.slice(),J:{...J},cur:ri,hi:hit,lines:[4,5,6,7],msg:`Read ${ri+1}: split after base ${hit.k}. ${B(r.slice(0,hit.k))} ends at ${hit.i+hit.k}, followed by GT; ${B(r.slice(hit.k))} starts at ${hit.j+1}, after AG. Intron <b>${key}</b> (${hit.j-hit.i-hit.k} nt).`});}
+  else{res.push({r,type:'unmapped'});fr.push({G,res:res.slice(),J:{...J},cur:ri,lines:[4,5,6],msg:`Read ${ri+1}: no exact or GT…AG split alignment. (Real aligners allow mismatches.)`});}});
+ fr.push({G,res,J,lines:[8],msg:`Junctions found: ${Object.entries(J).map(([k,v])=>`${k} (${v} read${v>1?'s':''})`).join(', ')||'none'}. Compare with the lower-case introns in the genome.`});return fr;},
+f=>{let s=`<div class="lab">Genome (introns in lower case)</div><div style="font:13px 'Red Hat Mono',monospace;word-break:break-all;line-height:1.8">`;
+ [...f.G].forEach((c,i)=>{const h=f.hi&&((i>=f.hi.i&&i<f.hi.i+f.hi.k)||(i>=f.hi.j&&i<f.hi.j+(f.res[f.res.length-1].r.length-f.hi.k)));s+=`<span style="${h?'background:var(--acc);color:#fff;':''}">${c}</span>`;});
+ s+='</div><table class="mx"><tr><th>read</th><th>result</th></tr>';f.res.forEach(x=>s+=`<tr><td style="font-family:'Red Hat Mono',monospace">${x.r}</td><td>${x.type}${x.key?' '+x.key:''}</td></tr>`);return s+'</table>';});
+
+/* ---------- 4 MISO posterior ---------- */
+stepper('b-miso',[
+'function PosteriorPSI(nI, nS, nB, r)',
+'  // r = effective length of inclusion isoform / skipping',
+'  for ψ on a grid 0 … 1',
+'    p_inc ← ψ·r / (ψ·r + 1 − ψ)   // read from inclusion isoform',
+'    L(ψ) ← p_inc^nI · (1 − p_inc)^nS · 1^nB',
+'  posterior(ψ) ∝ L(ψ) · prior(ψ)      // uniform prior',
+'  report mean and 95% credible interval'],
+el=>{const nI=Math.round(num(el,'#mi-i',14,0,1e5)),nS=Math.round(num(el,'#mi-s',6,0,1e5)),nB=Math.round(num(el,'#mi-b',40,0,1e5)),r=num(el,'#mi-r',1.5,1,4);
+ const G=[...Array(201)].map((_,i)=>i/200),fr=[];
+ fr.push({G,post:null,lines:[1,2],msg:`${nI} reads can only come from the inclusion isoform, ${nS} only from the skipping isoform, and ${nB} fit both. The inclusion isoform is ${r}× longer, so it yields more reads per molecule.`});
+ const ll=G.map(p=>{const pi=p*r/(p*r+1-p);return (nI?nI*Math.log(Math.max(pi,1e-300)):0)+(nS?nS*Math.log(Math.max(1-pi,1e-300)):0);});
+ fr.push({G,ll,lines:[3,4,5],msg:`Shared reads are equally likely under any ψ, so they drop out here. (MISO also uses them through their positions; this toy does not.)`});
+ const mx=Math.max(...ll),w=ll.map(v=>Math.exp(v-mx)),z=w.reduce((a,b)=>a+b,0),post=w.map(v=>v/z),mean=G.reduce((s,p,i)=>s+p*post[i],0);
+ let c=0,lo=0,hi=1;for(let i=0;i<G.length;i++){c+=post[i];if(c>=0.025&&!lo)lo=G[i];if(c>=0.975){hi=G[i];break;}}
+ const naive=nI/(nI+nS||1);
+ fr.push({G,post,mean,lo,hi,lines:[6,7],msg:`Posterior mean ψ = <b>${fx(mean,2)}</b>, 95% interval ${fx(lo,2)}–${fx(hi,2)}. The naive ratio nI/(nI+nS) = ${fx(naive,2)} overstates inclusion because the longer isoform yields more reads. Multiply all counts by 10 to see the interval narrow.`});return fr;},
+f=>{const W=420,H=190,X=p=>30+(W-50)*p;let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posterior of PSI"><line x1="30" x2="${W-20}" y1="${H-30}" y2="${H-30}" stroke="var(--line)"/>`;
+ [0,0.25,0.5,0.75,1].forEach(v=>g+=`<text x="${X(v)}" y="${H-12}" font-size="11" text-anchor="middle" fill="var(--mut)">${v}</text>`);
+ const arr=f.post||(f.ll?(()=>{const m=Math.max(...f.ll);return f.ll.map(v=>Math.exp(v-m));})():null);
+ if(arr){const m=Math.max(...arr);if(f.post)g+=`<rect x="${X(f.lo)}" y="15" width="${X(f.hi)-X(f.lo)}" height="${H-45}" fill="var(--acc)" opacity=".12"/>`;g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${f.G.map((p,i)=>`${X(p).toFixed(1)},${(H-30-(H-50)*arr[i]/m).toFixed(1)}`).join(' ')}"/>`;if(f.post)g+=`<line x1="${X(f.mean)}" x2="${X(f.mean)}" y1="15" y2="${H-30}" stroke="var(--ink)" stroke-dasharray="4 3"/>`;}
+ return g+`<text x="30" y="12" font-size="11" fill="var(--mut)">${f.post?'posterior':'likelihood'} of ψ</text></svg>`;});
+
+/* ---------- 5 Cufflinks minimum path cover ---------- */
+stepper('b-cufflinks',[
+'function Assemble(fragments)',
+'  order exons; fragment = consecutive exon chain',
+'  edge a → b if b can extend a in one transcript',
+'      (b starts at or after a starts, and they agree',
+'       on every exon where they overlap)',
+'  max bipartite matching M on these edges',
+'  isoforms ← fragments − |M| chains (Dilworth)',
+'  follow matched edges to spell each isoform'],
+el=>{const F=lines($('#cf-f',el).value).map(l=>l.toUpperCase().split(/[-\s]+/).filter(Boolean)).filter(x=>x.length).slice(0,12);if(F.length<2)throw Error('Enter at least two fragments.');
+ const ex=[...new Set(F.flat())].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||0)-(parseInt(b.replace(/\D/g,''))||0)),idx=e=>ex.indexOf(e),n=F.length,fr=[];
+ const span=f=>[idx(f[0]),idx(f[f.length-1])],has=(f,e)=>f.includes(e);
+ const compat=(a,b)=>{const [a0,a1]=span(a),[b0,b1]=span(b);if(b0<a0||(b0===a0&&b1<a1))return false;if(b0>a1+1)return false;for(let k=Math.max(a0,b0);k<=Math.min(a1,b1);k++)if(has(a,ex[k])!==has(b,ex[k]))return false;
+  // the gap between a and b must not skip an exon that both could disagree on: allow adjacency only
+  if(b0===a1+1)return false;return !(a0===b0&&a1===b1&&a.join()===b.join());};
+ const E=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j&&compat(F[i],F[j]))E.push([i,j]);
+ fr.push({F,ex,E:[],lines:[1,2],msg:`${n} fragments over exons ${ex.join(', ')}. A fragment can share a transcript with another only if they agree on every exon they both span.`});
+ fr.push({F,ex,E,lines:[3,4,5],msg:`${E.length} compatible extensions: ${E.map(([a,b])=>`${a+1}→${b+1}`).join(', ')||'none'}.`});
+ const mR=Array(n).fill(-1),adj=[...Array(n)].map(()=>[]);E.forEach(([a,b])=>adj[a].push(b));
+ const tryK=(u,seen)=>{for(const v of adj[u]){if(seen[v])continue;seen[v]=1;if(mR[v]<0||tryK(mR[v],seen)){mR[v]=u;return true;}}return false;};
+ let M=0;for(let u=0;u<n;u++)if(tryK(u,Array(n).fill(0)))M++;
+ const nxt=Array(n).fill(-1);mR.forEach((u,v)=>{if(u>=0)nxt[u]=v;});
+ fr.push({F,ex,E,M:mR.slice(),lines:[6,7],msg:`Maximum matching: ${M} edge${M===1?'':'s'}. Minimum number of isoforms = ${n} − ${M} = <b>${n-M}</b>.`});
+ const starts=[...Array(n).keys()].filter(v=>mR[v]<0),iso=starts.map(s=>{const ch=[];for(let v=s;v>=0;v=nxt[v])ch.push(v);const set=new Set(ch.flat().map(i=>F[i]).flat());return {ch,ex:ex.filter(e=>set.has(e))};});
+ fr.push({F,ex,E,M:mR,iso,lines:[8],msg:`Isoforms: ${iso.map((x,i)=>`<b>T${i+1}</b> = ${x.ex.join('–')} (fragments ${x.ch.map(c=>c+1).join(', ')})`).join('; ')}.`});return fr;},
+f=>{const W=420,cw=(W-60)/f.ex.length;let g=`<svg viewBox="0 0 ${W} ${(f.F.length+1)*24+(f.iso?f.iso.length*24+20:0)+10}" role="img" aria-label="Fragments and isoforms">`;
+ f.ex.forEach((e,k)=>g+=`<text x="${50+k*cw+cw/2}" y="14" font-size="11" text-anchor="middle" fill="var(--mut)">${e}</text>`);
+ const row=(list,y,col,lab)=>{g+=`<text x="4" y="${y+4}" font-size="11" fill="var(--mut)">${lab}</text>`;const ks=list.map(e=>f.ex.indexOf(e));g+=`<line x1="${50+Math.min(...ks)*cw+cw/2}" x2="${50+Math.max(...ks)*cw+cw/2}" y1="${y}" y2="${y}" stroke="var(--mut)"/>`;ks.forEach(k=>g+=`<rect x="${50+k*cw+4}" y="${y-7}" width="${cw-8}" height="14" rx="3" fill="${col}"/>`);};
+ f.F.forEach((fr,i)=>{let col='var(--bC)';if(f.iso){const t=f.iso.findIndex(x=>x.ch.includes(i));col=CT5[t%5];}row(fr,32+i*24,col,'f'+(i+1));});
+ if(f.iso)f.iso.forEach((x,t)=>row(x.ex,32+f.F.length*24+20+t*24,CT5[t%5],'T'+(t+1)));return g+'</svg>';});
+
+/* ---------- 6 splice-site PWM and variant delta ---------- */
+// Illustrative 5' splice site frequencies for positions -3..+6 (A,C,G,T), close to published consensus CAG|GTRAGT
+const PWM=[[.33,.37,.18,.12],[.62,.11,.11,.16],[.09,.03,.80,.08],[0,0,1,0],[0,0,0,1],[.59,.03,.36,.02],[.70,.08,.12,.10],[.07,.05,.83,.05],[.16,.15,.20,.49]];
+const pwmScore=s=>{let v=0;for(let i=0;i<9;i++){const k='ACGT'.indexOf(s[i]);const p=k<0?0:PWM[i][k];v+=Math.log2(Math.max(p,1e-3)/0.25);}return v;};
+stepper('b-code',[
+'function DonorScore(seq, variant)',
+'  for each window w of 9 bases (3 exon | 6 intron)',
+'    score(w) ← Σ log2( P(base at position) / 0.25 )',
+'  best ← highest-scoring window (needs GT at +1,+2)',
+'  apply the variant; rescore every window',
+'  Δ ← best score after − best score before',
+'  // SpliceAI reports a learned Δ in the same spirit'],
+el=>{const s=$('#cd-s',el).value.toUpperCase().replace(/[^ACGT]/g,'').slice(0,40),v=$('#cd-v',el).value.trim().toUpperCase().match(/^(\d+)\s*[:>]\s*([ACGT])$/);if(s.length<9)throw Error('Enter at least 9 bases.');
+ const scan=q=>[...Array(q.length-8)].map((_,i)=>({i,w:q.slice(i,i+9),sc:pwmScore(q.slice(i,i+9))}));const fr=[];
+ fr.push({s,W:[],lines:[1],msg:'Score every 9-base window as a candidate 5′ splice site: three exon bases, then GT and four more intron bases.'});
+ const W=scan(s);W.forEach((w,k)=>{if(w.w.slice(3,5)==='GT'||k===0)fr.push({s,W:W.slice(0,k+1),cur:w.i,lines:[2,3],msg:`Window at ${w.i+1}: ${B(w.w.slice(0,3))}|${B(w.w.slice(3))} scores ${fx(w.sc,2)} bits${w.w.slice(3,5)==='GT'?'':' (no GT, not a donor)'}.`});});
+ const best=W.filter(w=>w.w.slice(3,5)==='GT').sort((a,b)=>b.sc-a.sc)[0];
+ fr.push({s,W,best,lines:[4],msg:best?`Best donor at ${best.i+1}: ${B(best.w.slice(0,3))}|${B(best.w.slice(3))}, <b>${fx(best.sc,2)}</b> bits.`:'No window with GT: no donor.'});
+ if(v&&best){const pos=+v[1]-1;if(pos<0||pos>=s.length){fr.push({s,W,best,lines:[5],msg:'Variant position is outside the sequence.'});return fr;}
+  const s2=s.slice(0,pos)+v[2]+s.slice(pos+1),W2=scan(s2),b2=W2.filter(w=>w.w.slice(3,5)==='GT').sort((a,b)=>b.sc-a.sc)[0],d=(b2?b2.sc:-20)-best.sc;
+  fr.push({s:s2,W:W2,best:b2,var:pos,lines:[5,6],msg:`Variant ${s[pos]}→${v[2]} at ${pos+1}: best donor now ${b2?fx(b2.sc,2)+' bits at '+(b2.i+1):'gone'}. Δ = <b>${fx(d,2)}</b> bits. ${d<-5?'Strongly weakened: likely exon skipping or a cryptic site.':d<-1?'Weakened.':'Little effect.'}`});
+  fr.push({s:s2,W:W2,best:b2,var:pos,lines:[7],msg:'A position weight matrix sees only 9 bases. SpliceAI learns from 10,000 bases of context, so it also catches variants that create cryptic sites or disrupt enhancers far from the junction.'});}
+ return fr;},
+f=>{let s=`<div class="lab">Sequence</div><div style="font:16px 'Red Hat Mono',monospace;letter-spacing:1px">`;[...f.s].forEach((c,i)=>{const inB=f.best&&i>=f.best.i&&i<f.best.i+9,inC=f.cur!==undefined&&i>=f.cur&&i<f.cur+9;s+=`<span style="${inB?'background:var(--accb);':''}${inC?'outline:1px solid var(--acc);':''}${i===f.var?'color:#fff;background:var(--acc);':''}"><i class="b${c}">${c}</i></span>`;});s+='</div>';
+ if(f.W.length){const W=420,mx=Math.max(...f.W.map(w=>w.sc),1),mn=Math.min(...f.W.map(w=>w.sc),-1),bw=(W-20)/f.W.length,Y=v=>120-100*(v-mn)/(mx-mn);let g=`<svg viewBox="0 0 ${W} 140"><line x1="10" x2="${W-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;f.W.forEach((w,k)=>g+=`<rect x="${10+k*bw}" y="${Math.min(Y(0),Y(w.sc))}" width="${bw-2}" height="${Math.abs(Y(w.sc)-Y(0))}" fill="${w.w.slice(3,5)==='GT'?'var(--acc)':'var(--line)'}"/>`);s+='<div class="lab">Window scores (pink = has GT)</div>'+g+'</svg>';}
+ return s;});
+
+/* ---------- 7 circular RNA back-splice ---------- */
+stepper('b-circ',[
+'function ClassifyRead(read, exons)',
+'  split read at every point k',
+'    left ← read[1..k] at the end of exon x',
+'    right ← read[k+1..] at the start of exon y',
+'    if y follows x: linear splice junction',
+'    if y = x or y comes before x: back-splice (circle)',
+'  count reads per junction'],
+el=>{const E=lines($('#ci-e',el).value).map(x=>x.toUpperCase().replace(/[^ACGT]/g,'')).filter(Boolean).slice(0,6),R=$('#ci-r',el).value.toUpperCase().split(/[\s,]+/).map(x=>x.replace(/[^ACGT]/g,'')).filter(Boolean).slice(0,10);if(E.length<1)throw Error('Enter exons.');
+ const res=[],fr=[];fr.push({E,res:[],lines:[1],msg:`${E.length} exons in genomic order. Each read is tested for a junction from the end of one exon to the start of another.`});
+ R.forEach((r,ri)=>{let hit=null;for(let k=3;k<=r.length-3&&!hit;k++){const L=r.slice(0,k),Rr=r.slice(k);for(let x=0;x<E.length&&!hit;x++){if(!E[x].endsWith(L))continue;for(let y=0;y<E.length;y++)if(E[y].startsWith(Rr)){hit={x,y,k};break;}}}
+  let type='within an exon or unexplained';const inside=E.some(e=>e.includes(r));if(hit)type=hit.y>hit.x?'linear junction':'back-splice';else if(inside)type='within one exon';
+  res.push({r,type,hit});fr.push({E,res:res.slice(),cur:ri,lines:hit?(hit.y>hit.x?[2,3,4,5]:[2,3,4,6]):[2],msg:hit?`Read ${ri+1}: ${B(r.slice(0,hit.k))} ends exon ${hit.x+1}, ${B(r.slice(hit.k))} starts exon ${hit.y+1}. ${hit.y>hit.x?'Exon order is kept: <b>linear</b> splicing.':`Exon ${hit.y+1} ${hit.y===hit.x?'is the same exon':'lies upstream'}: <b>back-splice</b>, evidence of a circle.`}`:`Read ${ri+1}: ${type}.`});});
+ const bs=res.filter(x=>x.type==='back-splice').length;fr.push({E,res,lines:[7],msg:`${bs} back-splice read${bs===1?'':'s'} and ${res.filter(x=>x.type==='linear junction').length} linear junction reads. Real pipelines also require reads on both strands' orientation and filter repeats and template switching.`});return fr;},
+f=>{let s='<div class="lab">Exons</div><div>';f.E.forEach((e,i)=>s+=`<span class="pill">E${i+1} ${e}</span>`);s+='</div><table class="mx"><tr><th>read</th><th>type</th><th>junction</th></tr>';
+ f.res.forEach((x,i)=>s+=`<tr><td style="font-family:'Red Hat Mono',monospace">${x.r}</td><td class="${x.type==='back-splice'?'pth':''}${i===f.cur?' cur':''}">${x.type}</td><td>${x.hit?`E${x.hit.x+1} end → E${x.hit.y+1} start`:''}</td></tr>`);return s+'</table>';});
+
+/* ---------- 8 differential splicing ---------- */
+const lbin=(k,n,p)=>k*Math.log(Math.max(p,1e-12))+(n-k)*Math.log(Math.max(1-p,1e-12));
+const chi1p=x=>{const z=Math.sqrt(Math.max(0,x));const t=1/(1+0.2316419*z),d=0.3989423*Math.exp(-z*z/2);const q=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return 2*q;};
+stepper('b-rmats',[
+'function DiffSplice(A, B)              // each: inclusion I, skipping S per replicate',
+'  for each replicate: ψ ← (I/2) / (I/2 + S)',
+'  ΔPSI ← mean ψ_A − mean ψ_B',
+'  L1 ← likelihood with separate ψ_A, ψ_B',
+'  L0 ← likelihood with one shared ψ',
+'  LR ← 2 (log L1 − log L0) ~ χ²(1)',
+'  // rMATS also models replicate variance'],
+el=>{const AI=nums($('#rm-ai',el).value),AS=nums($('#rm-as',el).value),BI=nums($('#rm-bi',el).value),BS=nums($('#rm-bs',el).value);const na=Math.min(AI.length,AS.length),nb=Math.min(BI.length,BS.length);if(!na||!nb)throw Error('Enter counts for both groups.');
+ const ps=(I,S)=>(I/2)/(I/2+S||1),PA=[],PB=[],fr=[];fr.push({PA:[],PB:[],lines:[1],msg:`${na} replicates in group A and ${nb} in group B.`});
+ for(let i=0;i<na;i++){PA.push(ps(AI[i],AS[i]));fr.push({PA:PA.slice(),PB:[],lines:[2],msg:`A${i+1}: ψ = (${AI[i]}/2)/(${AI[i]}/2 + ${AS[i]}) = <b>${fx(PA[i],2)}</b>.`});}
+ for(let i=0;i<nb;i++){PB.push(ps(BI[i],BS[i]));fr.push({PA,PB:PB.slice(),lines:[2],msg:`B${i+1}: ψ = <b>${fx(PB[i],2)}</b>.`});}
+ const m=a=>a.reduce((x,y)=>x+y,0)/a.length,d=m(PA)-m(PB);fr.push({PA,PB,d,lines:[3],msg:`ΔPSI = ${fx(m(PA),2)} − ${fx(m(PB),2)} = <b>${fx(d,2)}</b>.`});
+ const sum=a=>a.reduce((x,y)=>x+y,0),Ia=sum(AI.slice(0,na))/2,Sa=sum(AS.slice(0,na)),Ib=sum(BI.slice(0,nb))/2,Sb=sum(BS.slice(0,nb));
+ const pa=Ia/(Ia+Sa),pb=Ib/(Ib+Sb),p0=(Ia+Ib)/(Ia+Ib+Sa+Sb),L1=lbin(Ia,Ia+Sa,pa)+lbin(Ib,Ib+Sb,pb),L0=lbin(Ia,Ia+Sa,p0)+lbin(Ib,Ib+Sb,p0),LR=2*(L1-L0),p=chi1p(LR);
+ fr.push({PA,PB,d,lines:[4,5,6],msg:`Pooled: ψ_A = ${fx(pa,2)}, ψ_B = ${fx(pb,2)}, shared ψ = ${fx(p0,2)}. LR = ${fx(LR,1)}, p ≈ <b>${p<1e-4?p.toExponential(1):fx(p,4)}</b>.`});
+ const sd=a=>Math.sqrt(a.reduce((s,x)=>s+(x-m(a))**2,0)/Math.max(1,a.length-1));
+ fr.push({PA,PB,d,lines:[7],msg:`Replicate spread: sd ${fx(sd(PA),3)} in A, ${fx(sd(PB),3)} in B. Pooling ignores this spread and overstates confidence when replicates disagree; rMATS adds a variance term for each group, and DEXSeq uses negative binomial dispersion.`});return fr;},
+f=>{const W=420,all=[...f.PA,...f.PB],Y=v=>150-130*v;let g=`<svg viewBox="0 0 ${W} 180" role="img" aria-label="PSI per replicate"><line x1="30" x2="${W-10}" y1="150" y2="150" stroke="var(--line)"/>`;
+ [0,0.5,1].forEach(v=>g+=`<text x="24" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="var(--mut)">${v}</text>`);
+ f.PA.forEach((p,i)=>g+=`<rect x="${40+i*40}" y="${Y(p)}" width="30" height="${150-Y(p)}" fill="var(--acc)"/>`);f.PB.forEach((p,i)=>g+=`<rect x="${230+i*40}" y="${Y(p)}" width="30" height="${150-Y(p)}" fill="var(--bC)"/>`);
+ return g+`<text x="90" y="170" font-size="11" text-anchor="middle" fill="var(--mut)">group A</text><text x="280" y="170" font-size="11" text-anchor="middle" fill="var(--mut)">group B</text></svg>`;});
+
+/* ---------- 9 LeafCutter ---------- */
+stepper('b-leafcutter',[
+'function IntronClusters(introns)',
+'  link two introns if they share a start or an end',
+'  clusters ← connected groups of linked introns',
+'  for each intron: usage ← reads / cluster total',
+'      (separately in group A and group B)',
+'  Δusage ← usage_A − usage_B',
+'  // LeafCutter tests this with a Dirichlet-multinomial'],
+el=>{const I=lines($('#lc-i',el).value).map(l=>{const m=l.match(/(\d+)\s*-\s*(\d+)\s+(\d+)\s+(\d+)/);return m?{s:+m[1],e:+m[2],a:+m[3],b:+m[4]}:null;}).filter(Boolean).slice(0,14);if(I.length<2)throw Error('Enter introns as: start-end readsA readsB.');
+ const n=I.length,par=[...Array(n).keys()],find=x=>par[x]===x?x:(par[x]=find(par[x])),fr=[];fr.push({I,cl:null,lines:[1],msg:`${n} introns from junction reads. Introns that share a splice site are alternative choices for the same splicing decision.`});
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(I[i].s===I[j].s||I[i].e===I[j].e){par[find(i)]=find(j);}
+ const roots=[...new Set(I.map((_,i)=>find(i)))],cl=I.map((_,i)=>roots.indexOf(find(i)));
+ fr.push({I,cl,lines:[2,3],msg:`${roots.length} clusters: ${roots.map((r,k)=>`C${k+1} = {${I.filter((_,i)=>cl[i]===k).map(x=>x.s+'-'+x.e).join(', ')}}`).join('; ')}.`});
+ const U=I.map((x,i)=>{const ta=I.filter((_,j)=>cl[j]===cl[i]).reduce((s,y)=>s+y.a,0),tb=I.filter((_,j)=>cl[j]===cl[i]).reduce((s,y)=>s+y.b,0);return {ua:x.a/(ta||1),ub:x.b/(tb||1)};});
+ fr.push({I,cl,U,lines:[4,5],msg:'Usage is each intron\'s share of its cluster\'s reads, so differences in gene expression cancel out.'});
+ const D=U.map(u=>u.ua-u.ub),top=D.map((d,i)=>[Math.abs(d),i]).sort((a,b)=>b[0]-a[0])[0];
+ fr.push({I,cl,U,D,lines:[6,7],msg:`Largest change: intron ${I[top[1]].s}-${I[top[1]].e}, usage ${fx(U[top[1]].ua,2)} → ${fx(U[top[1]].ub,2)} (Δ = ${fx(D[top[1]],2)}), in cluster C${cl[top[1]]+1}. Clusters whose usage barely moves are not differentially spliced.`});return fr;},
+f=>{let t='<table class="mx"><tr><th>intron</th><th>A</th><th>B</th><th>cluster</th><th>usage A</th><th>usage B</th><th>Δ</th></tr>';
+ f.I.forEach((x,i)=>{t+=`<tr><td>${x.s}-${x.e}</td><td>${x.a}</td><td>${x.b}</td><td>${f.cl?`<span class="pill" style="background:${CT5[f.cl[i]%5]};color:#fff">C${f.cl[i]+1}</span>`:''}</td><td>${f.U?fx(f.U[i].ua,2):''}</td><td>${f.U?fx(f.U[i].ub,2):''}</td><td class="${f.D&&Math.abs(f.D[i])>0.3?'pth':''}">${f.D?fx(f.D[i],2):''}</td></tr>`;});
+ const chains=f.I.map(x=>[[x.s-30,x.s],[x.e,x.e+30]]);return t+'</table><div class="lab">Introns (gap between boxes), coloured by cluster</div>'+exonBar(chains,{cols:f.cl?f.cl.map(c=>CT5[c%5]):null,lab:f.I.map(x=>x.s+'-'+x.e)});});
+
+/* ---------- 10 long-read collapse ---------- */
+stepper('b-longread',[
+'function Collapse(reads, tol)',
+'  for each read: intron chain ← gaps between its exons',
+'  snap each splice site to the nearest site seen',
+'      within tol bp (sequencing errors move them)',
+'  group reads with identical intron chains',
+'  isoform ← group; count ← number of reads',
+'  ends may vary (degradation, 5′ truncation)'],
+el=>{const R=lines($('#lr-r',el).value).map(parseChain).filter(c=>c.length).slice(0,14),tol=Math.round(num(el,'#lr-t',3,0,20));if(R.length<2)throw Error('Enter at least two reads.');
+ const fr=[],chains=R.map(c=>{const o=[];for(let i=1;i<c.length;i++)o.push([c[i-1][1],c[i][0]]);return o;});
+ fr.push({R,lines:[1,2],msg:`${R.length} long reads. Their intron chains: ${chains.map((c,i)=>`r${i+1} ${c.map(x=>x.join('–')).join(',')||'(no intron)'}`).join('; ')}.`});
+ const sites=[];const snap=v=>{const s=sites.find(x=>Math.abs(x-v)<=tol);if(s!==undefined)return s;sites.push(v);return v;};
+ const sn=chains.map(c=>c.map(([a,b])=>[snap(a),snap(b)]));
+ fr.push({R,sn,lines:[3,4],msg:`With a tolerance of ${tol} bp, nearby splice sites merge: ${[...new Set(sites)].sort((a,b)=>a-b).join(', ')}.`});
+ const G={};sn.forEach((c,i)=>{const k=c.map(x=>x.join('-')).join(',')||'mono-exonic';(G[k]=G[k]||[]).push(i);});
+ const iso=Object.entries(G).sort((a,b)=>b[1].length-a[1].length);
+ iso.forEach(([k,ids],t)=>fr.push({R,sn,iso:iso.slice(0,t+1),hi:ids,lines:[5,6],msg:`Isoform ${t+1}: introns ${k}, supported by <b>${ids.length}</b> read${ids.length>1?'s':''} (${ids.map(i=>'r'+(i+1)).join(', ')}).`}));
+ fr.push({R,sn,iso,lines:[7],msg:`${R.length} reads → ${iso.length} isoforms. A read lacking the first exon still collapses with full-length reads only if its remaining introns match exactly; tools such as FLAIR and SQANTI decide whether such reads are fragments.`});return fr;},
+f=>{const lab=f.R.map((_,i)=>'r'+(i+1));let cols=null;if(f.iso){cols=f.R.map((_,i)=>{const t=f.iso.findIndex(([k,ids])=>ids.includes(i));return t<0?'var(--line)':CT5[t%5];});}
+ let s='<div class="lab">Reads</div>'+exonBar(f.R,{lab,cols});if(f.iso){s+='<table class="mx"><tr><th>isoform</th><th>intron chain</th><th>reads</th></tr>';f.iso.forEach(([k,ids],t)=>s+=`<tr><th style="color:${CT5[t%5]}">${t+1}</th><td>${k}</td><td>${ids.length}</td></tr>`);s+='</table>';}return s;});
+
+/* ---------- 11 SQANTI classification ---------- */
+stepper('b-sqanti',[
+'function Classify(query, reference)',
+'  if query introns = some reference chain: FSM',
+'  else if they are a consecutive part of one: ISM',
+'  else if every donor and acceptor is known: NIC',
+'  else (at least one new splice site): NNC',
+'  // single-exon and intergenic classes omitted'],
+el=>{const ch=s=>lines(s).map(parseChain).filter(c=>c.length),Rf=ch($('#sq-ref',el).value),Q=ch($('#sq-q',el).value).slice(0,10);if(!Rf.length||!Q.length)throw Error('Enter reference and query intron chains.');
+ const key=c=>c.map(x=>x.join('-')).join(','),don=new Set(Rf.flat().map(x=>x[0])),acc=new Set(Rf.flat().map(x=>x[1])),fr=[],out=[];
+ fr.push({Rf,Q,out:[],lines:[1],msg:`${Rf.length} reference transcripts, ${Q.length} query isoforms. Known donors: ${[...don].join(', ')}; known acceptors: ${[...acc].join(', ')}.`});
+ Q.forEach((q,i)=>{const k=key(q);let cls,why,ln;
+  if(Rf.some(r=>key(r)===k)){cls='FSM';why=`matches reference ${Rf.findIndex(r=>key(r)===k)+1} exactly`;ln=[2];}
+  else{const sub=Rf.findIndex(r=>key(r).includes(k)&&(','+key(r)+',').includes(','+k+','));
+   if(sub>=0){cls='ISM';why=`is a consecutive part of reference ${sub+1}`;ln=[3];}
+   else if(q.every(([a,b])=>don.has(a)&&acc.has(b))){cls='NIC';why='uses only known splice sites, in a new combination';ln=[4];}
+   else{const nw=q.flatMap(([a,b])=>[don.has(a)?null:'donor '+a,acc.has(b)?null:'acceptor '+b]).filter(Boolean);cls='NNC';why=`has a new splice site (${nw.join(', ')})`;ln=[5];}}
+  out.push({q,cls});fr.push({Rf,Q,out:out.slice(),cur:i,lines:ln,msg:`Query ${i+1} (${k}) ${why}: <b>${cls}</b>.`});});
+ const c={};out.forEach(o=>c[o.cls]=(c[o.cls]||0)+1);fr.push({Rf,Q,out,lines:[6],msg:`Summary: ${Object.entries(c).map(([k,v])=>`${v} ${k}`).join(', ')}. ISMs are often degraded or truncated reads, so many pipelines filter them.`});return fr;},
+f=>{const toEx=c=>{const e=[[c[0][0]-60,c[0][0]]];for(let i=1;i<c.length;i++)e.push([c[i-1][1],c[i][0]]);e.push([c[c.length-1][1],c[c.length-1][1]+60]);return e;};
+ const C={FSM:'var(--bA)',ISM:'var(--bC)',NIC:'var(--acc)',NNC:'var(--bT)'};const rows=[...f.Rf.map(toEx),...f.Q.map(toEx)],lab=[...f.Rf.map((_,i)=>'ref '+(i+1)),...f.Q.map((_,i)=>{const o=f.out[i];return 'q'+(i+1)+(o?' '+o.cls:'');})];
+ const cols=[...f.Rf.map(()=>'var(--ink)'),...f.Q.map((_,i)=>f.out[i]?C[f.out[i].cls]:'var(--line)')];return exonBar(rows,{lab,cols,hi:f.cur!==undefined?f.Rf.length+f.cur:-1,W:440});});
+
+/* ---------- 12 LRGASP-style scoring ---------- */
+stepper('b-lrgasp',[
+'function Score(reported, truth)',
+'  TP ← reported ∩ truth',
+'  FP ← reported − truth;  FN ← truth − reported',
+'  sensitivity ← TP / (TP + FN)',
+'  precision ← TP / (TP + FP)',
+'  F1 ← 2 · sens · prec / (sens + prec)'],
+el=>{const sp=s=>[...new Set(String(s).toUpperCase().split(/[\s,]+/).filter(Boolean))],T=sp($('#lg-t',el).value),tools=[1,2,3].map(i=>sp($(`#lg-${i}`,el).value));if(!T.length)throw Error('Enter true isoforms.');
+ const res=[],fr=[];fr.push({T,res:[],lines:[1],msg:`${T.length} true isoforms. Three tools report their own sets.`});
+ tools.forEach((r,i)=>{const tp=r.filter(x=>T.includes(x)),fp=r.filter(x=>!T.includes(x)),fn=T.filter(x=>!r.includes(x));const se=tp.length/(T.length||1),pr=tp.length/(r.length||1),f1=se+pr?2*se*pr/(se+pr):0;res.push({i,r,tp,fp,fn,se,pr,f1});
+  fr.push({T,res:res.slice(),cur:i,lines:[2,3,4,5,6],msg:`Tool ${i+1}: ${tp.length} true, ${fp.length} false (${fp.join(' ')||'none'}), ${fn.length} missed (${fn.join(' ')||'none'}). Sensitivity ${fx(se,2)}, precision ${fx(pr,2)}, F1 <b>${fx(f1,2)}</b>.`});});
+ const b=res.slice().sort((a,c)=>c.f1-a.f1)[0];fr.push({T,res,lines:[6],msg:`Tool ${b.i+1} has the best F1 here. A cautious tool (high precision) and an eager one (high sensitivity) can score alike on F1, which is why LRGASP reported several metrics.`});return fr;},
+f=>{const W=420,H=220,X=v=>40+(W-70)*v,Y=v=>H-30-(H-50)*v;let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precision vs sensitivity"><line x1="40" x2="${W-20}" y1="${H-30}" y2="${H-30}" stroke="var(--line)"/><line x1="40" x2="40" y1="15" y2="${H-30}" stroke="var(--line)"/>`;
+ g+=`<text x="${W/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--mut)">sensitivity</text><text x="12" y="${H/2}" font-size="11" fill="var(--mut)" transform="rotate(-90 12 ${H/2})">precision</text>`;
+ f.res.forEach(r=>g+=`<circle cx="${X(r.se)}" cy="${Y(r.pr)}" r="${r.i===f.cur?9:7}" fill="${CT5[r.i]}"/><text x="${X(r.se)+11}" y="${Y(r.pr)+4}" font-size="11" fill="var(--ink)">tool ${r.i+1}</text>`);
+ g+='</svg>';let t='<table class="mx"><tr><th>tool</th><th>TP</th><th>FP</th><th>FN</th><th>sens.</th><th>prec.</th><th>F1</th></tr>';f.res.forEach(r=>t+=`<tr><th>${r.i+1}</th><td>${r.tp.length}</td><td>${r.fp.length}</td><td>${r.fn.length}</td><td>${fx(r.se,2)}</td><td>${fx(r.pr,2)}</td><td class="pth">${fx(r.f1,2)}</td></tr>`);return g+t+'</table>';});
+
+}
+</script>
+</body>
+</html>

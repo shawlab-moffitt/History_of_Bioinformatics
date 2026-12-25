@@ -1,0 +1,33 @@
+year,paper,landmark,title,journal,crossref_citations,doi,retracted,has_correction_notice
+1977,Berget 1977,Discovery of split genes (adenovirus),Spliced segments at the 5′ terminus of adenovirus 2 late mRNA,Proceedings of the National Academy of Sciences,1059,https://doi.org/10.1073/pnas.74.8.3171,False,False
+1977,Chow 1977,Discovery of split genes (adenovirus),An amazing sequence arrangement at the 5′ ends of adenovirus 2 messenger RNA,Cell,1016,https://doi.org/10.1016/0092-8674(77)90180-5,False,False
+1978,Gilbert 1978,Why genes in pieces? Exon shuffling,Why genes in pieces?,Nature,1811,https://doi.org/10.1038/271501a0,False,False
+2008,Pan 2008,~95% of multi-exon genes alternatively spliced,Deep surveying of alternative splicing complexity in the human transcriptome by high-throughput sequencing,Nature Genetics,3625,https://doi.org/10.1038/ng.259,False,True
+2008,Wang 2008,Alternative isoform regulation across tissues,Alternative isoform regulation in human tissue transcriptomes,Nature,4776,https://doi.org/10.1038/nature07509,False,False
+2009,Trapnell 2009,TopHat spliced alignment,TopHat: discovering splice junctions with RNA-Seq,Bioinformatics,10737,https://doi.org/10.1093/bioinformatics/btp120,False,False
+2010,Trapnell 2010,Cufflinks transcript assembly and isoform quantification,Transcript assembly and quantification by RNA-Seq reveals unannotated transcripts and isoform switching during cell differentiation,Nature Biotechnology,14324,https://doi.org/10.1038/nbt.1621,False,False
+2010,Katz 2010,MISO Bayesian PSI estimation,Analysis and design of RNA sequencing experiments for identifying isoform regulation,Nature Methods,1298,https://doi.org/10.1038/nmeth.1528,False,False
+2010,Barash 2010,The splicing code,Deciphering the splicing code,Nature,839,https://doi.org/10.1038/nature09000,False,False
+2011,Li 2011,RSEM EM isoform quantification,RSEM: accurate transcript quantification from RNA-Seq data with or without a reference genome,BMC Bioinformatics,21106,https://doi.org/10.1186/1471-2105-12-323,False,False
+2011,Grabherr 2011,Trinity de novo transcript assembly,Full-length transcriptome assembly from RNA-Seq data without a reference genome,Nature Biotechnology,20189,https://doi.org/10.1038/nbt.1883,False,False
+2012,Anders 2012,DEXSeq differential exon usage,Detecting differential usage of exons from RNA-seq data,Genome Research,1608,https://doi.org/10.1101/gr.133744.111,False,False
+2012,Dobin 2013,STAR spliced aligner,STAR: ultrafast universal RNA-seq aligner,Bioinformatics,55112,https://doi.org/10.1093/bioinformatics/bts635,False,False
+2013,Memczak 2013,Circular RNAs from back-splice junctions,Circular RNAs are a large class of animal RNAs with regulatory potency,Nature,7044,https://doi.org/10.1038/nature11928,False,False
+2013,Sharon 2013,PacBio full-length isoforms,A single-molecule long-read survey of the human transcriptome,Nature Biotechnology,645,https://doi.org/10.1038/nbt.2705,False,True
+2014,Shen 2014,rMATS differential splicing,rMATS: Robust and flexible detection of differential alternative splicing from replicate RNA-Seq data,Proceedings of the National Academy of Sciences,2759,https://doi.org/10.1073/pnas.1419161111,False,False
+2015,Xiong 2015,Deep-learning splicing code and disease variants,The human splicing code reveals new insights into the genetic determinants of disease,Science,1167,https://doi.org/10.1126/science.1254806,False,False
+2015,Kim 2015,HISAT spliced aligner,HISAT: a fast spliced aligner with low memory requirements,Nature Methods,23292,https://doi.org/10.1038/nmeth.3317,False,False
+2015,Pertea 2015,StringTie assembly,StringTie enables improved reconstruction of a transcriptome from RNA-seq reads,Nature Biotechnology,14354,https://doi.org/10.1038/nbt.3122,False,False
+2016,Bray 2016,kallisto pseudoalignment,Near-optimal probabilistic RNA-seq quantification,Nature Biotechnology,10441,https://doi.org/10.1038/nbt.3519,False,True
+2016,Vaquero-Garcia 2016,MAJIQ local splicing variations,A new view of transcriptome complexity and regulation through the lens of local splicing variations,eLife,532,https://doi.org/10.7554/eLife.11752,False,False
+2017,Patro 2017,Salmon quantification,Salmon provides fast and bias-aware quantification of transcript expression,Nature Methods,13854,https://doi.org/10.1038/nmeth.4197,False,False
+2017,Li 2018,LeafCutter intron clustering,Annotation-free quantification of RNA splicing using LeafCutter,Nature Genetics,845,https://doi.org/10.1038/s41588-017-0004-9,False,False
+2018,Garalde 2018,Nanopore direct RNA sequencing,Highly parallel direct RNA sequencing on an array of nanopores,Nature Methods,1085,https://doi.org/10.1038/nmeth.4577,False,False
+2018,Tardaguila 2018,SQANTI long-read isoform QC,SQANTI: extensive characterization of long-read transcript sequences for quality control in full-length transcriptome identification and quantification,Genome Research,441,https://doi.org/10.1101/gr.222976.117,False,False
+2018,Li 2018b,minimap2 long-read spliced alignment,Minimap2: pairwise alignment for nucleotide sequences,Bioinformatics,17527,https://doi.org/10.1093/bioinformatics/bty191,False,False
+2018,Kahles 2018,Splicing across TCGA cancers,"Comprehensive Analysis of Alternative Splicing Across Tumors from 8,705 Patients",Cancer Cell,897,https://doi.org/10.1016/j.ccell.2018.07.001,False,False
+2019,Jaganathan 2019,SpliceAI,Predicting Splicing from Primary Sequence with Deep Learning,Cell,3190,https://doi.org/10.1016/j.cell.2018.12.015,False,False
+2019,Workman 2019,Human poly(A) transcriptome by direct RNA,Nanopore native RNA sequencing of a human poly(A) transcriptome,Nature Methods,754,https://doi.org/10.1038/s41592-019-0617-2,False,True
+2020,Tang 2020,FLAIR long-read isoforms,Full-length transcript characterization of SF3B1 mutation in chronic lymphocytic leukemia reveals downregulation of retained introns,Nature Communications,549,https://doi.org/10.1038/s41467-020-15171-6,False,False
+2022,Glinos 2022,Long-read transcriptomes in GTEx tissues,Transcriptome variation in human tissues revealed by long-read sequencing,Nature,367,https://doi.org/10.1038/s41586-022-05035-y,False,False
+2024,Pardo-Palacios 2024,LRGASP long-read benchmark,Systematic assessment of long-read RNA-seq methods for transcript identification and quantification,Nature Methods,289,https://doi.org/10.1038/s41592-024-02298-3,False,False

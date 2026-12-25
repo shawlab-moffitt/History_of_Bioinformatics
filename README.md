@@ -1,6 +1,6 @@
 # A history of bioinformatics, one step at a time
 
-**An interactive history of bioinformatics in four tracks. Each landmark has its paper, a figure, highlighted pseudocode and a step-through bench that runs a small working version of the method in the browser.**
+**An interactive history of bioinformatics in five tracks. Each landmark has its paper, a figure, highlighted pseudocode and a step-through bench that runs a small working version of the method in the browser.**
 
 Authors: Alyssa Obermayer and Timothy Shaw
 
@@ -12,7 +12,7 @@ Authors: Alyssa Obermayer and Timothy Shaw
 
 ---
 
-## The four tracks
+## The five tracks
 
 | Page | Track | Span | Landmarks |
 |---|---|---|---|
@@ -20,8 +20,9 @@ Authors: Alyssa Obermayer and Timothy Shaw
 | [`single_cell_spatial.html`](single_cell_spatial.html) | Single-cell and spatial transcriptomics | 2009–2024 | First single-cell mRNA-seq, Drop-seq barcodes and UMIs, inDrop loading, 10x cell calling, Monocle pseudotime, Seurat spatial mapping, MERFISH, Spatial Transcriptomics deconvolution, graph clustering and UMAP, anchor integration, Slide-seq/Stereo-seq binning, scGPT |
 | [`genomic_sequencing.html`](genomic_sequencing.html) | Genomic sequencing | 1977–2022 | Sanger chain termination, PCR, whole-genome shotgun, Phred quality, the human genome and T2T, 454 pyrosequencing, ChIP-seq, Illumina phasing, RNA-seq RPKM/TPM, PacBio consensus, nanopore decoding, Hi-C compartments |
 | [`protein_structure.html`](protein_structure.html) | Protein sequence and structure | 1951–2024 | Insulin sequence, the α-helix, myoglobin and Fourier synthesis, Anfinsen's folding principle, Chou–Fasman, the PDB and contact maps, BLOSUM, comparative modelling and CASP, mass-spectrometry proteomics, coevolution contacts, cryo-EM averaging, AlphaFold |
+| [`alternative_splicing.html`](alternative_splicing.html) | Alternative splicing, isoforms and long reads | 1977–2024 | Split genes, splicing across tissues (PSI), TopHat junction discovery, MISO Bayesian PSI, Cufflinks assembly, the splicing code and SpliceAI, circular RNA, DEXSeq and rMATS, LeafCutter, full-length long-read isoforms, SQANTI classification, the LRGASP benchmark |
 
-[`index.html`](index.html) is the landing page that links the tracks, the stories and the games. [`papers.html`](papers.html) lists every paper behind the four tracks (4,097 unique papers), searchable and filterable by track, category, year and citations, with the landmark papers starred and linked to their sections.
+[`index.html`](index.html) is the landing page that links the tracks, the stories and the games. [`papers.html`](papers.html) lists every paper behind the five tracks (4,862 unique papers), searchable and filterable by track, category, year and citations, with the landmark papers starred and linked to their sections.
 
 Every landmark section has four parts:
 
@@ -56,6 +57,8 @@ No installation is needed: every page is a single HTML file that runs in a moder
 | `data/single_cell_spatial_papers.csv` | 995 single-cell and spatial transcriptomics papers with citation counts, lanes, eras and landmark flags |
 | `data/genomic_sequencing_papers.csv` | 1,034 genomic sequencing papers with more than 300 citations: a new Crossref search plus the matching categories of the main list, filtered by title keywords and grouped into categories |
 | `data/protein_sequence_structure_papers.csv` | 736 protein sequence and structure papers, built the same way |
+| `data/alternative_splicing_isoform_papers.csv` | 829 splicing, isoform, junction and long-read RNA-seq papers with 100 or more citations, from three Crossref search passes, filtered and grouped into nine categories |
+| `data/alternative_splicing_landmark_shortlist.csv` | 32 landmark splicing and long-read papers, each DOI checked against Crossref |
 | `data/landmark_shortlist_new_tracks.csv` | The shortlisted landmark papers for the three new tracks, with verified DOIs |
 | `data/bioinformatics_citation_tree.tre` | The citation tree of the 2,715 papers in Newick format (branch lengths in years) |
 | `data/citation_tree_circular.png` | The circular, time-scaled view of that tree |
@@ -66,7 +69,7 @@ No installation is needed: every page is a single HTML file that runs in a moder
 
 ## How the literature was searched
 
-**Search dates.** The bioinformatics algorithms list came from Crossref searches run on 7–8 December 2026 and was finalized on 10 December 2026. The single-cell and spatial list was compiled in a separate session and finalized on 13 December 2026. The genomic sequencing and protein sequence and structure lists came from Crossref searches run on 24 December 2026. Citation counts are as of those dates. The site was last updated on 24 December 2026.
+**Search dates.** The bioinformatics algorithms list came from Crossref searches run on 7–8 December 2026 and was finalized on 10 December 2026. The single-cell and spatial list was compiled in a separate session and finalized on 13 December 2026. The genomic sequencing and protein sequence and structure lists came from Crossref searches run on 24 December 2026, and the alternative splicing list from searches run on 25 December 2026. Citation counts are as of those dates. The site was last updated on 25 December 2026.
 
 1. **Bioinformatics algorithms (2,715 papers).**
    - Thirteen bioinformatics and methods journals were searched in Crossref by ISSN, one year at a time, sorted by citation count.
@@ -82,7 +85,12 @@ No installation is needed: every page is a single HTML file that runs in a moder
    - Each track had 24 topic searches in Crossref, sorted by citation count, keeping the top 150 records per search and papers with more than 300 citations.
    - The results were merged with the matching categories of the bioinformatics list.
    - Off-topic papers were removed by title-keyword filters (84 and 89 removed), and the rest were grouped into categories by keyword.
-4. **Landmarks.**
+4. **Alternative splicing, isoforms and long reads (829).**
+   - The cut-off was 100 or more citations, so that recent long-read methods could enter.
+   - Three Crossref passes: 34 topic searches and 43 title searches sorted by citation count, plus 28 method searches sorted by relevance.
+   - The results were merged with the matching papers in the main list and the 32-paper landmark shortlist.
+   - Papers were filtered by title and journal; single-gene splicing papers needed 500 or more citations.
+5. **Landmarks.**
    - About 12 per track were chosen.
    - Every DOI cited on the track pages was checked against Crossref on 24 December 2026, including retraction status (none retracted).
 
@@ -100,4 +108,4 @@ The datasets, figures, code and pages were produced with Claude (Anthropic) from
 
 ## How to cite
 
-Obermayer A, Shaw T (2026). *A history of bioinformatics, one step at a time: an interactive tutorial in four tracks.* GitHub repository. https://github.com/shawlab-moffitt/History_of_Bioinformatics
+Obermayer A, Shaw T (2026). *A history of bioinformatics, one step at a time: an interactive tutorial in five tracks.* GitHub repository. https://github.com/shawlab-moffitt/History_of_Bioinformatics
