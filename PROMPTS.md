@@ -295,6 +295,11 @@ The sequencing and protein lists were filtered by title keywords to remove off-t
 
 → `alternative_splicing.html` with 12 landmarks and benches; the landing page, navigation, papers page and method section updated for five tracks
 
+**16.3**
+> In the first image, I think we need to introduce the equation to calculate PSI here. The second image, I don't think the walk through is very clear might need to walk through what is a read and where it maps perhaps slowly through more steps
+
+→ the PSI equation added to the 2008 section's text and figure; its bench now maps each read onto the inclusion and skipping transcripts, classifies it, tallies junction reads and computes Ψ step by step
+
 ---
 
 ## Limitations to keep in mind
