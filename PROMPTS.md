@@ -300,6 +300,13 @@ The sequencing and protein lists were filtered by title keywords to remove off-t
 
 → the PSI equation added to the 2008 section's text and figure; its bench now maps each read onto the inclusion and skipping transcripts, classifies it, tallies junction reads and computes Ψ step by step
 
+## 17. Track 0: before bioinformatics
+
+**17.1**
+> ChatGPT recommended added a track 0 before the 12 algorithm … This would establish the intellectual relationship between mathematics, computer science, biology and bioinformatics.
+
+→ `foundations.html`, 13 sections from Bayes (1763) to the coining of “bioinformatics” (1970), 12 with benches. Markov chains, Metropolis Monte Carlo and the double helix were added to the suggested list because later tracks rely on them; Sanger and Needleman–Wunsch link to their existing sections rather than being repeated. DOIs checked against Crossref; the landing page, navigation and README updated.
+
 ---
 
 ## Limitations to keep in mind

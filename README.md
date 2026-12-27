@@ -1,6 +1,6 @@
 # A history of bioinformatics, one step at a time
 
-**An interactive history of bioinformatics in five tracks. Each landmark has its paper, a figure, highlighted pseudocode and a step-through bench that runs a small working version of the method in the browser.**
+**An interactive history of bioinformatics: a foundations track (Track 0) and five tracks. Each landmark has its paper, a figure, highlighted pseudocode and a step-through bench that runs a small working version of the method in the browser.**
 
 Authors: Alyssa Obermayer and Timothy Shaw
 
@@ -12,17 +12,18 @@ Authors: Alyssa Obermayer and Timothy Shaw
 
 ---
 
-## The five tracks
+## The tracks
 
 | Page | Track | Span | Landmarks |
 |---|---|---|---|
+| [`foundations.html`](foundations.html) | Track 0: before bioinformatics | 1763–1970 | Bayes' theorem, Mendel's ratios, Pearson's chi-square and Student's t, Markov chains, Fisher, Haldane and Wright's population genetics, Turing machines, Shannon's information, the double helix (Watson, Crick, Franklin, Chargaff), Metropolis Monte Carlo, Bellman's dynamic programming, the molecular clock (Zuckerkandl, Pauling, Jukes–Cantor), Dayhoff's atlas and PAM matrices, and the coining of “bioinformatics” by Hogeweg and Hesper |
 | [`algorithms.html`](algorithms.html) | Bioinformatics algorithms | 1970–2024 | Needleman–Wunsch, Smith–Waterman, RNA folding, progressive multiple alignment, BLAST, hidden Markov models, Bayesian MCMC, the Burrows–Wheeler index, de Bruijn assembly, EM quantification, minimizers and pseudoalignment, a deep-learning primer, learned structure models |
 | [`single_cell_spatial.html`](single_cell_spatial.html) | Single-cell and spatial transcriptomics | 2009–2024 | First single-cell mRNA-seq, Drop-seq barcodes and UMIs, inDrop loading, 10x cell calling, Monocle pseudotime, Seurat spatial mapping, MERFISH, Spatial Transcriptomics deconvolution, graph clustering and UMAP, anchor integration, Slide-seq/Stereo-seq binning, scGPT |
 | [`genomic_sequencing.html`](genomic_sequencing.html) | Genomic sequencing | 1977–2022 | Sanger chain termination, PCR, whole-genome shotgun, Phred quality, the human genome and T2T, 454 pyrosequencing, ChIP-seq, Illumina phasing, RNA-seq RPKM/TPM, PacBio consensus, nanopore decoding, Hi-C compartments |
 | [`protein_structure.html`](protein_structure.html) | Protein sequence and structure | 1951–2024 | Insulin sequence, the α-helix, myoglobin and Fourier synthesis, Anfinsen's folding principle, Chou–Fasman, the PDB and contact maps, BLOSUM, comparative modelling and CASP, mass-spectrometry proteomics, coevolution contacts, cryo-EM averaging, AlphaFold |
 | [`alternative_splicing.html`](alternative_splicing.html) | Alternative splicing, isoforms and long reads | 1977–2024 | Split genes, splicing across tissues (PSI), TopHat junction discovery, MISO Bayesian PSI, Cufflinks assembly, the splicing code and SpliceAI, circular RNA, DEXSeq and rMATS, LeafCutter, full-length long-read isoforms, SQANTI classification, the LRGASP benchmark |
 
-[`index.html`](index.html) is the landing page that links the tracks, the stories and the games. [`papers.html`](papers.html) lists every paper behind the five tracks (4,862 unique papers), searchable and filterable by track, category, year and citations, with the landmark papers starred and linked to their sections.
+[`index.html`](index.html) is the landing page that links the tracks, the stories and the games. [`papers.html`](papers.html) lists every paper behind the five literature-based tracks (4,862 unique papers), searchable and filterable by track, category, year and citations, with the landmark papers starred and linked to their sections.
 
 Every landmark section has four parts:
 
@@ -93,6 +94,7 @@ No installation is needed: every page is a single HTML file that runs in a moder
 5. **Landmarks.**
    - About 12 per track were chosen.
    - Every DOI cited on the track pages was checked against Crossref on 24 December 2026, including retraction status (none retracted).
+   - Track 0 cites classic works chosen by hand, not from a citation search. Its 19 DOIs were checked against Crossref on 27 December 2026; Mendel 1866, Dayhoff and Ledley 1962 and Dayhoff, Schwartz and Orcutt 1978 have no DOI and are cited as text.
 
 The full method, including every search phrase, is on the [papers page](papers.html#method).
 
@@ -108,4 +110,4 @@ The datasets, figures, code and pages were produced with Claude (Anthropic) from
 
 ## How to cite
 
-Obermayer A, Shaw T (2026). *A history of bioinformatics, one step at a time: an interactive tutorial in five tracks.* GitHub repository. https://github.com/shawlab-moffitt/History_of_Bioinformatics
+Obermayer A, Shaw T (2026). *A history of bioinformatics, one step at a time: an interactive tutorial in six tracks.* GitHub repository. https://github.com/shawlab-moffitt/History_of_Bioinformatics
