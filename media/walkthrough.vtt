@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00.400 --> 00:02.883
+Where did the tools of bioinformatics come from?
+
+00:03.163 --> 00:06.090
+This site, from the Shaw Lab at Moffitt Cancer Center,
+
+00:06.090 --> 00:09.018
+lets you walk through that history one step at a time.
+
+00:09.900 --> 00:11.068
+There are six tracks.
+
+00:11.348 --> 00:15.489
+One covers the ideas that came before the field, from Bayes to Turing.
+
+00:15.769 --> 00:18.763
+The others follow algorithms, single-cell methods,
+
+00:18.763 --> 00:21.397
+sequencing, protein structure, and splicing.
+
+00:21.677 --> 00:23.146
+Let's open the algorithms.
+
+00:24.000 --> 00:27.370
+Each landmark opens with the problem it solved, and a figure.
+
+00:27.650 --> 00:30.751
+Here is sequence alignment, from 1970.
+
+00:31.633 --> 00:34.106
+Below it is a bench that really runs the method.
+
+00:34.386 --> 00:37.587
+Press Step, and the code that is running lights up on the left,
+
+00:37.587 --> 00:39.570
+while the matrix fills in on the right.
+
+00:39.850 --> 00:41.808
+The yellow box explains each number.
+
+00:42.088 --> 00:44.211
+Skip to the end for the finished alignment.
+
+00:45.067 --> 00:46.748
+The inputs are yours to change.
+
+00:47.028 --> 00:49.751
+Edit a sequence, and the whole example runs again.
+
+00:50.633 --> 00:52.322
+The other tracks work the same way.
+
+00:52.602 --> 00:54.848
+Read a sequencing gel, band by band.
+
+00:55.700 --> 00:59.919
+Or watch a cryo-EM image sharpen as noisy pictures are averaged.
+
+01:00.800 --> 01:05.613
+Behind it all is a library of 4,862 papers.
+
+01:05.893 --> 01:09.769
+Search it, filter it by track or year, and follow the links to read more.
+
+01:10.633 --> 01:14.686
+You can also meet the people behind the methods, in true stories with comics.
+
+01:15.567 --> 01:17.674
+And when you need a break, there are two games.
+
+01:18.533 --> 01:22.454
+In this one, you zap software bugs and track down all fifteen stories.
+
+01:23.333 --> 01:26.410
+Everything runs in your browser, with nothing to install.
+
+01:26.690 --> 01:28.235
+Pick a track, and start stepping.
